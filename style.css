@@ -146,3 +146,49 @@ body.menu-open{overflow:hidden}
 .advisor-total{font:1.25rem Georgia,serif;color:var(--gold);margin:18px 0}
 .advisor-reset{display:inline-block;margin:12px 0 0 14px;border:0;background:transparent;color:var(--gold);text-decoration:underline;cursor:pointer;padding:10px}
 @media(max-width:640px){.advisor-options{grid-template-columns:1fr}.advisor-option{min-height:0;padding:17px}.advisor-option small{margin-top:5px}.advisor-shell{padding:20px}.advisor-reset{margin-left:0}}
+
+/* NEVISTA Stil Pasaportu: mevcut koyu yeşil, altın ve serif tasarım devam eder. */
+.passport-promo{background:linear-gradient(105deg,#243525,#0b1911 74%);border-block:1px solid #8b7447}
+.passport-promo-inner{display:flex;justify-content:space-between;align-items:center;gap:32px}
+.passport-promo-inner h2{margin:15px 0}
+.passport-promo-inner p{max-width:520px;color:#e2e6d9}
+.passport-promo-inner small{color:var(--gold);display:block}
+.passport-promo-inner .btn{flex:0 0 auto}
+.passport-layout{padding-top:76px;padding-bottom:76px}
+.passport-header{max-width:850px;margin-bottom:40px}
+.passport-header h1{font-size:clamp(2.8rem,8vw,5.5rem);margin:15px 0 22px;letter-spacing:.02em}
+.passport-header p{max-width:720px;color:#d4dfce}
+.passport-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:start}
+.passport-panel,.passport-preview{min-width:0;border:1px solid #667053;background:#17281d;padding:clamp(18px,3.2vw,34px)}
+.passport-panel h2{font-size:2rem;margin:8px 0 12px}
+.passport-label{color:var(--gold);font-size:.71rem;font-weight:700;letter-spacing:.21em}
+.passport-barber-title{margin:32px 0 12px}
+.passport-panel label[for="passportBarber"]{display:block;color:var(--text);font-size:.87rem;margin-bottom:8px}
+.passport-panel select{width:100%;padding:14px 12px;border:1px solid #74805e;background:#0c1911;color:var(--text);border-radius:3px}
+.passport-service-list{display:grid;gap:8px;margin-top:23px;max-height:490px;overflow-y:auto}
+.passport-service{display:flex;align-items:center;gap:12px;background:#0f1e15;border:1px solid #506448;padding:12px;cursor:pointer;min-width:0}
+.passport-service:has(input:checked){border-color:var(--gold);background:#233526}
+.passport-service input{width:19px;height:19px;accent-color:var(--gold);flex:none}
+.passport-service span{display:flex;flex-direction:column;min-width:0;flex:1}
+.passport-service b{font-size:.9rem}
+.passport-service small{font-size:.72rem}
+.passport-service strong{font-family:Georgia,serif;font-size:.87rem;color:var(--gold);white-space:nowrap}
+.passport-actions{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 14px}
+#passportNotice:not(:empty){margin-top:14px;padding:12px;border:1px solid var(--gold);color:#ebd29a;background:#203025}
+.passport-preview{position:sticky;top:105px;background:linear-gradient(135deg,#293b2b,#101e15);border-color:#b39c68;box-shadow:0 18px 55px #0004}
+.passport-preview-top{display:flex;gap:10px;justify-content:space-between;color:var(--gold);font-size:.67rem;letter-spacing:.15em}
+.passport-emblem{font:clamp(5rem,12vw,8.5rem) Georgia,serif;line-height:1.1;color:var(--gold);text-align:center;padding:28px 0 20px}
+.passport-emblem span{font-size:.17em;vertical-align:top}
+.passport-preview h2{font-size:2rem;margin:12px 0 24px}
+.passport-preview-item,.passport-preview-total{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #69765869;padding:11px 0}
+.passport-preview-item span,.passport-preview-total b{overflow-wrap:anywhere}
+.passport-preview-item small,.passport-preview-total span{color:#c9d3c1;font-size:.8rem}
+.passport-preview-total b{color:var(--gold);font-weight:600}
+.passport-book{width:100%;margin:26px 0 13px;text-align:center}
+.passport-book-disabled{opacity:.4;pointer-events:none}
+.passport-privacy{margin-top:48px;max-width:800px;border-top:1px solid #526344;padding-top:30px}
+.passport-privacy h2{font-size:clamp(1.7rem,4vw,2.4rem);margin:12px 0}
+.passport-privacy p{color:#cdd8c9}
+@media(min-width:851px) and (max-width:1120px){.nav-links{gap:11px}.nav-links a{font-size:.72rem}}
+@media(max-width:760px){.passport-grid{grid-template-columns:1fr}.passport-preview{position:static}.passport-promo-inner{flex-direction:column;align-items:flex-start}.passport-promo-inner .btn{flex:none}.passport-layout{padding-top:46px;padding-bottom:46px}}
+@media(max-width:390px){.passport-service{gap:8px;padding:10px}.passport-service strong{font-size:.78rem}.passport-actions .btn{width:100%}}
