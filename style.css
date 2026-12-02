@@ -123,3 +123,26 @@ body.menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  .hero--no-photo .hero-photo::after{animation:none;transform:none;opacity:.35}
 }
+
+/* NEVISTA Stil Danışmanı — mevcut koyu yeşil / altın tasarımın devamı. */
+.style-advisor-section{background:linear-gradient(115deg,#15271c,#09150f 80%);border-block:1px solid #5b62446b}
+.advisor-shell{border:1px solid #827049;background:linear-gradient(145deg,#1e3023,#101c15);padding:clamp(20px,4.5vw,44px);max-width:960px;margin-inline:auto;box-shadow:0 24px 60px #0003}
+.advisor-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #52634b;padding-bottom:17px;gap:12px;color:var(--gold);font-size:.82rem;letter-spacing:.12em}
+.advisor-shell h3{color:#f4eddc;margin:26px 0 10px;font-size:clamp(1.7rem,5vw,2.5rem)}
+.advisor-hint{color:var(--muted);margin-bottom:22px}
+.advisor-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.advisor-option{min-width:0;text-align:left;background:#16251b;color:var(--text);border:1px solid #566348;border-radius:3px;padding:20px 17px;min-height:122px;transition:border-color .2s,background .2s}
+.advisor-option strong{display:block;font-size:1rem;line-height:1.4}
+.advisor-option small{display:block;margin-top:12px;line-height:1.4}
+.advisor-option.selected,.advisor-option:hover{border-color:var(--gold);background:#293728}
+.advisor-option.selected strong{color:var(--gold)}
+.advisor-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.advisor-actions .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.advisor-disclaimer{margin:18px 0 0;line-height:1.6}
+.advisor-result-lines{display:grid;gap:0;margin:22px 0;border-block:1px solid #59654b}
+.advisor-result-lines>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #52614566;flex-wrap:wrap}
+.advisor-result-lines>div:last-child{border-bottom:0}
+.advisor-result-lines span{color:var(--gold)}
+.advisor-total{font:1.25rem Georgia,serif;color:var(--gold);margin:18px 0}
+.advisor-reset{display:inline-block;margin:12px 0 0 14px;border:0;background:transparent;color:var(--gold);text-decoration:underline;cursor:pointer;padding:10px}
+@media(max-width:640px){.advisor-options{grid-template-columns:1fr}.advisor-option{min-height:0;padding:17px}.advisor-option small{margin-top:5px}.advisor-shell{padding:20px}.advisor-reset{margin-left:0}}
