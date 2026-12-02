@@ -8,7 +8,7 @@ const wa="https://wa.me/"+cfg.whatsapp;
 const sectionVisibility={"ustalar":cfg.showTeam===true,"galeri":cfg.showGallery===true,"yorumlar":cfg.showReviews===true,"ulasim":cfg.showMap===true};
 for(const [sectionId,enabled] of Object.entries(sectionVisibility)){
  const section=document.getElementById(sectionId);
- if(section)section.hidden=!enabled;
+ if(section){section.hidden=!enabled;section.setAttribute("aria-hidden",String(!enabled));}
  document.querySelectorAll('a[href="#'+sectionId+'"]').forEach(a=>{a.hidden=!enabled;});
 }
 
@@ -36,7 +36,7 @@ document.querySelectorAll(".brand-name").forEach(e=>{if(e.firstChild)e.firstChil
 const name=$("heroTitle");if(name)name.innerHTML=esc(cfg.name)+"<span>.</span>";
 $("slogan").textContent=cfg.slogan;$("loyaltyText").textContent=cfg.loyalty;$("year").textContent=new Date().getFullYear();
 for(const id of ["heroWa","footerWa","floatingWa"])$(id).href=wa;
-if(cfg.heroImage&&cfg.heroImage.trim()){$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.trim().replace(/["'()]/g,"")+'")';}
+if(cfg.heroImage&&cfg.heroImage.trim()){document.querySelector(".hero").classList.remove("hero--no-photo");$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.trim().replace(/["'()]/g,"")+'")';}
 else document.querySelector(".hero").classList.add("hero--no-photo");
 $("serviceGroups").innerHTML=["Saç & Sakal","Bakım","Özel Günler"].map(group=>{
  const items=cfg.services.filter(s=>s.category===group);
