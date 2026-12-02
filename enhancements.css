@@ -99,3 +99,63 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .customer-page-link{font-size:10px;text-decoration:none;color:#cdb782;border:1px solid #494c36;padding:9px 12px;border-radius:5px}@media(max-width:760px){.customer-page-link{font-size:8px;padding:7px}.topbar-right{gap:8px}.breadcrumb{display:none}}
+
+/* NEVISTA GÜNLÜK AKIŞ — mevcut yönetim paletinin devamı. */
+.daydesk-intro{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:16px 0 28px}
+.daydesk-intro h2{font:normal clamp(2rem,4vw,2.9rem) Georgia,serif;color:#e4dfcf;margin:9px 0}
+.daydesk-intro p{margin:0;color:#a8aa99}
+.daydesk-eyebrow{color:#cfb581!important;font-size:9px;letter-spacing:2px}
+.daydesk-local{font-size:10px;color:#c5c0aa;padding:10px 12px;border:1px solid #4c503d;border-radius:6px}
+.daydesk-controls{display:grid;grid-template-columns:170px 170px minmax(0,1fr);gap:12px;margin-bottom:16px}
+.daydesk-controls>div{min-width:0}
+.daydesk-controls label{display:block;margin-bottom:6px;color:#cbb583;font-size:11px}
+.daydesk-controls input,.daydesk-controls select{margin:0;min-width:0;width:100%;min-height:44px;padding:10px 12px}
+.daydesk-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.daydesk-stat{background:#191e17;border:1px solid #3f4937;border-radius:8px;padding:14px;min-width:0}
+.daydesk-stat span{color:#aab1a0;font-size:10px;display:block}
+.daydesk-stat strong{display:block;color:#e4d7b5;font-size:clamp(1.1rem,2vw,1.6rem);margin-top:8px;overflow-wrap:anywhere}
+.daydesk-actions{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+.daydesk-actions button{border:1px solid #766c4b;background:#24291f;color:#eee2c9;border-radius:6px;padding:10px 14px}
+.daydesk-actions button.primary{background:#cfb581;color:#24251d}
+.daydesk-note{font-size:11px;color:#a8ac9b;line-height:1.8;margin-bottom:18px}
+.daydesk-results{border:1px solid #3d4433;border-radius:9px;background:#171b15;padding:18px}
+.daydesk-results h3{font:normal 1.4rem Georgia,serif;color:#e0d3b1;margin:0 0 13px}
+.daydesk-item{display:grid;grid-template-columns:65px minmax(0,1fr) minmax(130px,auto);gap:16px;align-items:center;border-top:1px solid #343d31;padding:15px 0}
+.daydesk-time{font:normal 1.2rem Georgia,serif;color:#cdb581}
+.daydesk-item-body{min-width:0}
+.daydesk-item-body strong{font-size:13px;color:#efeddf}
+.daydesk-item-body p{font-size:11px;color:#c4c7b8;margin:4px 0;line-height:1.6}
+.daydesk-item-body small{font-size:10px;color:#a3ac9c}
+.daydesk-item-right{text-align:right}
+.daydesk-chip{display:inline-block;border:1px solid #676c51;background:#293026;color:#e3d2a9;border-radius:20px;padding:5px 9px;font-size:10px}
+.daydesk-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:9px}
+.daydesk-item-actions button{padding:7px 10px;min-height:34px;font-size:10px;background:#252a22;color:#ecd6a6;border:1px solid #726443}
+.daydesk-empty{padding:32px 5px;text-align:center;color:#adb8a5}
+#daydeskNotice:not(:empty){margin:12px 0;border-left:2px solid #cfb581;padding:10px 13px;color:#e2cea3;background:#29291d}
+@media(max-width:950px){.daydesk-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ .daydesk-intro{align-items:flex-start;flex-direction:column}
+ .daydesk-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .daydesk-search{grid-column:1/-1}
+ .daydesk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .daydesk-stat:last-child{grid-column:1/-1}
+ .daydesk-results{padding:12px}
+ .daydesk-item{grid-template-columns:60px minmax(0,1fr);gap:8px}
+ .daydesk-item-right{grid-column:2;text-align:left}
+ .daydesk-item-actions{justify-content:flex-start}
+ .daydesk-local{font-size:9px}
+}
+@media print{
+ body.daydesk-printing{background:#fff!important;color:#111!important}
+ body.daydesk-printing header,body.daydesk-printing nav,body.daydesk-printing .workspace-topbar,
+ body.daydesk-printing main>section:not(#daydesk),body.daydesk-printing .daydesk-controls,
+ body.daydesk-printing .daydesk-actions,body.daydesk-printing .daydesk-note,
+ body.daydesk-printing .daydesk-local,body.daydesk-printing #daydeskNotice,
+ body.daydesk-printing .daydesk-item-actions{display:none!important}
+ body.daydesk-printing main{margin:0!important;padding:0!important;max-width:none!important}
+ body.daydesk-printing #daydesk{display:block!important;position:static!important}
+ body.daydesk-printing .daydesk-results,body.daydesk-printing .daydesk-stat,body.daydesk-printing .daydesk-item{background:#fff!important;color:#111!important;border-color:#999!important}
+ body.daydesk-printing .daydesk-results *,body.daydesk-printing .daydesk-stats *,body.daydesk-printing .daydesk-intro *{color:#111!important}
+ body.daydesk-printing .daydesk-item{break-inside:avoid}
+ body.daydesk-printing .daydesk-stats{grid-template-columns:repeat(5,1fr)}
+}
