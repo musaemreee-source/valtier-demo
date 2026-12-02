@@ -3,6 +3,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  const nowDay=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const dateKey=iso=>iso?new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(iso)):"";
  const moneyDay=n=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(Number(n)||0);
  const statusLabel={booked:"Randevulu",arrived:"Salonda",active:"İşlemde",finished:"Kasada",paid:"Ödendi",cancelled:"İptal",noshow:"Gelmedi",refunded:"İade"};
  const nav=document.createElement("button");nav.id="n-daydesk";nav.innerHTML='<span aria-hidden="true">▦</span><span>Günlük Akış</span>';
@@ -26,9 +27,10 @@
  function renderDay(){
   const all=dateRows(),rows=filtered(),container=$("daydeskResults");
   const count=status=>all.filter(j=>j.status===status).length;
-  const income=all.filter(j=>j.status==="paid").reduce((n,j)=>n+Number(j.total??j.price??0),0);
-  const refunds=all.filter(j=>j.status==="refunded").reduce((n,j)=>n+Number(j.total??j.price??0),0);
-  $("daydeskStats").innerHTML=stat("Günlük kayıt",all.length)+stat("Randevulu",count("booked"))+stat("Salonda / işlemde",count("arrived")+count("active"))+stat("Kasada",count("finished"))+stat("Net demo ödeme",moneyDay(income-refunds));
+  const selectedDate=$("daydeskDate").value;
+  const income=db.jobs.filter(j=>(j.status==="paid"||j.status==="refunded")&&j.paidAt&&dateKey(j.paidAt)===selectedDate).reduce((n,j)=>n+Number(j.total??j.price??0),0);
+  const refunds=db.jobs.filter(j=>j.status==="refunded"&&j.refundedAt&&dateKey(j.refundedAt)===selectedDate).reduce((n,j)=>n+Number(j.total??j.price??0),0);
+  $("daydeskStats").innerHTML=stat("Günlük kayıt",all.length)+stat("Randevulu",count("booked"))+stat("Salonda / işlemde",count("arrived")+count("active"))+stat("Kasada",count("finished"))+stat("Net günlük demo tahsilat",moneyDay(income-refunds));
   container.replaceChildren();
   const heading=document.createElement("h3");heading.textContent=prettyDay($("daydeskDate").value)+" · "+rows.length+" kayıt";container.append(heading);
   if(!rows.length){const p=document.createElement("p");p.className="daydesk-empty";p.textContent=all.length?"Filtreye uygun randevu bulunamadı.":"Bu gün için kayıt yok.";container.append(p);return;}
