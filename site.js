@@ -63,7 +63,7 @@ if(menuBtn&&mobileNav){
  });
  mobileNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileNav.hidden=true;menuBtn.setAttribute("aria-expanded","false");document.body.classList.remove("menu-open");}));
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mobileNav.hidden)closeMenu();});
- const wider=window.matchMedia("(min-width: 769px)");
+ const wider=window.matchMedia("(min-width: 851px)");
  wider.addEventListener("change",e=>{if(e.matches&&!mobileNav.hidden)closeMenu();});
 }
 if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll(".reveal").forEach(e=>{e.classList.add("ready");io.observe(e);});}
