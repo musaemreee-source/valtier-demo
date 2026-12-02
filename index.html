@@ -61,7 +61,7 @@ section.show{display:block}
 <body>
 
 <header>
- <div class="logo">VALTIER</div>
+ <div class="logo">NEVISTA</div>
  <div class="subtitle">MEN'S GROOMING HOUSE</div>
  <div class="demo">ÖZEL SALON YÖNETİMİ • DEMO SÜRÜM</div>
 </header>
@@ -82,13 +82,13 @@ section.show{display:block}
   <div class="card"><small>Randevular</small><div class="stat" id="s1">0</div></div>
   <div class="card"><small>Aktif işlem</small><div class="stat" id="s2">0</div></div>
   <div class="card"><small>Bekleyen</small><div class="stat" id="s3">0</div></div>
-  <div class="card"><small>Boş koltuk</small><div class="stat" id="s4">10</div></div>
+  <div class="card"><small>Boş koltuk</small><div class="stat" id="s4">7</div></div>
   <div class="card"><small>Demo ciro</small><div class="stat" id="s5">0 ₺</div></div>
  </div>
  <div class="card">
-  <h3>VALTIER'e Hoş Geldiniz</h3>
+  <h3>NEVISTA'ya Hoş Geldiniz</h3>
   <p>Hakan ve Özkan Çalışır için hazırlanan özel berber salonu yönetim sistemi.</p>
-  <p class="muted">10 koltuk • Resepsiyon • Berber • Kasa • Müşteri</p>
+  <p class="muted">7 koltuk • Resepsiyon • Berber • Kasa • Müşteri</p>
   <button class="primary full" onclick="tab('booking')">+ Yeni Randevu Oluştur</button>
   <button class="full" onclick="demo()">🧪 Örnek Salon Simülasyonunu Başlat</button>
  </div>
@@ -99,7 +99,7 @@ section.show{display:block}
 </section>
 
 <section id="seats">
- <h2>10 Koltuklu Canlı Salon</h2>
+ <h2>7 Koltuklu Canlı Salon</h2>
  <div class="grid" id="seatgrid"></div>
 </section>
 
@@ -156,8 +156,7 @@ section.show{display:block}
 <script>
 const names=[
  "Hakan Çalışır","Özkan Çalışır","Berber 3",
- "Berber 4","Berber 5","Berber 6","Berber 7",
- "Berber 8","Berber 9","Berber 10"
+ "Berber 4","Berber 5","Berber 6","Berber 7"
 ];
 const services=[
  ["Saç Kesimi",500,30],
@@ -286,7 +285,7 @@ function render(){
  $("s1").textContent=jobs.filter(x=>x.status!=="cancelled").length;
  $("s2").textContent=active.length;
  $("s3").textContent=waiting.length;
- $("s4").textContent=10-new Set(active.map(x=>x.worker)).size;
+ $("s4").textContent=7-new Set(active.filter(x=>x.chair>=0&&x.chair<7).map(x=>x.chair)).size;
  $("s5").textContent=money(total);
  $("cashsum").textContent=money(total);
  $("recent").innerHTML=jobs.slice(-5).reverse()
