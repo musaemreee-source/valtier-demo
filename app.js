@@ -244,7 +244,7 @@ reports:'<path d="M4 3v18h17M9 16v-5m5 5V6m5 10v-8"/>',
 settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'};
 function lineIcon(id){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPaths[id]+'</svg>';}
 const navLabels={home:"Genel bakış",seats:"Salon",booking:"Randevular",reception:"Resepsiyon",barber:"Berber",cash:"Kasa",crm:"Müşteriler",catalog:"Hizmetler",stock:"Stok",staff:"Personel",reports:"Raporlar",settings:"Demo ve yedek"};
-document.querySelector("header").innerHTML='<div class="brand-symbol">N<span>◆</span></div><div class="brand-type"><div class="logo">NEVISTA</div><div class="subtitle">MEN’S GROOMING HOUSE</div></div>';
+document.querySelector("header").innerHTML='<div class="brand-symbol">N<span>◆</span></div><div class="brand-type"><div class="logo">NEVISTA</div><div class="subtitle">ERKEK BAKIM ATÖLYESİ</div></div>';
 for(const [id,label] of Object.entries(navLabels))$("n-"+id).innerHTML=lineIcon(id)+'<span>'+label+'</span>';
 document.querySelector("nav").insertAdjacentHTML("afterbegin",'<div class="nav-label">ÇALIŞMA ALANI</div>');
 document.querySelector("nav").insertAdjacentHTML("beforeend",'<div class="sidebar-footer"><span class="salon-avatar">N</span><div><b>NEVISTA Salon</b><small>Hakan & Özkan Çalışır</small></div></div>');
@@ -253,7 +253,7 @@ document.querySelector("main").prepend(topbar);
 $("home").innerHTML=`
 <div class="page-intro"><div><div class="eyebrow">SALON YÖNETİMİ</div><h1>Her detay kontrolünüzde.</h1><p>İyi bir gün, iyi organize edilmiş bir salonla başlar.</p></div><span class="date-label" id="todayLabel"></span></div>
 <div class="welcome-panel">
- <div class="welcome-copy"><span class="hero-kicker"><span></span> NEVISTA · MEN’S GROOMING HOUSE</span><h2>Ustalığa odaklanın.<br><em>Gerisini düzenleyelim.</em></h2><p>Randevudan son dokunuşa kadar,<br>salonunuzun tüm akışı tek yerde.</p><div class="hero-actions"><button class="primary" onclick="tab('booking')">＋ Yeni randevu <span>↗</span></button><button class="quiet-button" onclick="tab('seats')">Salonu görüntüle →</button></div></div>
+ <div class="welcome-copy"><span class="hero-kicker"><span></span> NEVISTA · ERKEK BAKIM ATÖLYESİ</span><h2>Ustalığa odaklanın.<br><em>Gerisini düzenleyelim.</em></h2><p>Randevudan son dokunuşa kadar,<br>salonunuzun tüm akışı tek yerde.</p><div class="hero-actions"><button class="primary" onclick="tab('booking')">＋ Yeni randevu <span>↗</span></button><button class="quiet-button" onclick="tab('seats')">Salonu görüntüle →</button></div></div>
  <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><span class="art-top">THE ART OF GROOMING</span><div class="monogram">V<span>◆</span></div><span class="art-bottom">PRECISION · CRAFT · CHARACTER</span><span class="art-corner">V / 01</span></div>
 </div>
 <div class="section-heading"><h3>Salonun nabzı</h3><span class="muted">Mevcut kayıtların özeti</span></div>
@@ -286,9 +286,10 @@ document.querySelector(".topbar-right").insertAdjacentHTML("afterbegin", '<a cla
 
 
 /* Salon settings: local demo only, not a security or multi-device administration system. */
-function defaultSalon(){return {name:"NEVISTA",subtitle:"MEN’S GROOMING HOUSE",phone:"",open:"09:00",close:"22:00",closedDays:[]};}
+function defaultSalon(){return {name:"NEVISTA",subtitle:"ERKEK BAKIM ATÖLYESİ",phone:"",open:"09:00",close:"22:00",closedDays:[]};}
 function salonSettings(){
  const d=defaultSalon();db.salon={...d,...(db.salon||{})};
+ if(/MEN.S GROOMING HOUSE/i.test(db.salon.subtitle||""))db.salon.subtitle="ERKEK BAKIM ATÖLYESİ";
  if(!Array.isArray(db.salon.closedDays))db.salon.closedDays=[];
  return db.salon;
 }
