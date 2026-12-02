@@ -159,3 +159,35 @@ main{margin:0;padding:0 17px 24px;max-width:none}
  body.daydesk-printing .daydesk-item{break-inside:avoid}
  body.daydesk-printing .daydesk-stats{grid-template-columns:repeat(5,1fr)}
 }
+
+/* NEVISTA 7 KOLTUK PLANLAMA — mevcut koyu yeşil/şampanya yönetim paleti. */
+.seatplan-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin:12px 0 24px}
+.seatplan-head h2{font:400 clamp(1.8rem,4vw,2.7rem) Georgia,serif;color:#f0e7d3;margin:8px 0 12px}
+.seatplan-head p,.seatplan-notice{font-size:11px;color:#a7b09a;line-height:1.7}
+.seatplan-demo{color:#dbc590;border:1px solid #6e6444;border-radius:6px;padding:9px 12px;font-size:9px;white-space:nowrap}
+.seatplan-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 15px}
+.seatplan-controls label{font-size:11px;color:#cfb681;display:block;margin-bottom:5px}
+.seatplan-controls input{margin:0;min-height:42px;width:190px}
+.seatplan-controls button{min-height:42px}
+.seatplan-legend{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 12px}
+.seatplan-legend span{display:flex;align-items:center;gap:6px;font-size:10px;color:#bec6b6}
+.seatplan-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;border:1px solid #687255}
+.seatplan-legend .sp-free{background:#1b382a}.seatplan-legend .sp-reserved{background:#67502e}.seatplan-legend .sp-present{background:#425a50}.seatplan-legend .sp-done{background:#43443c}.seatplan-legend .sp-off{background:#161b16}
+.seatplan-summary{font:16px Georgia,serif;color:#e4d1a5;margin:15px 0 12px}
+.seatplan-scroll{max-width:100%;overflow-x:auto;border:1px solid #394636;border-radius:10px;background:#131b13;scrollbar-width:thin}
+.seatplan-grid{display:grid;grid-template-columns:78px repeat(7,minmax(108px,1fr));min-width:840px}
+.sp-cell{min-width:0;min-height:67px;padding:10px 8px;border:0;border-right:1px solid #344135;border-bottom:1px solid #344135;border-radius:0}
+.sp-column-heading{position:sticky;top:0;z-index:2;background:#273425;color:#dcc68d;text-align:center;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.05em;min-height:43px}
+.sp-time{background:#1b291e;color:#d8c79e;text-align:center;display:grid;place-items:center;font-size:12px}
+.sp-slot{background:#141e17;text-align:left;cursor:pointer;color:#e8ebdc;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:10px;overflow-wrap:anywhere}
+.sp-slot.sp-free{background:#182b20;color:#b4c4ac}
+.sp-slot.sp-free:hover{background:#244634;color:#e8f3df}
+.sp-slot.sp-reserved{background:#443723;color:#f2ddb0}
+.sp-slot.sp-present{background:#29473d;color:#d6f3dc}
+.sp-slot.sp-done{background:#34382f;color:#e4dfcd}
+.sp-slot.sp-off{background:#131914;color:#718170;cursor:not-allowed}
+.sp-slot b{display:block;font-size:10px;max-width:100%}
+.sp-slot small{font-size:9px;color:inherit;opacity:.84}
+.sp-slot:focus-visible{outline:3px solid #dfc17b;outline-offset:-3px;position:relative;z-index:3}
+#seatplanMessage:not(:empty){padding:12px;border-left:2px solid #dbbe7d;background:#25281d;color:#e9d5aa;margin:14px 0}
+@media(max-width:600px){.seatplan-head{flex-direction:column}.seatplan-controls>div{width:100%}.seatplan-controls input{width:100%}.seatplan-controls button{flex:1}.seatplan-grid{grid-template-columns:65px repeat(7,minmax(105px,1fr));min-width:800px}.seatplan-legend{gap:8px 12px}}
