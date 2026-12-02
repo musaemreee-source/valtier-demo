@@ -38,6 +38,8 @@ function slotTimes(date){
  const step=Number(cfg.slotMinutes)||30;
  const needed=Math.max(duration(),30);
  const clock=istanbulNow(),isToday=date===clock.date;
+ const maxDay=dayDate(clock.date);maxDay.setUTCDate(maxDay.getUTCDate()+13);
+ if(date<clock.date||date>maxDay.toISOString().slice(0,10))return [];
  const weekday=dayDate(date).getUTCDay();
  if((cfg.closedDays||[]).includes(weekday))return [];
  const slots=[];
