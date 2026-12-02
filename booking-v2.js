@@ -133,9 +133,11 @@ $("addCalendar").onclick=calendarFile;
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
 const requestedService=new URLSearchParams(location.search).get("hizmet");
-if(requestedService&&cfg.services.some(s=>s.id===requestedService)){
- state.services.add(requestedService);
- state.category=cfg.services.find(s=>s.id===requestedService).category;
+if(requestedService){
+ const requestedIds=[...new Set(requestedService.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,10);
+ const available=requestedIds.filter(id=>cfg.services.some(s=>s.id===id));
+ for(const id of available)state.services.add(id);
+ if(available.length)state.category=cfg.services.find(s=>s.id===available[0]).category;
 }
 categoryRender();summary();refreshSchedule();paint();
 window.addEventListener("focus",()=>refreshSchedule(true));
