@@ -31,7 +31,8 @@ for(const id of ["heroWa","footerWa","floatingWa"])$(id).href=wa;
 if(cfg.heroImage){$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.replace(/[\"'()]/g,"")+'")';}
 $("serviceGroups").innerHTML=["Saç & Sakal","Bakım","Özel Günler"].map(group=>{
  const items=cfg.services.filter(s=>s.category===group);
- return '<article class="service-group"><h3>'+esc(group)+'</h3>'+items.map(s=>'<div class="service-line">'+icon(s.icon)+'<div class="service-line-main"><strong>'+esc(s.name)+'</strong><p>'+esc(s.description)+' · '+s.duration+' dk</p></div><b class="price">'+money(s.price)+'</b></div>').join("")+(group==="Özel Günler"?'<div class="featured-grid">'+items.filter(s=>s.featured).map(s=>'<div class="featured-card"><div class="eyebrow">ÖZEL DENEYİM</div><h4>'+esc(s.name)+'</h4><p>'+esc(s.description)+'</p><b class="price">'+money(s.price)+'</b></div>').join("")+'</div>':"")+'</article>';
+ const normalItems=group==='Özel Günler'?items.filter(s=>!s.featured):items;
+ return '<article class="service-group"><h3>'+esc(group)+'</h3>'+normalItems.map(s=>'<div class="service-line">'+icon(s.icon)+'<div class="service-line-main"><strong>'+esc(s.name)+'</strong><p>'+esc(s.description)+' · '+s.duration+' dk</p></div><b class="price">'+money(s.price)+'</b></div>').join("")+(group==="Özel Günler"?'<div class="featured-grid">'+items.filter(s=>s.featured).map(s=>'<a class="featured-card" href="./booking.html?hizmet='+encodeURIComponent(s.id)+'" aria-label="'+esc(s.name)+' için randevu talebi oluştur"><div class="eyebrow">ÖZEL DENEYİM</div><h4>'+esc(s.name)+'</h4><p>'+esc(s.description)+'</p><b class="price">'+money(s.price)+'</b></a>').join("")+'</div>':"")+'</article>';
 }).join("");
 $("mastersGrid").innerHTML=cfg.masters.map(m=>'<article class="master-card"><div class="master-photo">'+photo(m.photo,m.name)+'</div><h3>'+esc(m.name)+'</h3><small>'+esc(m.experience)+' · '+esc(m.expertise)+'</small></article>').join("");
 $("galleryGrid").innerHTML=cfg.gallery.map(g=>'<article class="gallery-card"><div class="gallery-images"><div class="gallery-image">'+(g.before?photo(g.before,"Önceki kesim"):"")+'<span>ÖNCE</span></div><div class="gallery-image">'+(g.after?photo(g.after,"Sonraki kesim"):"")+'<span>SONRA</span></div></div><p>'+esc(g.title)+'</p></article>').join("");
@@ -49,5 +50,21 @@ const schema={"@context":"https://schema.org","@type":"HairSalon",name:cfg.name,
 if(cfg.address!=="Adres henüz eklenmedi")schema.address={"@type":"PostalAddress",streetAddress:cfg.address,addressCountry:"TR"};
 $("salonSchema").textContent=JSON.stringify(schema);
 try{if(!sessionStorage.getItem("nevistaIntroSeen")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("nevistaIntroSeen","1");$("introOverlay").classList.add("play");setTimeout(()=>$("introOverlay").remove(),1200);}}catch(e){}
+
+/* Mobil tam ekran gezinme: erişilebilir açık/kapalı durumu ve odak yönetimi. */
+const menuBtn=document.getElementById("mobileMenuToggle");
+const mobileNav=document.getElementById("mobileNav");
+if(menuBtn&&mobileNav){
+ const closeMenu=()=>{mobileNav.hidden=true;menuBtn.setAttribute("aria-expanded","false");document.body.classList.remove("menu-open");menuBtn.focus({preventScroll:true});};
+ menuBtn.addEventListener("click",()=>{
+  const isOpen=menuBtn.getAttribute("aria-expanded")==="true";
+  if(isOpen)closeMenu();
+  else{mobileNav.hidden=false;menuBtn.setAttribute("aria-expanded","true");document.body.classList.add("menu-open");mobileNav.querySelector("a")?.focus();}
+ });
+ mobileNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileNav.hidden=true;menuBtn.setAttribute("aria-expanded","false");document.body.classList.remove("menu-open");}));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mobileNav.hidden)closeMenu();});
+ const wider=window.matchMedia("(min-width: 769px)");
+ wider.addEventListener("change",e=>{if(e.matches&&!mobileNav.hidden)closeMenu();});
+}
 if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll(".reveal").forEach(e=>{e.classList.add("ready");io.observe(e);});}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
