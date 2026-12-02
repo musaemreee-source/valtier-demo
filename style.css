@@ -75,3 +75,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 @media(max-width:850px){.nav-links{display:none}.section-heading{display:block}.service-groups,.booking-grid,.location-grid{grid-template-columns:1fr}.summary-panel{position:static}.admin-layout{grid-template-columns:1fr}.admin-sidebar{border-right:0;border-bottom:1px solid #52634b}.admin-nav{display:flex;overflow-x:auto}.admin-nav button{white-space:nowrap}.admin-main{padding:18px}.admin-seats{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:540px){.container{width:calc(100% - 28px)}.nav-shell{min-height:65px}.brand-name{font-size:20px}.brand-name small{font-size:7px}.brand-sign{font-size:35px}.nav-cta{padding:10px;font-size:.75rem}.hero-content{padding:80px 0}.hero-vertical{display:none}.hero h1{font-size:clamp(3.1rem,14vw,5rem)}.section,.masters-section{padding:65px 0}.section-heading h2{font-size:2.5rem}.service-groups,.masters-grid,.gallery-grid,.reviews-grid{grid-template-columns:1fr}.featured-grid{grid-template-columns:1fr}.loyalty-inner,.footer-top{display:block}.footer-links{margin-top:24px}.booking-panel,.summary-panel{padding:16px}.steps li{font-size:.6rem}.time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}.admin-seats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-title h1{font-size:1.9rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.reveal.ready{opacity:1;transform:none}}
+
+/* NEVISTA mobil menü ve uygun olmayan randevu saatleri. Mevcut renk düzeni korunur. */
+.mobile-menu-toggle{display:none;background:transparent;border:1px solid #bfa878;color:#e8d9b5;border-radius:6px;font-size:1.45rem;line-height:1;min-width:44px;min-height:44px;align-items:center;justify-content:center;cursor:pointer}
+.mobile-nav[hidden]{display:none!important}
+.mobile-nav{position:fixed;inset:0;z-index:55;background:#0b1510;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:0;padding:90px max(24px,8vw) 45px;overflow-y:auto}
+.mobile-nav a{display:block;text-decoration:none;font-family:Georgia,serif;font-size:clamp(1.4rem,7vw,2.1rem);color:#f1ebda;border-bottom:1px solid #52634b;padding:17px 5px}
+.mobile-nav a:last-child{color:var(--gold)}
+.mobile-nav a:focus-visible,.mobile-menu-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+body.menu-open{overflow:hidden}
+.date-strip button:disabled,.time-grid button:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(.65);border-color:#4b5147;color:#aaa}
+.featured-card[href]{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:transform .2s,border-color .2s}
+.featured-card[href]:hover,.featured-card[href]:focus-visible{transform:translateY(-3px);border-color:#f1dca2}
+@media(max-width:768px){
+ .mobile-menu-toggle{display:inline-flex;position:relative;z-index:71;flex:0 0 auto}
+ .nav-shell{gap:8px}
+ .nav-cta{margin-left:auto}
+ .nav-links{display:none}
+}
+@media(max-width:390px){.nav-cta{font-size:.7rem;padding:9px 7px}.mobile-menu-toggle{min-width:42px}}
