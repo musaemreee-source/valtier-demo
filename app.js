@@ -62,6 +62,16 @@ function customer(name,phone){
 }
 function validSlot(worker,date,duration,exclude){
  const start=new Date(date).getTime();if(!Number.isFinite(start))throw Error("Geçerli tarih seçin.");
+ if(!simulation){
+  const salon=db.salon||defaultSalon();
+  const day=new Date(date).getDay();
+  if((salon.closedDays||[]).includes(day))throw Error("Salon seçilen gün kapalı.");
+  const clock=date.slice(11,16);
+  const ending=new Date(start+duration*60000);
+  const endClock=String(ending.getHours()).padStart(2,"0")+":"+String(ending.getMinutes()).padStart(2,"0");
+  if(clock<salon.open||endClock>salon.close||ending.getDate()!==new Date(start).getDate())throw Error("Randevu salonun çalışma saatleri dışında.");
+ }
+
  if(!db.staff[worker]?.active)throw Error("Personel izinli veya pasif.");
  if(db.jobs.some(j=>j.id!==exclude&&j.worker===worker&&!["cancelled","noshow"].includes(j.status)&&start<new Date(j.date).getTime()+j.duration*60000&&start+duration*60000>new Date(j.date).getTime()))throw Error("Bu berberin seçilen sürede başka randevusu var.");
 }
@@ -273,3 +283,84 @@ const workflowTab=tab;tab=function(id){workflowTab(id);$("currentPage").textCont
 render();tab("home");
 
 document.querySelector(".topbar-right").insertAdjacentHTML("afterbegin", '<a class="customer-page-link" href="./booking.html" target="_blank" rel="noopener noreferrer">Müşteri randevu sayfası ↗</a>');
+
+
+/* Salon settings: local demo only, not a security or multi-device administration system. */
+function defaultSalon(){return {name:"NEVISTA",subtitle:"MEN’S GROOMING HOUSE",phone:"",open:"09:00",close:"22:00",closedDays:[]};}
+function salonSettings(){
+ const d=defaultSalon();db.salon={...d,...(db.salon||{})};
+ if(!Array.isArray(db.salon.closedDays))db.salon.closedDays=[];
+ return db.salon;
+}
+const salonTab=document.createElement("button");
+salonTab.id="n-salonadmin";salonTab.textContent="Salon Ayarları";
+salonTab.onclick=()=>tab("salonadmin");
+document.querySelector("nav").append(salonTab);
+const salonSection=document.createElement("section");
+salonSection.id="salonadmin";document.querySelector("main").append(salonSection);
+navLabels.salonadmin="Salon Ayarları";
+salonTab.innerHTML=lineIcon("settings")+"<span>Salon Ayarları</span>";
+const receptionSettingsButton=document.createElement("button");
+receptionSettingsButton.textContent="⚙️ Salon ayarlarını düzenle";
+receptionSettingsButton.onclick=()=>tab("salonadmin");
+document.querySelector("#reception").prepend(receptionSettingsButton);
+function applySalonBrand(){
+ const s=salonSettings();
+ const brand=s.name;
+ document.title=brand+" | Salon Yönetimi (Demo)";
+ const mainLogo=document.querySelector("header .logo");
+ if(mainLogo)mainLogo.textContent=brand;
+ const subtitle=document.querySelector("header .subtitle");
+ if(subtitle)subtitle.textContent=s.subtitle;
+ const footer=document.querySelector(".sidebar-footer b");
+ if(footer)footer.textContent=brand+" Salon";
+ const kicker=document.querySelector(".hero-kicker");
+ if(kicker)kicker.textContent=brand+" · "+s.subtitle;
+ const symbol=document.querySelector(".brand-symbol");
+ if(symbol&&symbol.firstChild?.nodeType===3)symbol.firstChild.textContent=brand.charAt(0);
+ const footerSymbol=document.querySelector(".salon-avatar");
+ if(footerSymbol)footerSymbol.textContent=brand.charAt(0);
+ const avatar=document.querySelector(".profile-avatar");
+ if(avatar)avatar.textContent=brand.charAt(0);
+ const art=document.querySelector(".monogram");
+ if(art&&art.firstChild?.nodeType===3)art.firstChild.textContent=brand.charAt(0);
+ const quick=document.querySelector(".quick-card[onclick='demo()'] b");
+ if(quick)quick.textContent=brand+"’yı deneyimleyin.";
+ const personLink=document.querySelector('a.customer-page-link');
+ if(personLink)personLink.title=brand+" müşteri randevu sayfası";
+}
+function editSalonSettings(){
+ const s=salonSettings();
+ const days=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+ const checks=days.map((d,i)=>'<label class="check"><input type="checkbox" id="closed'+i+'" '+(s.closedDays.includes(i)?"checked":"")+'> '+d+' kapalı</label>').join("");
+ openDialog("Salon bilgileri ve çalışma saatleri",
+ field("İşletme adı","shopName","text",s.name)+
+ field("Alt başlık","shopSubtitle","text",s.subtitle)+
+ field("İletişim telefonu","shopPhone","tel",s.phone)+
+ field("Açılış","shopOpen","time",s.open)+
+ field("Kapanış","shopClose","time",s.close)+
+ '<h3>Kapalı günler</h3><p class="muted">Yeni randevularda uygulanır. Mevcut randevular otomatik iptal edilmez.</p>'+checks,
+ ()=>{
+  const name=$("shopName").value.trim();
+  const sub=$("shopSubtitle").value.trim();
+  const open=$("shopOpen").value,close=$("shopClose").value;
+  if(name.length<2||name.length>50)throw Error("İşletme adı 2–50 karakter olmalı.");
+  if(sub.length>80)throw Error("Alt başlık en fazla 80 karakter olmalı.");
+  if(!/^\d\d:\d\d$/.test(open)||!/^\d\d:\d\d$/.test(close)||open>=close)throw Error("Açılış kapanıştan önce olmalı.");
+  const closedDays=days.map((_,i)=>i).filter(i=>$("closed"+i).checked);
+  db.salon={name,subtitle:sub,phone:$("shopPhone").value.trim(),open,close,closedDays};
+  save();notice("Salon ayarları güncellendi. Mevcut randevular korunur.");
+ });
+}
+function renderSalonSettings(){
+ const s=salonSettings(),days=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+ $("salonadmin").innerHTML='<h2>Salon yönetim ayarları</h2>'+
+ '<p class="muted">Bu ekran resepsiyonun işletme bilgilerini kod yazmadan düzenleyebilmesi için hazırlanmış yerel demo özelliğidir. Henüz gerçek kullanıcı girişleri ve rol bazlı yetkilendirme yoktur.</p>'+
+ card("İşletme bilgileri",'<p><b>'+esc(s.name)+'</b><br><small>'+esc(s.subtitle)+'</small></p><p>Telefon: '+esc(s.phone||"Henüz tanımlanmadı")+'</p>'+btn("Bilgileri ve saatleri düzenle","editSalonSettings()"))+
+ card("Çalışma düzeni",'<p><b>'+esc(s.open)+' – '+esc(s.close)+'</b></p><p>Kapalı günler: '+esc(s.closedDays.map(d=>days[d]).join(", ")||"Yok")+'</p><small>Randevu kontrolü bu saatleri kullanır. Eski randevular değiştirilmez.</small>')+
+ card("Günlük işletme işlemleri",btn("Randevu oluştur","tab('booking')")+btn("Personel düzenle","tab('staff')")+btn("Hizmet/fiyat düzenle","tab('catalog')")+btn("Stok yönetimi","tab('stock')"))+
+ card("Güvenlik notu",'<p>Demo kayıtları yalnızca bu tarayıcıda saklanır. Şifreli kullanıcı hesapları, resepsiyon yetkisi ve cihazlar arası eşitleme için sunucu/veritabanı gerekir.</p>');
+}
+const priorSalonRender=render;
+render=function(){priorSalonRender();renderSalonSettings();applySalonBrand();};
+salonSettings();render();
