@@ -289,7 +289,7 @@ document.querySelector(".topbar-right").insertAdjacentHTML("afterbegin", '<a cla
 function defaultSalon(){return {name:"NEVISTA",subtitle:"ERKEK BAKIM ATÖLYESİ",phone:"",open:"09:00",close:"22:00",closedDays:[]};}
 function salonSettings(){
  const d=defaultSalon();db.salon={...d,...(db.salon||{})};
- if(/MEN.S GROOMING HOUSE/i.test(db.salon.subtitle||""))db.salon.subtitle="ERKEK BAKIM ATÖLYESİ";
+ if(/grooming\s+house/i.test(db.salon.subtitle||""))db.salon.subtitle="ERKEK BAKIM ATÖLYESİ";
  if(!Array.isArray(db.salon.closedDays))db.salon.closedDays=[];
  return db.salon;
 }
