@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101711">
+<meta name="description" content="NEVISTA Dijital Stil Arşivi. Beğendiğiniz saç ve sakal modellerini yalnızca kendi cihazınızda saklayın.">
+<meta name="robots" content="noindex,nofollow">
+<title>NEVISTA | ERKEK BAKIM ATÖLYESİ — Stil Arşivi</title>
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./style.css?v=stil-arsivi-1">
+<script src="./config.js" defer></script><script src="./archive.js?v=1" defer></script>
+</head>
+<body class="archive-page">
+<header class="topnav"><div class="nav-shell">
+<a href="./index.html" class="wordmark" aria-label="NEVISTA ana sayfa"><span class="brand-sign">N<span>◆</span></span><span class="brand-name">NEVISTA<small>ERKEK BAKIM ATÖLYESİ</small></span></a>
+<a href="./index.html" class="btn btn-outline">← Ana Sayfa</a>
+</div></header>
+<main class="container archive-layout">
+<section class="archive-hero">
+ <div class="eyebrow">NEVISTA / KİŞİSEL KOLEKSİYON</div>
+ <h1>Stilinizin <em>hafızası.</em></h1>
+ <p>Beğendiğiniz saç ve sakal modellerini fotoğraf, kısa not ve hizmet tercihiyle saklayın. Sonraki ziyaretinizde ustaya göstermek için kendi arşivinizi oluşturun.</p>
+ <div class="archive-privacy"> <strong>Yalnızca sizin cihazınızda.</strong> Fotoğraflar başka bir yere yüklenmez, WhatsApp'a otomatik gönderilmez. Tarayıcı verilerini silerseniz arşiv de silinebilir.</div>
+</section>
+<div class="archive-layout-grid">
+ <section class="archive-editor" aria-labelledby="archiveFormTitle">
+ <div class="eyebrow">01 / YENİ KAYIT</div>
+ <h2 id="archiveFormTitle">Bir modeli saklayın.</h2>
+ <form id="archiveForm">
+  <label for="archivePhoto">Fotoğraf seçin (JPEG, PNG veya WebP)</label>
+  <input id="archivePhoto" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="archivePhotoHelp">
+  <p class="tiny" id="archivePhotoHelp">En fazla 12 MB. Fotoğraf cihazınızda küçültülerek saklanır; konum gibi görsel meta verileri yeni dosyaya aktarılmaz.</p>
+  <div id="archivePreview" class="archive-upload-preview" hidden><img id="archivePreviewImage" alt="Seçilen modelin fotoğraf önizlemesi"><button id="archivePreviewClear" type="button" class="archive-mini-btn">Fotoğrafı değiştir</button></div>
+  <label for="archiveTitle">Model adı</label>
+  <input id="archiveTitle" type="text" maxlength="60" required placeholder="Örneğin: Klasik yan ayrım">
+  <label for="archiveService">İlgili hizmet</label>
+  <select id="archiveService" required></select>
+  <label for="archiveNote">Ustaya not (isteğe bağlı)</label>
+  <textarea id="archiveNote" maxlength="300" rows="3" placeholder="Yanlar kısa, üstler daha hacimli..."></textarea>
+  <div class="archive-form-actions">
+    <button class="btn btn-gold" id="archiveSave" type="submit">Koleksiyonuma Kaydet</button>
+    <button class="btn btn-outline" type="reset">Temizle</button>
+  </div>
+ </form>
+ <p id="archiveStatus" class="archive-status" role="status" aria-live="polite"></p>
+ </section>
+ <section class="archive-collection" aria-labelledby="archiveCollectionTitle">
+  <div class="archive-collection-head"><div><div class="eyebrow">02 / KİŞİSEL ARŞİV</div><h2 id="archiveCollectionTitle">Koleksiyonunuz.</h2></div><span id="archiveCount">0 / 12</span></div>
+  <p class="tiny">Modeller yalnızca bu tarayıcıda tutulur. Her kayıttan randevu talebi oluşturabilir veya fotoğrafı cihazınıza indirebilirsiniz.</p>
+  <div id="archiveCards" class="archive-cards" aria-live="polite"></div>
+  <div class="archive-collection-actions">
+   <button type="button" class="btn btn-outline" id="archiveDeleteAll">Bütün koleksiyonu sil</button>
+  </div>
+ </section>
+</div>
+<section class="archive-disclaimer">
+ <h2>Ustaya sizin tarzınız anlatsın.</h2>
+ <p>Modeller size ilham vermesi içindir; her kesim saç yapısı ve bakım alışkanlıklarına göre farklı sonuç verebilir. Fotoğrafın kullanım hakkının sizde olduğundan veya izinli olduğundan emin olun.</p>
+ <a href="./passport.html" class="text-link">Stil Pasaportuna geç ↗</a>
+</section>
+</main>
+<footer class="footer"><div class="container footer-bottom"><span>© NEVISTA · ERKEK BAKIM ATÖLYESİ</span><a href="./booking.html">Randevu talep et</a></div></footer>
+<a class="floating-wa" id="archiveWa" href="https://wa.me/905367302596" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletişim"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3a8 8 0 1 1 6.7 3.6zm4.4-6.1c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.6.1-.6.8-.8.9-.3.2-.6.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.3.2-.4.6-.9.1-.1.1-.3 0-.5L9.5 8c-.2-.5-.4-.4-.6-.4H8.4c-.2 0-.5.1-.7.3a3 3 0 0 0 4.6 4c1.8.7 2.5.6 3.4.5.5 0 1.4-.6 1.6-1.2s.2-1.1.1-1.2z"/></svg></a>
+</body></html>
