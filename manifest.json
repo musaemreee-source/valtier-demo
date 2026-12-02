@@ -1,7 +1,7 @@
 {
-  "name": "NEVISTA | Erkek Bakım Atölyesi",
+  "name": "NEVISTA | ERKEK BAKIM ATÖLYESİ",
   "short_name": "NEVISTA",
-  "description": "NEVISTA salonu için randevu talebi ve hizmetler",
+  "description": "NEVISTA ERKEK BAKIM ATÖLYESİ için hizmet ve randevu talebi",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
