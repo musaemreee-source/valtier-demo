@@ -308,7 +308,7 @@ document.querySelector("#reception").prepend(receptionSettingsButton);
 function applySalonBrand(){
  const s=salonSettings();
  const brand=s.name;
- document.title=brand+" | Salon Yönetimi (Demo)";
+ document.title=brand+" | "+s.subtitle+" — Salon Yönetimi (Demo)";
  const mainLogo=document.querySelector("header .logo");
  if(mainLogo)mainLogo.textContent=brand;
  const subtitle=document.querySelector("header .subtitle");
