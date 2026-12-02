@@ -132,6 +132,11 @@ $("bookingForm").onsubmit=e=>{e.preventDefault();if(state.step<3)return advance(
 $("addCalendar").onclick=calendarFile;
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
+const requestedBarber=new URLSearchParams(location.search).get("usta");
+if(requestedBarber&&cfg.masters.some(m=>m.name===requestedBarber)){
+ state.barber=requestedBarber;
+ $("barberSelect").value=requestedBarber;
+}
 const requestedService=new URLSearchParams(location.search).get("hizmet");
 if(requestedService){
  const requestedIds=[...new Set(requestedService.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,10);
