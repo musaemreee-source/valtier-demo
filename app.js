@@ -60,7 +60,7 @@ function customer(name,phone){
  if(!c){c={id:uid(),name,phone,notes:""};db.customers.push(c);}
  return c;
 }
-function validSlot(worker,date,duration,exclude){
+function validSlot(worker,date,duration,exclude,chair=worker){
  const start=new Date(date).getTime();if(!Number.isFinite(start))throw Error("Geçerli tarih seçin.");
  if(!simulation){
   const salon=db.salon||defaultSalon();
@@ -72,7 +72,9 @@ function validSlot(worker,date,duration,exclude){
   if(clock<salon.open||endClock>salon.close||ending.getDate()!==new Date(start).getDate())throw Error("Randevu salonun çalışma saatleri dışında.");
  }
 
+ if(!Number.isInteger(chair)||chair<0||chair>=salonChairCount)throw Error("Geçerli bir koltuk seçin.");
  if(!db.staff[worker]?.active)throw Error("Personel izinli veya pasif.");
+ if(db.jobs.some(j=>j.id!==exclude&&Number(j.chair)===chair&&!["cancelled","noshow"].includes(j.status)&&start<new Date(j.date).getTime()+Number(j.duration||0)*60000&&start+duration*60000>new Date(j.date).getTime()))throw Error("Bu koltuk seçilen saat aralığında dolu.");
  if(db.jobs.some(j=>j.id!==exclude&&j.worker===worker&&!["cancelled","noshow"].includes(j.status)&&start<new Date(j.date).getTime()+j.duration*60000&&start+duration*60000>new Date(j.date).getTime()))throw Error("Bu berberin seçilen sürede başka randevusu var.");
 }
 createJob=function(name,phone,service,worker,date,walkin=false){
@@ -107,8 +109,8 @@ change=function(id,status){attempt(()=>{
 });};
 function reschedule(id){const j=db.jobs.find(j=>j.id===id);if(!j||!["booked","arrived"].includes(j.status))return;
  openDialog("Randevu düzenle",field("Tarih ve saat","editdate","datetime-local",j.date)+select("Berber","editworker",opts(db.staff.filter(s=>s.active)))+select("Koltuk","editchair",Array.from({length:salonChairCount},(_,i)=>'<option value="'+i+'">Koltuk '+(i+1)+'</option>').join("")),()=>{
- const worker=Number($("editworker").value);validSlot(worker,$("editdate").value,j.duration,j.id);
- j.date=$("editdate").value;j.worker=worker;j.chair=Number($("editchair").value);j.commission=db.staff[worker].commission;save();
+ const worker=Number($("editworker").value),chair=Number($("editchair").value);validSlot(worker,$("editdate").value,j.duration,j.id,chair);
+ j.date=$("editdate").value;j.worker=worker;j.chair=chair;j.commission=db.staff[worker].commission;save();
  });$("editworker").value=j.worker;$("editchair").value=j.chair;
 }
 const dialog=document.createElement("dialog");document.body.append(dialog);
