@@ -36,6 +36,7 @@
  const toDate=s=>new Date(s+"T00:00:00Z");
  function paint(){
   const day=dateInput.value,info=el("seatplanSummary"),grid=el("seatplanGrid");
+  const currentDay=today(),currentMinute=nowMinutes();
   const salon=db.salon||defaultSalon(),opened=min(salon.open||"10:00"),closed=min(salon.close||"20:00");
   const weekday=toDate(day).getUTCDay(),holiday=(salon.closedDays||[]).includes(weekday);
   const rows=db.jobs.filter(j=>activeJob(j)&&(j.date||"").slice(0,10)===day);
@@ -55,7 +56,7 @@
     const occupant=rows.find(j=>overlaps(j,day,m,chair));
     const cell=document.createElement("button");cell.type="button";
     cell.className="sp-cell sp-slot";
-    const inPast=day<today()||(day===today()&&m<nowMinutes()+30);
+    const inPast=day<currentDay||(day===currentDay&&m<currentMinute+30);
     const available=!holiday&&!inPast&&Boolean(worker?.active)&&!occupant;
     if(occupant){
      cell.classList.add(occupant.status==="active"||occupant.status==="arrived"?"sp-present":"sp-reserved");
