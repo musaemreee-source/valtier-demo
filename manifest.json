@@ -1,0 +1,19 @@
+{
+  "name": "NEVISTA | Erkek Bakım Atölyesi",
+  "short_name": "NEVISTA",
+  "description": "NEVISTA salonu için randevu talebi ve hizmetler",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1510",
+  "theme_color": "#0b1510",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
