@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#101711">
 <meta name="description" content="NEVISTA Stil Pasaportu ile favori bakım hizmetlerinizi ve usta tercihinizi kendi cihazınızda saklayın.">
 <title>NEVISTA | ERKEK BAKIM ATÖLYESİ — Stil Pasaportu</title>
-<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css">
-<script src="./config.js" defer></script><script src="./passport.js?v=1" defer></script>
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=passport-rhythm-1">
+<script src="./config.js" defer></script><script src="./passport.js?v=2" defer></script>
 </head>
 <body class="passport-page">
 <header class="topnav"><div class="nav-shell">
@@ -28,6 +28,21 @@
 <div class="passport-label passport-barber-title">02 / USTA TERCİHİ</div>
 <label for="passportBarber">Favori ustanız</label>
 <select id="passportBarber"><option value="">Fark etmez</option></select>
+<div class="passport-label passport-barber-title">03 / KİŞİSEL BAKIM RİTMİ</div>
+<p class="tiny">Son bakımınızı ne zaman yaptırdınız? Bir sonraki bakımı planlamak için tercih ettiğiniz aralığı seçin.</p>
+<div class="passport-rhythm-fields">
+ <div><label for="lastCareDate">Son bakım tarihi (isteğe bağlı)</label><input type="date" id="lastCareDate"></div>
+ <div><label for="careInterval">Bakım aralığı</label><select id="careInterval">
+  <option value="2">2 haftada bir</option>
+  <option value="3">3 haftada bir</option>
+  <option value="4" selected>4 haftada bir</option>
+  <option value="6">6 haftada bir</option>
+  <option value="8">8 haftada bir</option>
+ </select></div>
+</div>
+<div class="passport-rhythm-note" id="careRhythmNote" aria-live="polite">Son bakım tarihinizi seçtiğinizde önerilen tarih burada görünecek.</div>
+<button type="button" class="btn btn-outline" id="careCalendar" disabled>Takvime bakım hatırlatması ekle (.ics)</button>
+<p class="tiny">Bu yalnızca kişisel hatırlatmadır, otomatik bildirim veya kesin randevu değildir.</p>
 <div class="passport-actions">
 <button id="savePassport" type="button" class="btn btn-gold">Pasaportumu Kaydet</button>
 <button id="clearPassport" type="button" class="btn btn-outline">Kaydı Sil</button>
@@ -44,6 +59,7 @@
 <div class="passport-preview-total"><span>Tahmini süre</span><b id="passportDuration">—</b></div>
 <div class="passport-preview-total"><span>Örnek toplam</span><b id="passportPrice">—</b></div>
 <div class="passport-preview-total"><span>Usta</span><b id="passportPreviewBarber">Fark etmez</b></div>
+<div class="passport-preview-total"><span>Sonraki bakım önerisi</span><b id="passportNextCare">—</b></div>
 <a class="btn btn-gold passport-book" id="passportBooking" href="./booking.html" aria-label="Seçili hizmetlerle randevu talep et">Bu hizmetlerle randevu talep et ↗</a>
 <p class="tiny">Randevu salon onayıyla kesinleşir. Pasaport bir sadakat puanı veya resmi üyelik kartı değildir.</p>
 </aside>
