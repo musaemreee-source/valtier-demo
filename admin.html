@@ -64,13 +64,13 @@ section.show{display:block}
 #demoGate input{width:100%;padding:15px;border-radius:9px;border:1px solid #bfa16e;background:#0c130f;color:white;font-size:19px}
 #demoGate button{width:100%;padding:14px;margin-top:12px;background:#c7a96f;color:#161616;border-radius:8px}
 </style><script>if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState(null,"",u.pathname+u.search+u.hash);}</script></head>
-<body><div id="demoGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gate-card"><p>NEVISTA</p><h2 id="gateTitle">Yönetim demosu</h2><p>Bu PIN yalnızca tanıtım ekranını gizler. Gerçek güvenlik veya kullanıcı yetkilendirmesi sağlamaz.</p><label for="demoPin">Demo PIN</label><input id="demoPin" inputmode="numeric" type="password" maxlength="8" autocomplete="off" placeholder="PIN"><button type="button" id="gateUnlock">Demoya gir</button><p id="gateError" role="alert"></p><small>Demo PIN: 2468</small></div></div>
+<body><div id="demoGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gate-card"><p>NEVISTA</p><h2 id="gateTitle">Yönetim demosu</h2><p>Bu PIN yalnızca tanıtım ekranını gizler. Gerçek güvenlik veya kullanıcı yetkilendirmesi sağlamaz.</p><label for="demoPin">Demo PIN</label><input id="demoPin" inputmode="numeric" type="password" maxlength="8" autocomplete="off" placeholder="PIN"><button type="button" id="gateUnlock">Demoya gir</button><p id="gateError" role="alert"></p></div></div>
 <script>
 // Demo-only client-side lock. This is NOT authentication or authorization.
 // PIN is public in the client source. No sensitive or real business data may be stored here.
 (function(){
 const gate=document.getElementById("demoGate");
-const unlock=()=>{if(document.getElementById("demoPin").value==="2468"){gate.remove();sessionStorage.setItem("nevista_demo_unlocked","1");}else document.getElementById("gateError").textContent="PIN yanlış.";};
+const unlock=()=>{if(document.getElementById("demoPin").value==="2468"){gate.remove();sessionStorage.setItem("nevista_demo_unlocked","1");}else document.getElementById("gateError").textContent="PIN hatalı";};
 document.getElementById("gateUnlock").onclick=unlock;
 document.getElementById("demoPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 if(sessionStorage.getItem("nevista_demo_unlocked")==="1")gate.remove();
@@ -79,7 +79,7 @@ if(sessionStorage.getItem("nevista_demo_unlocked")==="1")gate.remove();
 
 <header>
  <div class="logo">NEVISTA</div>
- <div class="subtitle">MEN'S GROOMING HOUSE</div>
+ <div class="subtitle">ERKEK BAKIM ATÖLYESİ</div>
  <div class="demo">ÖZEL SALON YÖNETİMİ • DEMO SÜRÜM</div>
 </header>
 
