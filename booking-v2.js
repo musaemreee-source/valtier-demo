@@ -60,6 +60,7 @@ function nextAvailableDay(){
 function refreshSchedule(showWarning=false){
  const oldDay=state.day,oldTime=state.time;
  if(!state.day||!hasSlots(state.day))state.day=nextAvailableDay();
+ if(oldDay!==state.day)state.time="";
  if(state.time&&!slotTimes(state.day).some(s=>s.time===state.time&&s.valid))state.time="";
  if(showWarning&&oldTime&&!state.time)error("Seçtiğiniz saat artık uygun değil. Lütfen yeni bir saat seçin.");
  else if(showWarning&&oldDay&&oldDay!==state.day)error("Seçtiğiniz gün uygun değil. İlk uygun güne geçildi.");
@@ -70,7 +71,7 @@ function calendar(){
  $("dateStrip").innerHTML=Array.from({length:14},(_,i)=>{
   const d=new Date(base);d.setUTCDate(base.getUTCDate()+i);
   const date=d.toISOString().slice(0,10);
-  const closed=!hasSlots(date),regularClosed=(cfg.closedDays||[]).includes(d.getUTCDay());
+  const closed=!hasSlots(date);
   const label=closed?"Kapalı":new Intl.DateTimeFormat("tr-TR",{month:"short",timeZone:"UTC"}).format(d);
   return '<button type="button" data-date="'+date+'" '+(closed?"disabled":"")+' class="'+(state.day===date?"selected":"")+'" aria-pressed="'+(state.day===date)+'" aria-label="'+date+(closed?", kapalı":", uygun gün")+'"><small>'+weekdays[d.getUTCDay()]+'</small><b>'+d.getUTCDate()+'</b><small>'+label+'</small></button>';
  }).join("");
