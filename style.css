@@ -249,3 +249,10 @@ body.menu-open{overflow:hidden}
 @media(max-width:940px){.archive-layout-grid{grid-template-columns:1fr}.archive-promo-inner{flex-direction:column;align-items:flex-start}.archive-promo-inner .btn{flex:none}}
 @media(max-width:520px){.archive-layout{padding-block:46px 65px}.archive-cards{grid-template-columns:1fr}.archive-form-actions .btn{flex:1}.archive-editor,.archive-collection{padding:17px}}
 @media(min-width:851px) and (max-width:1250px){.nav-links{gap:10px}.nav-links a{font-size:.72rem}}
+
+.passport-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.archive-passport-link{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:30px;border:1px solid #8e794c;background:linear-gradient(110deg,#213523,#122119);margin:45px 0}
+.archive-passport-link h2{font-size:clamp(1.5rem,3.3vw,2.2rem);margin:12px 0}
+.archive-passport-link p{color:#d4ddcd;max-width:630px;margin-bottom:0}
+.archive-passport-link .btn{flex:none}
+@media(max-width:700px){.archive-passport-link{flex-direction:column;align-items:flex-start;padding:22px}.passport-header-actions{gap:6px}.passport-header-actions .btn{padding:10px;font-size:.72rem}}
