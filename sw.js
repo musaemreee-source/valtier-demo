@@ -1,5 +1,5 @@
 /* NEVISTA statik vitrin önbelleği. Yönetim ekranı ve müşteri kişisel verileri önbelleğe alınmaz. */
-const CACHE="nevista-public-v1";
+const CACHE="nevista-public-v2";
 const PRECACHE=["./","./index.html","./booking.html","./style.css","./config.js","./site.js","./booking-v2.js","./manifest.json","./icons/icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
