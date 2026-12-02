@@ -5,11 +5,13 @@ description:"NEVISTA'da saç, sakal ve erkek bakım hizmetleri.",
 phone:"+90 536 730 25 96",whatsapp:"905367302596",address:"Adres henüz eklenmedi",
 mapsEmbed:"",mapsDirections:"",googleReviews:"",instagram:"",
 open:"10:00",close:"20:00",slotMinutes:30,closedDays:[0],
+/* Bölümler fotoğraf ve gerçek bilgiler hazır olana kadar gizli. */
+showTeam:false,showGallery:false,showReviews:false,showMap:false,
 loyalty:"5 saç kesiminde 1 sakal tıraşı hediye",
 heroImage:"",ogImage:"",
 masters:[
-{name:"Hakan Çalışır",experience:"Deneyim bilgisi eklenecek",expertise:"Saç kesimi ve ustura",photo:""},
-{name:"Özkan Çalışır",experience:"Deneyim bilgisi eklenecek",expertise:"Sakal tasarımı ve erkek bakımı",photo:""}
+{name:"Hakan Çalışır",experience:"",expertise:"Saç kesimi ve ustura",photo:""},
+{name:"Özkan Çalışır",experience:"",expertise:"Sakal tasarımı ve erkek bakımı",photo:""}
 ],
 gallery:[
 {before:"",after:"",title:"Kesim dönüşümü 01"},
