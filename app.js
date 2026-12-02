@@ -1,5 +1,6 @@
 
-/* VALTIER local demo: no remote database, authentication or payment processing. */
+/* NEVISTA local demo: no remote database, authentication or payment processing. */
+const salonChairCount=7;
 const extraTabs = {crm:"Müşteriler",catalog:"Hizmetler",stock:"Stok",staff:"Personel",reports:"Raporlar",settings:"Demo ve Yedek"};
 for(const [id,label] of Object.entries(extraTabs)){
  const b=document.createElement("button"); b.id="n-"+id;b.textContent=label;b.onclick=()=>tab(id);document.querySelector("nav").append(b);
@@ -36,7 +37,7 @@ function syncCatalog(){
  services.splice(0,services.length,...db.services.map(s=>[s.name,s.price,s.duration]));
  const prev=$("service").value,worker=$("worker").value;
  $("service").innerHTML=db.services.filter(s=>s.active).map(s=>'<option value="'+s.id+'">'+esc(s.name)+' · '+money(s.price)+' · '+s.duration+' dk</option>').join("");
- $("worker").innerHTML=db.staff.filter(s=>s.active).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("");
+ $("worker").innerHTML=db.staff.filter(s=>s.active&&s.id<salonChairCount).map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("");
  if([...$("service").options].some(o=>o.value===prev))$("service").value=prev;
  if([...$("worker").options].some(o=>o.value===worker))$("worker").value=worker;
 }
@@ -95,7 +96,7 @@ change=function(id,status){attempt(()=>{
  j.status=status;save();
 });};
 function reschedule(id){const j=db.jobs.find(j=>j.id===id);if(!j||!["booked","arrived"].includes(j.status))return;
- openDialog("Randevu düzenle",field("Tarih ve saat","editdate","datetime-local",j.date)+select("Berber","editworker",opts(db.staff.filter(s=>s.active)))+select("Koltuk","editchair",Array.from({length:10},(_,i)=>'<option value="'+i+'">Koltuk '+(i+1)+'</option>').join("")),()=>{
+ openDialog("Randevu düzenle",field("Tarih ve saat","editdate","datetime-local",j.date)+select("Berber","editworker",opts(db.staff.filter(s=>s.active)))+select("Koltuk","editchair",Array.from({length:salonChairCount},(_,i)=>'<option value="'+i+'">Koltuk '+(i+1)+'</option>').join("")),()=>{
  const worker=Number($("editworker").value);validSlot(worker,$("editdate").value,j.duration,j.id);
  j.date=$("editdate").value;j.worker=worker;j.chair=Number($("editchair").value);j.commission=db.staff[worker].commission;save();
  });$("editworker").value=j.worker;$("editchair").value=j.chair;
@@ -158,11 +159,11 @@ function expense(){openDialog("Demo gider kaydı",field("Açıklama","ename")+fi
  if(!$("ename").value.trim())throw Error("Açıklama gerekli.");db.expenses.push({id:uid(),name:$("ename").value.trim(),amount:number("eamount",0.01),at:stamp()});save();
 });}
 function download(name,data,type="application/json"){const a=document.createElement("a");const url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function backup(){download("valtier-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(db,null,2));}
+function backup(){download("nevista-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(db,null,2));}
 function exportReport(){
  const rows=[["İşlem","Müşteri","Hizmet","Durum","Tahsilat","Ödeme zamanı"],...db.jobs.map(j=>[j.id,j.name,j.serviceName,j.status,["paid","refunded"].includes(j.status)?collected(j):0,j.paidAt||""])];
  const cell=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
- download("valtier-rapor.csv","\ufeff"+rows.map(r=>r.map(cell).join(";")).join("\r\n"),"text/csv;charset=utf-8");
+ download("nevista-rapor.csv","\ufeff"+rows.map(r=>r.map(cell).join(";")).join("\r\n"),"text/csv;charset=utf-8");
 }
 demo=function(){
  if(simulation){notice("Simülasyon zaten açık.");return;}
@@ -198,8 +199,8 @@ render=function(){
  $("customerNames").innerHTML=db.customers.map(c=>'<option value="'+esc(c.name)+'">').join("");
  $("s5").textContent=money(db.jobs.filter(j=>j.status==="paid").reduce((a,j)=>a+collected(j),0));$("cashsum").textContent=$("s5").textContent;
  $("s1").textContent=db.jobs.filter(j=>j.status==="booked").length;
- $("seatgrid").innerHTML=Array.from({length:10},(_,i)=>{const j=db.jobs.find(j=>j.status==="active"&&j.chair===i);return '<div class="card seat '+(j?"busy":"")+'"><strong>'+String(i+1).padStart(2,"0")+'</strong><span>'+(j?"İşlemde":"Müsait")+'</span><small>'+esc(j?j.name+" · "+db.staff[j.worker].name:"Koltuk hazır")+'</small>'+(j?'<p>'+esc(j.serviceName)+'</p>'+btn("Tamamla","change("+j.id+",\'finished\')"):"")+'</div>';}).join("");
- $("s4").textContent=10-new Set(db.jobs.filter(j=>j.status==="active").map(j=>j.chair)).size;
+ $("seatgrid").innerHTML=Array.from({length:salonChairCount},(_,i)=>{const j=db.jobs.find(j=>j.status==="active"&&j.chair===i);return '<div class="card seat '+(j?"busy":"")+'"><strong>'+String(i+1).padStart(2,"0")+'</strong><span>'+(j?"İşlemde":"Müsait")+'</span><small>'+esc(j?j.name+" · "+db.staff[j.worker].name:"Koltuk hazır")+'</small>'+(j?'<p>'+esc(j.serviceName)+'</p>'+btn("Tamamla","change("+j.id+",\'finished\')"):"")+'</div>';}).join("");
+ $("s4").textContent=salonChairCount-new Set(db.jobs.filter(j=>j.status==="active"&&j.chair>=0&&j.chair<salonChairCount).map(j=>j.chair)).size;
  $("booklist").innerHTML=jobRows([...db.jobs].sort((a,b)=>a.date.localeCompare(b.date)),j=>["booked","arrived"].includes(j.status)?btn("Düzenle","reschedule("+j.id+")")+btn("İptal","change("+j.id+",\'cancelled\')"):"");
  $("receplist").innerHTML=jobRows(db.jobs.filter(j=>j.status==="booked"),j=>btn("Müşteri geldi","change("+j.id+",\'arrived\')")+btn("Gelmedi","change("+j.id+",\'noshow\')")+btn("Düzenle","reschedule("+j.id+")"));
  $("barberlist").innerHTML=jobRows(db.jobs.filter(j=>["arrived","active"].includes(j.status)),j=>j.status==="arrived"?btn("Başlat","change("+j.id+",\'active\')")+btn("Atamayı düzenle","reschedule("+j.id+")"):btn("Tamamla","change("+j.id+",\'finished\')"));
@@ -207,7 +208,7 @@ render=function(){
  $("paidlist").innerHTML=jobRows(db.jobs.filter(j=>["paid","refunded"].includes(j.status)),j=>'<span>'+money(collected(j))+' · '+esc(j.method)+'</span>'+(j.status==="paid"?btn("İade","refund("+j.id+")"):""));
  $("crm").innerHTML='<h2>Müşteri ilişkileri</h2>'+field("Ad veya telefon ile ara","crmSearch")+'<div id="crmList"></div>';$("crmSearch").oninput=e=>renderCRM(e.target.value);renderCRM();
  $("catalog").innerHTML='<h2>Hizmetler ve bakım</h2><p class="muted">Fiyat değişiklikleri yeni randevulara uygulanır. Önceden alınan fiyat ve tüketim bilgisi korunur.</p>'+btn("Yeni hizmet","editService()")+db.services.map(s=>item(s.name,money(s.price)+" · "+s.duration+" dk · "+(s.active?"Aktif":"Pasif")+(s.stockId?" · "+s.units+" birim stok tüketimi":""),btn("Düzenle","editService("+s.id+")")+btn(s.active?"Pasife al":"Etkinleştir","toggleService("+s.id+")"))).join("");
- $("staff").innerHTML='<h2>Personel</h2><p class="muted">10 personel profili. Durum ve prim oranı yeni işlemlere uygulanır. Bu ekran erişim yetkilendirmesi değildir.</p>'+db.staff.map(s=>item(s.name,(s.active?"Aktif":"İzinli / pasif")+" · %"+s.commission+" demo prim",btn("Düzenle","editStaff("+s.id+")"))).join("");
+ $("staff").innerHTML='<h2>Personel</h2><p class="muted">Personel profilleri. Durum ve prim oranı yeni işlemlere uygulanır. Bu ekran erişim yetkilendirmesi değildir.</p>'+db.staff.map(s=>item(s.name,(s.active?"Aktif":"İzinli / pasif")+" · %"+s.commission+" demo prim",btn("Düzenle","editStaff("+s.id+")"))).join("");
  $("stock").innerHTML='<h2>Stok ve tüketim</h2>'+btn("Yeni ürün","addStock()")+db.stock.map(s=>item(s.name,s.qty+" birim · Eşik "+s.min+(s.qty<=s.min?" · KRİTİK STOK":""),btn("Giriş / çıkış","stockMove(\'"+s.id+"\')"))).join("")+card("Hareket geçmişi",db.movements.slice().reverse().map(m=>item(db.stock.find(s=>s.id===m.stockId)?.name||"Ürün",m.qty+" · "+m.reason+" · "+new Date(m.at).toLocaleString("tr-TR"))).join("")||empty("Henüz hareket yok."));
  $("reports").innerHTML='<h2>Raporlar</h2>'+field("Başlangıç","reportFrom","date",dateKey(stamp()))+field("Bitiş","reportTo","date",dateKey(stamp()))+btn("Raporu göster","report()")+btn("Tüm işlemleri CSV indir","exportReport()")+btn("Gider ekle","expense()")+'<div id="reportBody"></div>'+card("Giderler",db.expenses.map(e=>item(e.name,money(e.amount)+" · "+dateKey(e.at))).join("")||empty("Gider yok."));report();
  $("settings").innerHTML='<h2>Demo ve veriler</h2>'+card("Çalışma biçimi",'<p>'+(simulation?"Simülasyon açık: ayrı, geçici örnek veriler.":"Normal demo: yalnızca bu tarayıcıda kayıt.")+'</p><p>GitHub Pages sürümünde sunucu, kullanıcı hesabı, rol güvenliği, otomatik WhatsApp/SMS, gerçek POS veya e-fatura entegrasyonu bulunmaz. Gerçek müşteri bilgileri yerine örnek veriler kullanın.</p>'+btn("Simülasyonu başlat","demo()")+btn("Simülasyondan çık","stopDemo()"))+card("Yerel yedek",'<p>JSON yedek tüm yerel kayıtları içerir. CSV rapor Excel ile açılabilir.</p>'+btn("JSON yedek indir","backup()")+btn("CSV rapor indir","exportReport()"))+card("Salon iletişim",'<a class="contact" href="https://wa.me/905367302596" target="_blank" rel="noopener noreferrer">WhatsApp sohbetini aç</a><p>+90 536 730 25 96 · Mesajı WhatsApp üzerinden siz gönderirsiniz.</p>');
@@ -233,21 +234,21 @@ reports:'<path d="M4 3v18h17M9 16v-5m5 5V6m5 10v-8"/>',
 settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'};
 function lineIcon(id){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPaths[id]+'</svg>';}
 const navLabels={home:"Genel bakış",seats:"Salon",booking:"Randevular",reception:"Resepsiyon",barber:"Berber",cash:"Kasa",crm:"Müşteriler",catalog:"Hizmetler",stock:"Stok",staff:"Personel",reports:"Raporlar",settings:"Demo ve yedek"};
-document.querySelector("header").innerHTML='<div class="brand-symbol">V<span>◆</span></div><div class="brand-type"><div class="logo">VALTIER</div><div class="subtitle">MEN’S GROOMING HOUSE</div></div>';
+document.querySelector("header").innerHTML='<div class="brand-symbol">N<span>◆</span></div><div class="brand-type"><div class="logo">NEVISTA</div><div class="subtitle">MEN’S GROOMING HOUSE</div></div>';
 for(const [id,label] of Object.entries(navLabels))$("n-"+id).innerHTML=lineIcon(id)+'<span>'+label+'</span>';
 document.querySelector("nav").insertAdjacentHTML("afterbegin",'<div class="nav-label">ÇALIŞMA ALANI</div>');
-document.querySelector("nav").insertAdjacentHTML("beforeend",'<div class="sidebar-footer"><span class="salon-avatar">V</span><div><b>VALTIER Salon</b><small>Hakan & Özkan Çalışır</small></div></div>');
+document.querySelector("nav").insertAdjacentHTML("beforeend",'<div class="sidebar-footer"><span class="salon-avatar">N</span><div><b>NEVISTA Salon</b><small>Hakan & Özkan Çalışır</small></div></div>');
 const topbar=document.createElement("div");topbar.className="workspace-topbar";topbar.innerHTML='<div class="breadcrumb">ÇALIŞMA ALANI <span>/</span> <b id="currentPage">Genel bakış</b></div><div class="topbar-right"><span class="demo-pill"><i></i> Yerel demo</span><span class="profile-avatar">V</span></div>';
 document.querySelector("main").prepend(topbar);
 $("home").innerHTML=`
 <div class="page-intro"><div><div class="eyebrow">SALON YÖNETİMİ</div><h1>Her detay kontrolünüzde.</h1><p>İyi bir gün, iyi organize edilmiş bir salonla başlar.</p></div><span class="date-label" id="todayLabel"></span></div>
 <div class="welcome-panel">
- <div class="welcome-copy"><span class="hero-kicker"><span></span> VALTIER · MEN’S GROOMING HOUSE</span><h2>Ustalığa odaklanın.<br><em>Gerisini düzenleyelim.</em></h2><p>Randevudan son dokunuşa kadar,<br>salonunuzun tüm akışı tek yerde.</p><div class="hero-actions"><button class="primary" onclick="tab('booking')">＋ Yeni randevu <span>↗</span></button><button class="quiet-button" onclick="tab('seats')">Salonu görüntüle →</button></div></div>
+ <div class="welcome-copy"><span class="hero-kicker"><span></span> NEVISTA · MEN’S GROOMING HOUSE</span><h2>Ustalığa odaklanın.<br><em>Gerisini düzenleyelim.</em></h2><p>Randevudan son dokunuşa kadar,<br>salonunuzun tüm akışı tek yerde.</p><div class="hero-actions"><button class="primary" onclick="tab('booking')">＋ Yeni randevu <span>↗</span></button><button class="quiet-button" onclick="tab('seats')">Salonu görüntüle →</button></div></div>
  <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><span class="art-top">THE ART OF GROOMING</span><div class="monogram">V<span>◆</span></div><span class="art-bottom">PRECISION · CRAFT · CHARACTER</span><span class="art-corner">V / 01</span></div>
 </div>
 <div class="section-heading"><h3>Salonun nabzı</h3><span class="muted">Mevcut kayıtların özeti</span></div>
 <div class="metrics-grid">
- ${[["Randevular","s1","booking","Planlanan ziyaretler"],["İşlemde","s2","barber","Devam eden hizmetler"],["Bekleyen","s3","reception","Karşılanan müşteriler"],["Boş koltuk","s4","seats","Toplam 10 koltuk"],["Net demo tahsilatı","s5","cash","Tüm kayıtlar"]].map(([label,id,icon,note])=>'<div class="metric"><div class="metric-top"><small>'+label+'</small>'+lineIcon(icon)+'</div><div class="stat" id="'+id+'">0</div><span class="metric-note">'+note+'</span></div>').join("")}
+ ${[["Randevular","s1","booking","Planlanan ziyaretler"],["İşlemde","s2","barber","Devam eden hizmetler"],["Bekleyen","s3","reception","Karşılanan müşteriler"],["Boş koltuk","s4","seats","Toplam 7 koltuk"],["Net demo tahsilatı","s5","cash","Tüm kayıtlar"]].map(([label,id,icon,note])=>'<div class="metric"><div class="metric-top"><small>'+label+'</small>'+lineIcon(icon)+'</div><div class="stat" id="'+id+'">0</div><span class="metric-note">'+note+'</span></div>').join("")}
 </div>
 <div class="dashboard-columns">
  <div class="dashboard-panel"><div class="section-heading"><div><div class="eyebrow">SALON PLANI</div><h3>Koltuğunuz hazır.</h3></div><button class="text-button" onclick="tab('seats')">Tüm salon ↗</button></div><div id="miniSeats" class="mini-seats"></div><div class="seat-legend"><span><i></i> Müsait</span><span><i class="occupied"></i> İşlemde</span></div></div>
@@ -255,7 +256,7 @@ $("home").innerHTML=`
 </div>
 <div class="bottom-cards">
  <button class="quick-card" onclick="tab('reception')">${lineIcon("reception")}<span><b>Bir karşılama ile başlar.</b><small>Resepsiyon ve bekleyen müşteriler</small></span><i>↗</i></button>
- <button class="quick-card" onclick="demo()">${lineIcon("catalog")}<span><b>VALTIER’i deneyimleyin.</b><small>Örnek salon simülasyonunu başlat</small></span><i>↗</i></button>
+ <button class="quick-card" onclick="demo()">${lineIcon("catalog")}<span><b>NEVISTA’yı deneyimleyin.</b><small>Örnek salon simülasyonunu başlat</small></span><i>↗</i></button>
  <a class="quick-card" href="https://wa.me/905367302596" target="_blank" rel="noopener noreferrer">${lineIcon("crm")}<span><b>Salon WhatsApp</b><small>+90 536 730 25 96</small></span><i>↗</i></a>
 </div>
 <p class="demo-footnote">DEMO ALANI <span>Veriler bu cihazda saklanır. Gerçek ödeme, otomatik mesajlaşma ve cihazlar arası eşitleme bağlı değildir.</span></p>
@@ -264,7 +265,7 @@ const workflowRender=render;
 render=function(){
  workflowRender();
  $("todayLabel").textContent=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Istanbul"}).format(new Date());
- $("miniSeats").innerHTML=Array.from({length:10},(_,i)=>{const busy=db.jobs.some(j=>j.chair===i&&j.status==="active");return '<button class="mini-seat '+(busy?"occupied":"")+'" onclick="tab(\'seats\')" aria-label="Koltuk '+(i+1)+' · '+(busy?"İşlemde":"Müsait")+'">'+lineIcon("seats")+'<span>'+String(i+1).padStart(2,"0")+'</span></button>';}).join("");
+ $("miniSeats").innerHTML=Array.from({length:salonChairCount},(_,i)=>{const busy=db.jobs.some(j=>j.chair===i&&j.status==="active");return '<button class="mini-seat '+(busy?"occupied":"")+'" onclick="tab(\'seats\')" aria-label="Koltuk '+(i+1)+' · '+(busy?"İşlemde":"Müsait")+'">'+lineIcon("seats")+'<span>'+String(i+1).padStart(2,"0")+'</span></button>';}).join("");
  if(!db.jobs.length)$("recent").innerHTML='<div class="empty-state">'+lineIcon("booking")+'<b>Yeni bir güne hazır.</b><p>İlk randevunuzu oluşturduğunuzda<br>salon hareketleri burada görünecek.</p><button class="text-button" onclick="tab(\'booking\')">İlk randevuyu oluştur →</button></div>';
  document.querySelector(".demo-pill").innerHTML='<i></i> '+(simulation?"Simülasyon":"Yerel demo");
 };
