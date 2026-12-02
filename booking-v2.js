@@ -18,33 +18,72 @@ function categoryRender(){
  $("categoryTabs").innerHTML=categories.map(cat=>'<button type="button" role="tab" aria-selected="'+(state.category===cat)+'" class="'+(state.category===cat?'active':'')+'" data-category="'+esc(cat)+'">'+esc(cat)+'</button>').join("");
  $("serviceChoices").innerHTML=cfg.services.filter(s=>s.category===state.category).map(s=>'<label class="choice"><input type="checkbox" value="'+esc(s.id)+'" '+(state.services.has(s.id)?"checked":"")+'>'+icon(s.icon)+'<span style="flex:1"><b>'+esc(s.name)+'</b><br><small>'+s.duration+' dakika · '+esc(s.description||"")+'</small></span><strong class="price">'+money(s.price)+'</strong></label>').join("");
  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{state.category=b.dataset.category;categoryRender()});
- document.querySelectorAll("#serviceChoices input").forEach(c=>c.onchange=()=>{c.checked?state.services.add(c.value):state.services.delete(c.value);summary();});
+ document.querySelectorAll("#serviceChoices input").forEach(c=>c.onchange=()=>{c.checked?state.services.add(c.value):state.services.delete(c.value);summary();refreshSchedule(true);});
 }
 function summary(){
  $("summaryServices").innerHTML=selected().length?selected().map(s=>'<div class="summary-line"><span>'+esc(s.name)+'</span><b>'+money(s.price)+'</b></div>').join(""):'<p class="tiny">Henüz hizmet seçilmedi.</p>';
  $("summaryTotal").textContent=selected().length?money(total()):"—";$("summaryDuration").textContent=selected().length?duration()+" dakika":"—";
 }
+
+/* Türkiye saati sabittir; cihazın saat dilimi randevu uygunluğunu değiştirmez. */
+function istanbulNow(){
+ const now=new Date();
+ const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+ const p=Object.fromEntries(f.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+ return {date:p.year+"-"+p.month+"-"+p.day,minutes:Number(p.hour)*60+Number(p.minute)};
+}
+function dayDate(s){return new Date(s+"T00:00:00Z");}
+function slotTimes(date){
+ const start=clockMinutes(cfg.open),end=clockMinutes(cfg.close);
+ const step=Number(cfg.slotMinutes)||30;
+ const needed=Math.max(duration(),30);
+ const clock=istanbulNow(),isToday=date===clock.date;
+ const weekday=dayDate(date).getUTCDay();
+ if((cfg.closedDays||[]).includes(weekday))return [];
+ const slots=[];
+ for(let m=start;m<end;m+=step){
+  const valid=m+needed<=end&&(!isToday||m>=clock.minutes+30);
+  slots.push({minutes:m,time:String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),valid});
+ }
+ return slots;
+}
+function hasSlots(date){return slotTimes(date).some(x=>x.valid);}
+function nextAvailableDay(){
+ const base=dayDate(istanbulNow().date);
+ for(let i=0;i<14;i++){
+  const d=new Date(base);d.setUTCDate(base.getUTCDate()+i);
+  const candidate=d.toISOString().slice(0,10);
+  if(hasSlots(candidate))return candidate;
+ }
+ return "";
+}
+function refreshSchedule(showWarning=false){
+ const oldDay=state.day,oldTime=state.time;
+ if(!state.day||!hasSlots(state.day))state.day=nextAvailableDay();
+ if(state.time&&!slotTimes(state.day).some(s=>s.time===state.time&&s.valid))state.time="";
+ if(showWarning&&oldTime&&!state.time)error("Seçtiğiniz saat artık uygun değil. Lütfen yeni bir saat seçin.");
+ else if(showWarning&&oldDay&&oldDay!==state.day)error("Seçtiğiniz gün uygun değil. İlk uygun güne geçildi.");
+ calendar();times();
+}
 function calendar(){
- const now=new Date();now.setHours(0,0,0,0);
+ const base=dayDate(istanbulNow().date);
  $("dateStrip").innerHTML=Array.from({length:14},(_,i)=>{
- const d=new Date(now);d.setDate(now.getDate()+i);const date=dateCode(d),closed=cfg.closedDays.includes(d.getDay());
- return '<button type="button" data-date="'+date+'" '+(closed?"disabled":"")+' class="'+(state.day===date?"selected":"")+'" aria-pressed="'+(state.day===date)+'"><small>'+weekdays[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+(closed?"Kapalı":d.toLocaleDateString("tr-TR",{month:"short"}))+'</small></button>';
+  const d=new Date(base);d.setUTCDate(base.getUTCDate()+i);
+  const date=d.toISOString().slice(0,10);
+  const closed=!hasSlots(date),regularClosed=(cfg.closedDays||[]).includes(d.getUTCDay());
+  const label=closed?"Kapalı":new Intl.DateTimeFormat("tr-TR",{month:"short",timeZone:"UTC"}).format(d);
+  return '<button type="button" data-date="'+date+'" '+(closed?"disabled":"")+' class="'+(state.day===date?"selected":"")+'" aria-pressed="'+(state.day===date)+'" aria-label="'+date+(closed?", kapalı":", uygun gün")+'"><small>'+weekdays[d.getUTCDay()]+'</small><b>'+d.getUTCDate()+'</b><small>'+label+'</small></button>';
  }).join("");
- document.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{state.day=b.dataset.date;state.time="";calendar();times()});
+ document.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{if(b.disabled)return;state.day=b.dataset.date;state.time="";error("");calendar();times();});
 }
 function times(){
- const start=clockMinutes(cfg.open),end=clockMinutes(cfg.close),slot=cfg.slotMinutes||30,now=new Date(),today=dateCode(now);
- let html="";for(let m=start;m+duration()<=end;m+=slot){
- const time=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
- const past=state.day===today&&m<=now.getHours()*60+now.getMinutes();
- html+='<button type="button" data-time="'+time+'" '+(past?"disabled":"")+' class="'+(state.time===time?"selected":"")+'" aria-pressed="'+(state.time===time)+'">'+time+'</button>';
- }
- $("timeGrid").innerHTML=html||'<p>Bu hizmet için uygun saat aralığı bulunamadı.</p>';
- document.querySelectorAll("[data-time]").forEach(b=>b.onclick=()=>{state.time=b.dataset.time;times();});
+ const slots=state.day?slotTimes(state.day):[];
+ $("timeGrid").innerHTML=slots.length?slots.map(s=>'<button type="button" data-time="'+s.time+'" '+(s.valid?"":"disabled")+' class="'+(state.time===s.time&&s.valid?"selected":"")+'" aria-pressed="'+(state.time===s.time&&s.valid)+'" aria-label="'+s.time+(s.valid?"":", uygun değil")+'">'+s.time+'</button>').join(""):'<p>Seçilen gün için uygun saat bulunamadı.</p>';
+ document.querySelectorAll("[data-time]").forEach(b=>b.onclick=()=>{if(b.disabled)return;state.time=b.dataset.time;error("");times();});
 }
 function advance(n){
  if(n===1&&state.step===0&&!selected().length)return error("En az bir hizmet seçin.");
- if(n===1&&state.step===1&&(!state.day||!state.time))return error("Gün ve saat seçin.");
+ if(n===1&&state.step===1&&(!state.day||!state.time||!slotTimes(state.day).some(x=>x.time===state.time&&x.valid)))return error("Uygun bir gün ve saat seçin.");
  if(n===1&&state.step===2){
   const name=$("guestName").value.trim(),phone=$("guestPhone").value.replace(/\s/g,"");
   if(name.length<3||name.split(/\s+/).length<2)return error("Ad ve soyadınızı yazın.");
@@ -79,9 +118,16 @@ function calendarFile(){
 $("barberSelect").innerHTML='<option value="">Fark etmez</option>'+cfg.masters.map(m=>'<option>'+esc(m.name)+'</option>').join("");
 $("barberSelect").onchange=e=>state.barber=e.target.value;
 $("backButton").onclick=()=>advance(-1);
-$("bookingForm").onsubmit=e=>{e.preventDefault();if(state.step<3)return advance(1);const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());$("openWaAgain").href=url;window.open(url,"_blank","noopener");$("bookingForm").hidden=true;$("successBox").hidden=false;};
+$("bookingForm").onsubmit=e=>{e.preventDefault();if(state.step<3)return advance(1);if(!state.day||!state.time||!slotTimes(state.day).some(x=>x.time===state.time&&x.valid))return error("Randevu saati artık uygun değil. Lütfen yeniden seçin.");const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());$("openWaAgain").href=url;window.open(url,"_blank","noopener");$("bookingForm").hidden=true;$("successBox").hidden=false;};
 $("addCalendar").onclick=calendarFile;
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
-categoryRender();summary();calendar();times();paint();
+const requestedService=new URLSearchParams(location.search).get("hizmet");
+if(requestedService&&cfg.services.some(s=>s.id===requestedService)){
+ state.services.add(requestedService);
+ state.category=cfg.services.find(s=>s.id===requestedService).category;
+}
+categoryRender();summary();refreshSchedule();paint();
+window.addEventListener("focus",()=>refreshSchedule(true));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSchedule(true);});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
