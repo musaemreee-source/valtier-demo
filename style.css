@@ -87,7 +87,7 @@ body.menu-open{overflow:hidden}
 .date-strip button:disabled,.time-grid button:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(.65);border-color:#4b5147;color:#aaa}
 .featured-card[href]{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:transform .2s,border-color .2s}
 .featured-card[href]:hover,.featured-card[href]:focus-visible{transform:translateY(-3px);border-color:#f1dca2}
-@media(max-width:768px){
+@media(max-width:850px){
  .mobile-menu-toggle{display:inline-flex;position:relative;z-index:71;flex:0 0 auto}
  .nav-shell{gap:8px}
  .nav-cta{margin-left:auto}
