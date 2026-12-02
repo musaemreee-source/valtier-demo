@@ -63,7 +63,7 @@ section.show{display:block}
 #demoGate .gate-card{width:min(420px,100%);background:#1d241d;border:1px solid #bfa16e;padding:30px;border-radius:18px;text-align:center;color:#f2e7d2}
 #demoGate input{width:100%;padding:15px;border-radius:9px;border:1px solid #bfa16e;background:#0c130f;color:white;font-size:19px}
 #demoGate button{width:100%;padding:14px;margin-top:12px;background:#c7a96f;color:#161616;border-radius:8px}
-</style></head>
+</style><script>if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState(null,"",u.pathname+u.search+u.hash);}</script></head>
 <body><div id="demoGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gate-card"><p>NEVISTA</p><h2 id="gateTitle">Yönetim demosu</h2><p>Bu PIN yalnızca tanıtım ekranını gizler. Gerçek güvenlik veya kullanıcı yetkilendirmesi sağlamaz.</p><label for="demoPin">Demo PIN</label><input id="demoPin" inputmode="numeric" type="password" maxlength="8" autocomplete="off" placeholder="PIN"><button type="button" id="gateUnlock">Demoya gir</button><p id="gateError" role="alert"></p><small>Demo PIN: 2468</small></div></div>
 <script>
 // Demo-only client-side lock. This is NOT authentication or authorization.
