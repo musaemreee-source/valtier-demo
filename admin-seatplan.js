@@ -6,6 +6,7 @@
  const SLOT_MINUTES=30,CHAIRS=7;
  const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const min=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
+ const nowMinutes=()=>{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());return Number(parts.find(x=>x.type==="hour").value)*60+Number(parts.find(x=>x.type==="minute").value);};
  const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
  const activeJob=j=>!["cancelled","noshow"].includes(j.status);
  function overlaps(j,day,at,chair){
@@ -54,7 +55,8 @@
     const occupant=rows.find(j=>overlaps(j,day,m,chair));
     const cell=document.createElement("button");cell.type="button";
     cell.className="sp-cell sp-slot";
-    const available=!holiday&&Boolean(worker?.active)&&!occupant;
+    const inPast=day<today()||(day===today()&&m<nowMinutes()+30);
+    const available=!holiday&&!inPast&&Boolean(worker?.active)&&!occupant;
     if(occupant){
      cell.classList.add(occupant.status==="active"||occupant.status==="arrived"?"sp-present":"sp-reserved");
      if(["finished","paid","refunded"].includes(occupant.status)){cell.classList.remove("sp-reserved");cell.classList.add("sp-done");}
@@ -81,7 +83,7 @@
       el("customer").focus();
      });
     }else{
-     cell.classList.add("sp-off");cell.textContent=holiday?"Kapalı":"—";
+     cell.classList.add("sp-off");cell.textContent=holiday?"Kapalı":inPast?"Geçti":"—";
      cell.disabled=true;
      cell.setAttribute("aria-label",hm(m)+"; koltuk "+(chair+1)+" kapalı veya personel pasif");
     }
