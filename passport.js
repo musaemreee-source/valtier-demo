@@ -91,7 +91,7 @@
   const end=new Date(date+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+1);
   const endStamp=isoDate(end).replaceAll("-","");
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//NEVISTA//Bakim Hatirlaticisi//TR","BEGIN:VEVENT",
-   "UID:care-"+start+"-"+careInterval+"@nevista.local","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\\.\\d{3}Z$/,"Z"),
+   "UID:care-"+start+"-"+careInterval+"@nevista.local","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z"),
    "DTSTART;VALUE=DATE:"+start,"DTEND;VALUE=DATE:"+endStamp,
    "SUMMARY:NEVISTA - Bakim hatirlatmasi",
    "DESCRIPTION:Kisisel bakim planinizi gozden gecirin. Bu kesin randevu degildir. Salon onayi gereklidir.",
