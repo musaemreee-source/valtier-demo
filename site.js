@@ -4,9 +4,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
 const wa="https://wa.me/"+cfg.whatsapp;
-if(location.search.includes("utm_source=chatgpt.com")){const u=new URL(location.href);u.searchParams.delete("utm_source");history.replaceState({}, "",u.pathname+(u.search||"")+u.hash);}
+if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
 function icon(name){
  const p={
+ hand:'<path d="M7 11V5a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v7c0 4-3 6-7 6h-1c-4 0-6-2-7-5l-1-3c-.6-2 2-3 3-1l2 3"/>',
+ foot:'<ellipse cx="13" cy="15" rx="6" ry="5"/><circle cx="6" cy="8" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="13" cy="4" r="1"/><circle cx="17" cy="6" r="1"/>',
  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 12M8 16L20 4"/>',
  razor:'<path d="M4 5h16M8 5v12l-3 3M15 5v7M8 11h8"/>',
  comb:'<path d="M3 6h18v7H3zM6 13v7m3-7v7m3-7v7m3-7v7m3-7v7"/>',
@@ -22,6 +24,7 @@ function icon(name){
 }
 function photo(src,label){return src?'<img src="'+esc(src)+'" alt="'+esc(label)+'" loading="lazy">':'<div class="photo-placeholder">'+esc(label)+'<small>Fotoğraf eklenecek</small></div>';}
 document.title=cfg.name+" | "+cfg.subtitle;
+document.querySelectorAll(".brand-name").forEach(e=>{if(e.firstChild)e.firstChild.textContent=cfg.name;});
 const name=$("heroTitle");if(name)name.innerHTML=esc(cfg.name)+"<span>.</span>";
 $("slogan").textContent=cfg.slogan;$("loyaltyText").textContent=cfg.loyalty;$("year").textContent=new Date().getFullYear();
 for(const id of ["heroWa","footerWa","floatingWa"])$(id).href=wa;
