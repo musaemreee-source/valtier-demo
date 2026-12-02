@@ -192,3 +192,12 @@ body.menu-open{overflow:hidden}
 @media(min-width:851px) and (max-width:1120px){.nav-links{gap:11px}.nav-links a{font-size:.72rem}}
 @media(max-width:760px){.passport-grid{grid-template-columns:1fr}.passport-preview{position:static}.passport-promo-inner{flex-direction:column;align-items:flex-start}.passport-promo-inner .btn{flex:none}.passport-layout{padding-top:46px;padding-bottom:46px}}
 @media(max-width:390px){.passport-service{gap:8px;padding:10px}.passport-service strong{font-size:.78rem}.passport-actions .btn{width:100%}}
+
+/* NEVISTA Kişisel Bakım Ritmi — Stil Pasaportu mevcut renklerini korur. */
+.passport-rhythm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.passport-rhythm-fields label{display:block;font-size:.84rem;color:var(--text);margin-bottom:8px}
+.passport-rhythm-fields input,.passport-rhythm-fields select{display:block;width:100%;min-height:48px;margin:0;padding:12px;border:1px solid #74805e;border-radius:3px;background:#0c1911;color:var(--text);color-scheme:dark}
+.passport-rhythm-note{padding:15px 17px;margin:14px 0;border-left:2px solid var(--gold);background:#263728;color:#eadbad;font-family:Georgia,serif}
+#careCalendar:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#passportNextCare{text-align:right}
+@media(max-width:540px){.passport-rhythm-fields{grid-template-columns:1fr}#careCalendar{width:100%}}
