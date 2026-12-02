@@ -20,9 +20,16 @@ function categoryRender(){
  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{state.category=b.dataset.category;categoryRender()});
  document.querySelectorAll("#serviceChoices input").forEach(c=>c.onchange=()=>{c.checked?state.services.add(c.value):state.services.delete(c.value);summary();refreshSchedule(true);});
 }
+function updateBottomHint(){
+ const count=selected().length;
+ $("stepHint").textContent=count
+  ? count+" hizmet · "+duration()+" dk · "+money(total())
+  : "Hizmet seçimiyle başlayın";
+}
 function summary(){
  $("summaryServices").innerHTML=selected().length?selected().map(s=>'<div class="summary-line"><span>'+esc(s.name)+'</span><b>'+money(s.price)+'</b></div>').join(""):'<p class="tiny">Henüz hizmet seçilmedi.</p>';
  $("summaryTotal").textContent=selected().length?money(total()):"—";$("summaryDuration").textContent=selected().length?duration()+" dakika":"—";
+ updateBottomHint();
 }
 
 /* Türkiye saati sabittir; cihazın saat dilimi randevu uygunluğunu değiştirmez. */
@@ -109,7 +116,7 @@ function paint(){
  $("backButton").hidden=state.step===0;
  $("nextButton").textContent=state.step===3?"Randevu Talebini WhatsApp'ta Aç ↗":"Devam Et →";
  if(state.step===3)$("review").innerHTML='<div><b>Hizmetler</b><br>'+selected().map(s=>esc(s.name)).join(", ")+'</div><div><b>Usta</b><br>'+esc(state.barber||"Fark etmez")+'</div><div><b>Gün / saat</b><br>'+dateLabel(state.day)+" · "+esc(state.time)+'</div><div><b>Toplam</b><br>'+money(total())+' · '+duration()+' dakika</div><div><b>Müşteri</b><br>'+esc($("guestName").value.trim())+'</div>';
- $("stepHint").textContent=["Hizmetlerinizi seçin","Tercihinizi belirtin","İletişim bilgilerinizi girin","WhatsApp'a devam edin"][state.step];
+ updateBottomHint();
 }
 function calendarFile(){
  const d=new Date(state.day+"T"+state.time+":00");const end=new Date(d.getTime()+duration()*60000);
