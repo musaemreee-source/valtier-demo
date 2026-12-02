@@ -97,3 +97,29 @@ body.menu-open{overflow:hidden}
 
 /* Menü açıkken logo ve aç/kapa düğmesi katmanın üzerinde kalsın. */
 .topnav{z-index:80}
+
+/* Fotoğraf yüklenene kadar sade, altın çizgili NEVISTA hero dokusu. */
+.hero--no-photo .hero-photo{
+ background:
+  repeating-linear-gradient(118deg,transparent 0,transparent 42px,rgba(210,175,100,.075) 43px,transparent 44px,transparent 86px),
+  radial-gradient(ellipse at 78% 32%,rgba(182,144,75,.17),transparent 49%),
+  linear-gradient(125deg,#1d3023,#0b1610 72%);
+ overflow:hidden;
+}
+.hero--no-photo .hero-photo::after{
+ content:"";position:absolute;inset:-35%;
+ pointer-events:none;
+ background:linear-gradient(112deg,transparent 39%,rgba(240,205,135,.08) 49%,transparent 60%);
+ transform:translateX(-45%);
+ animation:nevistaLightSweep 18s ease-in-out infinite alternate;
+}
+@keyframes nevistaLightSweep{from{transform:translateX(-45%)}to{transform:translateX(45%)}}
+.master-monogram{
+ display:grid;place-items:center;width:100%;height:100%;
+ color:var(--gold);font:clamp(4.5rem,13vw,9rem) Georgia,"Times New Roman",serif;
+ background:radial-gradient(circle at center,rgba(211,178,113,.1),transparent 65%);
+ letter-spacing:.02em;
+}
+@media(prefers-reduced-motion:reduce){
+ .hero--no-photo .hero-photo::after{animation:none;transform:none;opacity:.35}
+}
