@@ -4,6 +4,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
 const wa="https://wa.me/"+cfg.whatsapp;
+/* Gizli bölümler üst menü, mobil menü ve alt bilgi bağlantılarında da gizlenir. */
+const sectionVisibility={"ustalar":cfg.showTeam===true,"galeri":cfg.showGallery===true,"yorumlar":cfg.showReviews===true,"ulasim":cfg.showMap===true};
+for(const [sectionId,enabled] of Object.entries(sectionVisibility)){
+ const section=document.getElementById(sectionId);
+ if(section)section.hidden=!enabled;
+ document.querySelectorAll('a[href="#'+sectionId+'"]').forEach(a=>{a.hidden=!enabled;});
+}
+
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
 function icon(name){
  const p={
@@ -22,19 +30,25 @@ function icon(name){
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'
  };return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+(p[name]||p.spark)+'</svg>';
 }
-function photo(src,label){return src?'<img src="'+esc(src)+'" alt="'+esc(label)+'" loading="lazy">':'<div class="photo-placeholder">'+esc(label)+'<small>Fotoğraf eklenecek</small></div>';}
+function photo(src,label){return src?'<img src="'+esc(src)+'" alt="'+esc(label)+'" loading="lazy">':'<div class="photo-placeholder" aria-label="'+esc(label)+'"></div>';}
 document.title=cfg.name+" | "+cfg.subtitle;
 document.querySelectorAll(".brand-name").forEach(e=>{if(e.firstChild)e.firstChild.textContent=cfg.name;});
 const name=$("heroTitle");if(name)name.innerHTML=esc(cfg.name)+"<span>.</span>";
 $("slogan").textContent=cfg.slogan;$("loyaltyText").textContent=cfg.loyalty;$("year").textContent=new Date().getFullYear();
 for(const id of ["heroWa","footerWa","floatingWa"])$(id).href=wa;
-if(cfg.heroImage){$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.replace(/[\"'()]/g,"")+'")';}
+if(cfg.heroImage&&cfg.heroImage.trim()){$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.trim().replace(/["'()]/g,"")+'")';}
+else document.querySelector(".hero").classList.add("hero--no-photo");
 $("serviceGroups").innerHTML=["Saç & Sakal","Bakım","Özel Günler"].map(group=>{
  const items=cfg.services.filter(s=>s.category===group);
  const normalItems=group==='Özel Günler'?items.filter(s=>!s.featured):items;
  return '<article class="service-group"><h3>'+esc(group)+'</h3>'+normalItems.map(s=>'<div class="service-line">'+icon(s.icon)+'<div class="service-line-main"><strong>'+esc(s.name)+'</strong><p>'+esc(s.description)+' · '+s.duration+' dk</p></div><b class="price">'+money(s.price)+'</b></div>').join("")+(group==="Özel Günler"?'<div class="featured-grid">'+items.filter(s=>s.featured).map(s=>'<a class="featured-card" href="./booking.html?hizmet='+encodeURIComponent(s.id)+'" aria-label="'+esc(s.name)+' için randevu talebi oluştur"><div class="eyebrow">ÖZEL DENEYİM</div><h4>'+esc(s.name)+'</h4><p>'+esc(s.description)+'</p><b class="price">'+money(s.price)+'</b></a>').join("")+'</div>':"")+'</article>';
 }).join("");
-$("mastersGrid").innerHTML=cfg.masters.map(m=>'<article class="master-card"><div class="master-photo">'+photo(m.photo,m.name)+'</div><h3>'+esc(m.name)+'</h3><small>'+esc(m.experience)+' · '+esc(m.expertise)+'</small></article>').join("");
+$("mastersGrid").innerHTML=cfg.masters.map(m=>{
+ const initial=(m.name||"").trim().charAt(0).toLocaleUpperCase("tr-TR");
+ const portrait=m.photo?photo(m.photo,m.name):'<div class="master-monogram" aria-label="'+esc(m.name)+'">'+esc(initial)+'</div>';
+ const details=[m.experience,m.expertise].filter(x=>typeof x==="string"&&x.trim()).join(" · ");
+ return '<article class="master-card"><div class="master-photo">'+portrait+'</div><h3>'+esc(m.name)+'</h3>'+(details?'<small>'+esc(details)+'</small>':"")+'</article>';
+}).join("");
 $("galleryGrid").innerHTML=cfg.gallery.map(g=>'<article class="gallery-card"><div class="gallery-images"><div class="gallery-image">'+(g.before?photo(g.before,"Önceki kesim"):"")+'<span>ÖNCE</span></div><div class="gallery-image">'+(g.after?photo(g.after,"Sonraki kesim"):"")+'<span>SONRA</span></div></div><p>'+esc(g.title)+'</p></article>').join("");
 const reviews=cfg.reviews.filter(r=>r.consent===true);
 $("reviewGrid").innerHTML=reviews.length?reviews.map(r=>'<article class="review-card"><div class="stars">'+('★'.repeat(Math.min(5,Math.max(1,Number(r.stars||5)))))+'</div><p>'+esc(r.text)+'</p><small>'+esc(r.name)+'</small></article>').join(""):'<div class="review-empty">Gerçek ve izinli müşteri yorumları yakında burada yayımlanacak.</div>';
