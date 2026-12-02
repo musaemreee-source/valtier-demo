@@ -1,0 +1,50 @@
+"use strict";
+const cfg=window.SITE_CONFIG;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
+const wa="https://wa.me/"+cfg.whatsapp;
+if(location.search.includes("utm_source=chatgpt.com")){const u=new URL(location.href);u.searchParams.delete("utm_source");history.replaceState({}, "",u.pathname+(u.search||"")+u.hash);}
+function icon(name){
+ const p={
+ scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 12M8 16L20 4"/>',
+ razor:'<path d="M4 5h16M8 5v12l-3 3M15 5v7M8 11h8"/>',
+ comb:'<path d="M3 6h18v7H3zM6 13v7m3-7v7m3-7v7m3-7v7m3-7v7"/>',
+ drop:'<path d="M12 2c-3 5-7 9-7 13a7 7 0 0 0 14 0c0-4-4-8-7-13z"/>',
+ brush:'<path d="M3 20l7-7m1-1 8-8 2 2-8 8-4 1-1-4z"/>',
+ eye:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ star:'<path d="M12 2l3 7 7 1-5.5 5 1.5 7-6-4-6 4 1.5-7L2 10l7-1z"/>',
+ diamond:'<path d="M6 3h12l4 7-10 12L2 10zM2 10h20M6 3l6 19L18 3"/>',
+ spark:'<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
+ leaf:'<path d="M20 4C8 4 4 9 4 16a4 4 0 0 0 4 4c7 0 12-4 12-16zM5 19l10-10"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'
+ };return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'+(p[name]||p.spark)+'</svg>';
+}
+function photo(src,label){return src?'<img src="'+esc(src)+'" alt="'+esc(label)+'" loading="lazy">':'<div class="photo-placeholder">'+esc(label)+'<small>Fotoğraf eklenecek</small></div>';}
+document.title=cfg.name+" | "+cfg.subtitle;
+const name=$("heroTitle");if(name)name.innerHTML=esc(cfg.name)+"<span>.</span>";
+$("slogan").textContent=cfg.slogan;$("loyaltyText").textContent=cfg.loyalty;$("year").textContent=new Date().getFullYear();
+for(const id of ["heroWa","footerWa","floatingWa"])$(id).href=wa;
+if(cfg.heroImage){$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.replace(/[\"'()]/g,"")+'")';}
+$("serviceGroups").innerHTML=["Saç & Sakal","Bakım","Özel Günler"].map(group=>{
+ const items=cfg.services.filter(s=>s.category===group);
+ return '<article class="service-group"><h3>'+esc(group)+'</h3>'+items.map(s=>'<div class="service-line">'+icon(s.icon)+'<div class="service-line-main"><strong>'+esc(s.name)+'</strong><p>'+esc(s.description)+' · '+s.duration+' dk</p></div><b class="price">'+money(s.price)+'</b></div>').join("")+(group==="Özel Günler"?'<div class="featured-grid">'+items.filter(s=>s.featured).map(s=>'<div class="featured-card"><div class="eyebrow">ÖZEL DENEYİM</div><h4>'+esc(s.name)+'</h4><p>'+esc(s.description)+'</p><b class="price">'+money(s.price)+'</b></div>').join("")+'</div>':"")+'</article>';
+}).join("");
+$("mastersGrid").innerHTML=cfg.masters.map(m=>'<article class="master-card"><div class="master-photo">'+photo(m.photo,m.name)+'</div><h3>'+esc(m.name)+'</h3><small>'+esc(m.experience)+' · '+esc(m.expertise)+'</small></article>').join("");
+$("galleryGrid").innerHTML=cfg.gallery.map(g=>'<article class="gallery-card"><div class="gallery-images"><div class="gallery-image">'+(g.before?photo(g.before,"Önceki kesim"):"")+'<span>ÖNCE</span></div><div class="gallery-image">'+(g.after?photo(g.after,"Sonraki kesim"):"")+'<span>SONRA</span></div></div><p>'+esc(g.title)+'</p></article>').join("");
+const reviews=cfg.reviews.filter(r=>r.consent===true);
+$("reviewGrid").innerHTML=reviews.length?reviews.map(r=>'<article class="review-card"><div class="stars">'+('★'.repeat(Math.min(5,Math.max(1,Number(r.stars||5)))))+'</div><p>'+esc(r.text)+'</p><small>'+esc(r.name)+'</small></article>').join(""):'<div class="review-empty">Gerçek ve izinli müşteri yorumları yakında burada yayımlanacak.</div>';
+if(cfg.googleReviews){$("googleReviewLink").href=cfg.googleReviews;$("googleReviewLink").hidden=false;}
+$("addressText").textContent=cfg.address;
+const days=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+$("openingTimes").innerHTML=days.map((d,i)=>'<div class="summary-line"><span>'+d+'</span><b>'+(cfg.closedDays.includes(i)?"Kapalı":cfg.open+" – "+cfg.close)+'</b></div>').join("");
+if(cfg.mapsEmbed&&/^https:\/\/www\.google\.com\/maps\/embed/.test(cfg.mapsEmbed)){const frame=document.createElement("iframe");frame.loading="lazy";frame.referrerPolicy="no-referrer-when-downgrade";frame.title="Salonun Google Harita konumu";frame.src=cfg.mapsEmbed;$("mapHolder").replaceChildren(frame);}
+if(cfg.mapsDirections){$("directionsLink").href=cfg.mapsDirections;$("directionsLink").hidden=false;}
+if(cfg.instagram){$("instagramLink").href=cfg.instagram;$("instagramLink").hidden=false;}
+for(const id of ["phoneLink","footerPhone"]){$(id).href="tel:+"+cfg.whatsapp;$(id).textContent=cfg.phone;}
+const schema={"@context":"https://schema.org","@type":"HairSalon",name:cfg.name,description:cfg.description,telephone:"+"+cfg.whatsapp,url:location.origin+location.pathname,priceRange:"₺₺"};
+if(cfg.address!=="Adres henüz eklenmedi")schema.address={"@type":"PostalAddress",streetAddress:cfg.address,addressCountry:"TR"};
+$("salonSchema").textContent=JSON.stringify(schema);
+try{if(!sessionStorage.getItem("nevistaIntroSeen")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("nevistaIntroSeen","1");$("introOverlay").classList.add("play");setTimeout(()=>$("introOverlay").remove(),1200);}}catch(e){}
+if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll(".reveal").forEach(e=>{e.classList.add("ready");io.observe(e);});}
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
