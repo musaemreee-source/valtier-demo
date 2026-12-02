@@ -191,3 +191,42 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 .sp-slot:focus-visible{outline:3px solid #dfc17b;outline-offset:-3px;position:relative;z-index:3}
 #seatplanMessage:not(:empty){padding:12px;border-left:2px solid #dbbe7d;background:#25281d;color:#e9d5aa;margin:14px 0}
 @media(max-width:600px){.seatplan-head{flex-direction:column}.seatplan-controls>div{width:100%}.seatplan-controls input{width:100%}.seatplan-controls button{flex:1}.seatplan-grid{grid-template-columns:65px repeat(7,minmax(105px,1fr));min-width:800px}.seatplan-legend{gap:8px 12px}}
+
+/* NEVISTA USTA MASASI — mevcut yönetim paleti korunur. */
+.barberdesk-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin:16px 0 24px}
+.barberdesk-heading h2{font:normal clamp(2rem,4vw,2.8rem) Georgia,serif;color:#eadfc8;margin:8px 0}
+.barberdesk-heading p,.barberdesk-disclaimer{color:#aeb7a7;font-size:11px;line-height:1.8}
+.barberdesk-pill{border:1px solid #756a47;color:#d7c38f;padding:9px 12px;white-space:nowrap;border-radius:5px;font-size:10px}
+.barberdesk-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.barberdesk-toolbar>div:first-child{min-width:230px;max-width:420px;flex:1}
+.barberdesk-toolbar label{display:block;margin-bottom:7px;font-size:11px;color:#d7bc85}
+.barberdesk-toolbar select{margin:0;min-height:44px}
+.barberdesk-now{display:flex;flex-direction:column;gap:4px;align-items:flex-start;color:#abb49d;font-size:10px}
+.barberdesk-now strong{font:normal 1.2rem Georgia,serif;color:#e9d6ac}
+.barberdesk-toolbar button{min-height:44px}
+.barberdesk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:20px 0}
+.barberdesk-stats>div{padding:16px;background:#1b2118;border:1px solid #394431;border-radius:8px}
+.barberdesk-stats small{display:block;font-size:10px;color:#aeb9a4}
+.barberdesk-stats strong{display:block;font:normal 1.85rem Georgia,serif;color:#e5d3a8;margin:8px 0 0}
+.barberdesk-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.barberdesk-panel{min-width:0;border:1px solid #3b4836;border-radius:10px;background:#161e16;padding:20px}
+.barberdesk-panel h3{font:normal 1.35rem Georgia,serif;color:#e3d5b5;margin:0 0 16px}
+.barberdesk-next{margin-top:15px}
+.barberdesk-card{border:1px solid #46533b;background:#212a20;border-radius:7px;padding:15px;margin-bottom:10px;min-width:0}
+.barberdesk-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.barberdesk-card-heading strong{color:#f3eede;font-size:13px;overflow-wrap:anywhere}
+.barberdesk-status{background:#354434;border:1px solid #73805b;border-radius:30px;padding:4px 8px;font-size:9px;color:#e5d6ac;white-space:nowrap}
+.barberdesk-card-detail{margin:8px 0 5px;font-size:11px;color:#d0d8c5;line-height:1.5}
+.barberdesk-card small{display:block;color:#abb8a3;font-size:10px}
+.barberdesk-elapsed{margin:12px 0 0;padding:10px 12px;border-left:2px solid #c9ab73;background:#2c3225;color:#efdfb5;font-size:11px}
+.barberdesk-elapsed.barberdesk-over{border-color:#d28e75;color:#ffbdac}
+.barberdesk-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.barberdesk-action{background:#cbb47d;border:1px solid #e4cd99;color:#20261f;min-height:40px;padding:9px 14px;font-weight:600}
+.barberdesk-action:focus-visible{outline:3px solid #e8c783;outline-offset:2px}
+.barberdesk-empty{padding:25px 12px;text-align:center;color:#a8b39e;border:1px dashed #59654f;border-radius:7px}
+.barberdesk-footer{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+.barberdesk-footer button{border:1px solid #6e664d;background:#222b22;color:#eadbb8}
+.barberdesk-footer button.primary{background:#cfb581;color:#22251d}
+#barberdeskFeedback:not(:empty){padding:12px;border-left:2px solid #d0aa72;color:#f0d6ab;background:#262b1e}
+@media(max-width:880px){.barberdesk-columns{grid-template-columns:1fr}}
+@media(max-width:600px){.barberdesk-heading{flex-direction:column}.barberdesk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.barberdesk-panel{padding:14px}.barberdesk-toolbar>div:first-child{min-width:0;flex-basis:100%}.barberdesk-toolbar button{flex:1}}
