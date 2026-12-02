@@ -82,6 +82,6 @@ $("backButton").onclick=()=>advance(-1);
 $("bookingForm").onsubmit=e=>{e.preventDefault();if(state.step<3)return advance(1);const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());$("openWaAgain").href=url;window.open(url,"_blank","noopener");$("bookingForm").hidden=true;$("successBox").hidden=false;};
 $("addCalendar").onclick=calendarFile;
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
-if(location.search.includes("utm_source=chatgpt.com")){const u=new URL(location.href);u.searchParams.delete("utm_source");history.replaceState({},"",u.pathname+u.search+u.hash);}
+if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
 categoryRender();summary();calendar();times();paint();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
