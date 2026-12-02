@@ -201,3 +201,51 @@ body.menu-open{overflow:hidden}
 #careCalendar:disabled{opacity:.45;cursor:not-allowed;transform:none}
 #passportNextCare{text-align:right}
 @media(max-width:540px){.passport-rhythm-fields{grid-template-columns:1fr}#careCalendar{width:100%}}
+
+/* NEVISTA Dijital Stil Arşivi — premium koyu yeşil ve altın görünüm korunur. */
+.archive-page{background:#0b1510}
+.archive-layout{padding-block:68px 80px}
+.archive-hero{max-width:820px;margin-bottom:42px}
+.archive-hero h1{font-size:clamp(3rem,8vw,5.8rem);margin:14px 0 23px}
+.archive-hero>p{color:#d8e0d1;max-width:720px}
+.archive-privacy{border-left:2px solid var(--gold);background:#203024;padding:15px 18px;color:#e7dfca;margin-top:24px;line-height:1.6}
+.archive-privacy strong{color:var(--gold)}
+.archive-layout-grid{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:24px;align-items:start}
+.archive-editor,.archive-collection{border:1px solid #5c6a50;background:#15261b;padding:clamp(18px,3vw,32px);min-width:0}
+.archive-editor h2,.archive-collection h2{margin:12px 0 22px;font-size:clamp(1.65rem,4vw,2.4rem)}
+.archive-editor label{display:block;color:#e9e6d9;font-size:.84rem;margin:19px 0 7px}
+.archive-editor input[type=file],.archive-editor input[type=text],.archive-editor select,.archive-editor textarea{display:block;width:100%;max-width:100%;padding:13px;border:1px solid #758061;border-radius:3px;background:#0d1911;color:var(--text)}
+.archive-editor textarea{resize:vertical}
+.archive-editor input[type=file]::file-selector-button{margin-right:12px;background:#cbb27a;border:0;border-radius:3px;color:#0b160f;padding:10px;cursor:pointer}
+.archive-upload-preview{position:relative;margin:12px 0}
+.archive-upload-preview img{display:block;max-width:100%;width:100%;height:210px;object-fit:contain;background:#09140d;border:1px solid #506047}
+.archive-upload-preview button{margin-top:8px}
+.archive-form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+.archive-form-actions .btn:disabled{opacity:.5;cursor:not-allowed}
+.archive-status:not(:empty){margin-top:18px;border-left:2px solid var(--gold);padding:12px;background:#253828;color:#f1ddb6}
+.archive-collection-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.archive-collection-head #archiveCount{border:1px solid #84754e;padding:6px 10px;font-size:.76rem;color:var(--gold);white-space:nowrap}
+.archive-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+.archive-card{min-width:0;border:1px solid #5a694e;background:#0b1911;overflow:hidden}
+.archive-card>img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#13241a}
+.archive-card-content{padding:14px}
+.archive-card h3{font-size:1.24rem;color:var(--gold);margin:0 0 5px;overflow-wrap:anywhere}
+.archive-card-note{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere;color:#e5dfd2}
+.archive-card-actions{display:flex;flex-wrap:wrap;gap:7px}
+.archive-mini-btn{display:inline-block;padding:9px 10px;background:#243729;border:1px solid #817351;border-radius:3px;text-decoration:none;color:#f4e4b9;font-size:.74rem;cursor:pointer}
+.archive-delete{background:#321c1b;border-color:#a6786e}
+.archive-empty{padding:36px 20px;text-align:center;border:1px dashed #6a735c;color:var(--muted)}
+.archive-collection-actions{margin-top:24px}
+.archive-disclaimer{border-top:1px solid #58694d;margin-top:60px;padding-top:34px;max-width:810px}
+.archive-disclaimer h2{font-size:clamp(1.7rem,4vw,2.7rem)}
+.archive-disclaimer p{color:#d0dbc9}
+.archive-promo{background:linear-gradient(115deg,#213323,#0d1c13 80%);border-block:1px solid #8e794c}
+.archive-promo-inner{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.archive-promo-inner>div{max-width:650px}
+.archive-promo-inner h2{margin:12px 0 19px}
+.archive-promo-inner p{color:#dce4d4}
+.archive-promo-inner small{color:var(--gold);display:block}
+.archive-promo-inner .btn{flex:none}
+@media(max-width:940px){.archive-layout-grid{grid-template-columns:1fr}.archive-promo-inner{flex-direction:column;align-items:flex-start}.archive-promo-inner .btn{flex:none}}
+@media(max-width:520px){.archive-layout{padding-block:46px 65px}.archive-cards{grid-template-columns:1fr}.archive-form-actions .btn{flex:1}.archive-editor,.archive-collection{padding:17px}}
+@media(min-width:851px) and (max-width:1250px){.nav-links{gap:10px}.nav-links a{font-size:.72rem}}
