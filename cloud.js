@@ -15,6 +15,7 @@
  let liveChannel=null,pollTimer=null,debounceTimer=null,liveSalonId=null;
  let channelSequence=0,refreshActive=false,refreshAgain=false;
  let activeBarbers=[],cloudServices=[],editing=null,editingService=null;
+ let appointmentRows=[],appointmentSalonId=null;
  const canManage=member=>member&&["owner","reception"].includes(member.role);
  const localToISO=(value,duration)=>window.NEVISTA_DOMAIN.appointmentTimes(value,Number(duration));
  const istanbulInput=value=>{
@@ -251,18 +252,53 @@
   await loadReception();
   if(selectedMember()?.salon_id!==expectedSalon)return;
   const rows=response.data||[];
+  appointmentRows=rows;
+  appointmentSalonId=expectedSalon;
   const last=$("cloudLastUpdate");
   if(last)last.textContent="Son okuma: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
+  renderAppointmentView(rows,member);
+ }
+ function renderAppointmentView(rows,member){
+  if(!member||member.salon_id!==appointmentSalonId)return;
+  const currentDay=istanbulInput(new Date()).slice(0,10);
+  const today=rows.filter(j=>istanbulInput(j.starts_at).slice(0,10)===currentDay);
+  const waitingStatuses=["booked","arrived"];
+  const completedStatuses=["finished","paid","refunded"];
+  $("metricToday").textContent=String(today.length);
+  $("metricWaiting").textContent=String(today.filter(j=>waitingStatuses.includes(j.status)).length);
+  $("metricActive").textContent=String(today.filter(j=>j.status==="active").length);
+  $("metricCompleted").textContent=String(today.filter(j=>completedStatuses.includes(j.status)).length);
+  $("operationDate").textContent=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"full"}).format(new Date());
+  const filter=$("appointmentFilter").value;
+  const query=$("appointmentSearch").value.trim().toLocaleLowerCase("tr-TR");
+  const view=rows.filter(job=>{
+   const matches=!query||(job.service_name+" koltuk "+job.chair_no).toLocaleLowerCase("tr-TR").includes(query);
+   const state=filter==="all"||filter==="upcoming"&&waitingStatuses.includes(job.status)
+    ||filter==="active"&&job.status==="active"
+    ||filter==="completed"&&completedStatuses.includes(job.status)
+    ||filter==="cancelled"&&["cancelled","noshow"].includes(job.status);
+   return matches&&state;
+  });
   $("cloudCount").textContent=rows.length+" kayıt";
+  $("appointmentFilterInfo").textContent=view.length+" randevu gösteriliyor · "+rows.length+" yüklenmiş kayıt (son 24 saatten itibaren, en fazla 150).";
   const list=$("cloudAppointments");list.replaceChildren();
-  if(!rows.length){list.append(make("p","Son 24 saat ve sonrasında size görünür randevu yok.","muted"));return;}
-  rows.forEach(job=>{
-   const article=make("article",null,"appointment");
-   const data=make("div"),h=make("h4",job.service_name+" · Koltuk "+job.chair_no);
-   const timing=make("p",date(job.starts_at)+" – "+date(job.ends_at));
-   const info=make("small",(statuses[job.status]||job.status)+" · Planlanan ücret: "+amount(job.planned_price));
-   data.append(h,timing,info);article.append(data);
-   const actions=make("div",null,"act");
+  if(!view.length){
+   const empty=make("div",null,"appointment-empty");
+   empty.append(make("strong",rows.length?"Bu filtreye uygun randevu yok":"Görüntülenecek randevu bulunamadı."),
+    make("p",rows.length?"Arama veya durum filtresini değiştirebilirsin.":"Sunucudan görülebilir kayıt gelmedi. Yenile ile tekrar kontrol edebilirsin."));
+   list.append(empty);return;
+  }
+  view.forEach(job=>{
+   const article=make("article",null,"appointment appointment-card");
+   const data=make("div",null,"appointment-main");
+   const heading=make("div",null,"appointment-heading");
+   const h=make("h4",job.service_name);
+   const indicator=make("span",statuses[job.status]||job.status,"appointment-status status-"+(Object.hasOwn(statuses,job.status)?job.status:"unknown"));
+   heading.append(h,indicator);
+   const timing=make("p",date(job.starts_at)+" – "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(new Date(job.ends_at)),"appointment-time");
+   const info=make("small","Koltuk "+job.chair_no+" · Planlanan ücret: "+amount(job.planned_price));
+   data.append(heading,timing,info);article.append(data);
+   const actions=make("div",null,"act appointment-actions");
    const next=allowed(member.role,job);
    if(next){
     const move=make("button",next==="arrived"?"Müşteri geldi":next==="active"?"İşlemi başlat":"İşlemi bitir");
@@ -277,7 +313,7 @@
    }
    if(canManage(member)&&["booked","arrived"].includes(job.status)){
     const cancel=make("button","İptal et");
-    cancel.type="button";
+    cancel.type="button";cancel.className="danger-action";
     cancel.onclick=async()=>{
      const reason=prompt("İptal nedeni (en az 2 karakter):");
      if(reason===null)return;
@@ -294,7 +330,7 @@
    }
    if(canManage(member)&&job.status==="booked"){
     const noShow=make("button","Gelmedi");
-    noShow.type="button";
+    noShow.type="button";noShow.className="quiet-action";
     noShow.onclick=async()=>{
      if(!confirm("Müşteri GELMEDİ olarak işaretlensin mi?"))return;
      busy(noShow,true);
@@ -369,6 +405,7 @@
   stopLive();syncState("Oturum kapalı.","waiting");
   show("cloudHealth",false);
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
+  appointmentRows=[];appointmentSalonId=null;
   user=null;memberships=[];salon=null;activeBarbers=[];cloudServices=[];editing=null;editingService=null;show("cloudServiceAdmin",false);show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
@@ -474,9 +511,11 @@
   $("cloudReschedule").close();editing=null;status("Randevu yeni saatine taşındı.");await loadAppointments();
  };
  $("healthRun").onclick=runHealth;
+ $("appointmentSearch").oninput=()=>renderAppointmentView(appointmentRows,selectedMember());
+ $("appointmentFilter").onchange=()=>renderAppointmentView(appointmentRows,selectedMember());
  $("cloudRefresh").onclick=()=>safeRefresh();
  $("cloudSalon").onchange=()=>{
-  stopLive();show("cloudHealth",selectedMember()?.role==="owner");
+  appointmentRows=[];appointmentSalonId=null;stopLive();show("cloudHealth",selectedMember()?.role==="owner");
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
   safeRefresh().then(()=>{if(user&&selectedMember())startLive();});
  };
