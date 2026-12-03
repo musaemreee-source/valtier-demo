@@ -16,14 +16,7 @@
  let channelSequence=0,refreshActive=false,refreshAgain=false;
  let activeBarbers=[],cloudServices=[],editing=null,editingService=null;
  const canManage=member=>member&&["owner","reception"].includes(member.role);
- const localToISO=(value,duration)=>{
-  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw Error("Geçerli tarih ve saat girin.");
-  const start=new Date(value+":00+03:00");
-  if(!Number.isFinite(start.getTime())||start.getTime()<=Date.now())throw Error("Başlangıç tarihi gelecekte olmalı.");
-  const minutes=Number(duration);
-  if(!Number.isInteger(minutes)||minutes<10||minutes>480)throw Error("Süre 10–480 dakika olmalı.");
-  return {start:start.toISOString(),end:new Date(start.getTime()+minutes*60000).toISOString()};
- };
+ const localToISO=(value,duration)=>window.NEVISTA_DOMAIN.appointmentTimes(value,Number(duration));
  const istanbulInput=value=>{
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value)).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
   return parts.year+"-"+parts.month+"-"+parts.day+"T"+parts.hour+":"+parts.minute;
