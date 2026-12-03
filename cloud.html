@@ -39,6 +39,15 @@
  </section>
  <div class="panel"><div class="row-head"><h3>Randevular</h3><span id="cloudCount"></span></div><p class="muted">Liste, sunucu yetkileriyle filtrelenir. Usta yalnızca kendi randevularını görebilir. Henüz anlık bildirim yoktur; Yenile düğmesini kullanın.</p><div id="cloudAppointments" aria-live="polite"></div></div>
 </section>
+<dialog id="cloudReschedule" aria-labelledby="cloudRescheduleTitle"><form id="cloudRescheduleForm" method="dialog">
+<h3 id="cloudRescheduleTitle">Randevu düzenle</h3>
+<p class="muted">Tarih, usta veya koltuk değişiklikleri sunucu tarafında doğrulanır.</p>
+<label for="cloudEditBarber">Usta</label><select id="cloudEditBarber" required></select>
+<label for="cloudEditChair">Koltuk</label><select id="cloudEditChair" required></select>
+<label for="cloudEditStart">Yeni başlangıç (İstanbul)</label><input id="cloudEditStart" type="datetime-local" required>
+<label for="cloudEditDuration">Süre (dakika)</label><input id="cloudEditDuration" type="number" min="10" max="480" step="5" required>
+<div class="actions"><button type="button" id="cloudEditCancel">Vazgeç</button><button type="submit" id="cloudEditSave" class="primary">Değişiklikleri kaydet</button></div>
+</form></dialog>
 <footer>NEVISTA · KLASİK ERKEK BAKIMI <span>Bu ekran yalnızca test ve kurulum içindir; gerçek POS işlemi veya e-Fatura üretmez.</span></footer>
 </main>
 <script defer src="./cloud-config.js?v=1"></script>
