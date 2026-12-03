@@ -53,6 +53,15 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Saatlik 7 koltuk çizelgesi
+
+- `cloud.html` içinde yeni **Koltuk Zaman Çizelgesi** ekranı bulunur. Tarih seçilerek salonun açılış ve kapanış saatleri arasında, saatlik sütunlar ve koltuk satırları gösterilir.
+- `cloud-timeline.js` İstanbul saatine göre gün başlangıcı/bitişini ve kısmi saat çakışmalarını hesaplar. İptal/gelmedi kayıtları doluluk olarak işaretlenmez.
+- Seçilen tarih için yeni veriler **Supabase RLS kapsamındaki salon kimliğiyle** sorgulanır; başka salon veya kullanıcının verisini görme yetkisi verilmez. Gönderilen veri sayısı 500 sınıra ulaşırsa eksik görüntüleme uyarısı gösterilir.
+- Zaman kutusundaki randevuya basıldığında **tam o randevu** alt listede açılır; seçilen tarih ana listenin son 24 saat/150 kayıt aralığı dışında olsa da çalışır.
+- Bu sürüm görsel inceleme ve randevuya geçiş sağlar. Sürükle-bırak ile kayıt taşıma **yoktur**; saat veya koltuk değiştirme işlemi mevcut, sunucu doğrulamalı düzenleme butonundan yapılır.
+- Boş hücre **kesin müsaitlik** demek değildir; izin, mola, mesai ve veritabanı çakışması yine sunucu tarafında geçerlidir.
+
 ## Haftalık görsel takvim ve mola kontrolü (008)
 
 - `supabase/migrations/008_barber_breaks.sql` bir usta için haftanın her gününe ayrı **tek mola aralığı** kaydetmeye izin verir. Randevu ekleme ve taşıma, `nv_assert_barber_available` üzerinden mola çakışmasını reddeder.
