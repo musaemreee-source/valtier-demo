@@ -32,8 +32,14 @@ insert into public.nv_customers(id,salon_id,display_name) values
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 do $$
-declare s uuid; h jsonb;
+declare s uuid; h jsonb; wd integer;
 begin
+ for wd in 0..6 loop
+  perform public.nv_set_barber_shift('10000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000003',wd::smallint,'10:00'::time,'19:00'::time,true);
+  perform public.nv_set_barber_shift('10000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000004',wd::smallint,'10:00'::time,'19:00'::time,true);
+ end loop;
  s:=public.nv_add_service('10000000-0000-0000-0000-000000000001',
     'Synthetic Cut',500,30);
  if s is null then raise exception 'Service creation failed'; end if;
@@ -42,6 +48,29 @@ begin
  if h->>'appointments_rls_enabled'<>'true' then raise exception 'RLS health did not verify'; end if;
  if h->>'appointments_in_realtime_publication'<>'true' then raise exception 'Realtime publication missing'; end if;
 end $$;
+
+-- Test time off and off-shift protections in a synthetic future period.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $
+begin
+ perform public.nv_add_barber_time_off('10000000-0000-0000-0000-000000000001',
+ '00000000-0000-0000-0000-000000000003',
+ '2030-01-14'::date,'2030-01-14'::date,'Synthetic izin');
+ begin
+  perform public.nv_assert_barber_available('10000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000003',
+   '2030-01-14 14:00+03','2030-01-14 14:30+03');
+  raise exception 'Unblocked time off';
+ exception when check_violation then null;
+ end;
+ begin
+  perform public.nv_assert_barber_available('10000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000004',
+   '2030-01-12 08:00+03','2030-01-12 08:30+03');
+  raise exception 'Unblocked outside shift';
+ exception when check_violation then null;
+ end;
+end $;
 
 -- Reception A may book approved service with SERVER price, not arbitrary client price.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
