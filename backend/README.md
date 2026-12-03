@@ -53,6 +53,16 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Stok ve Depo Yönetimi (yerel demo)
+
+- `admin-stock-core.js` kayıtlı **ürün kartları**, **depolar**, cariye işlenmiş iç alış/satış belgeleri ve ayrı **sayım / depo aktarım hareketlerinden** SKU ve depo bazlı net miktar projeksiyonu üretir.
+- `admin-stock.js` Muhasebe Merkezi > **Stok & Depo** sekmesini sunar. Ürün adı, stok kodu, isteğe bağlı barkod ve asgari seviye uyarısı; depo tanımlama; fiili sayım farkı; depolar arası virman ve CSV rapor içerir.
+- `admin-invoices.js` iç belge kalemi yazarken kayıtlı **ürün kartından seçim** yapabilir; ürün adı ve stok kodunu alır. Sonraki alış/satış tutarları yine kullanıcı tarafından girilir.
+- Depolar arası aktarım iki ayrı ve ilişkili hareket saklar, **toplam miktarı artırmaz**. Sayım farkı eski alış/satış belgelerini değiştirmez. Yeterli kayıtlı net miktar yoksa aktarım ve miktarı eksiye indirecek düzeltme reddedilir.
+- Eskiden cariye işlenmiş stok belgeleri ürün kartı sonradan açıldıysa görüntülenebilir. Kartsız SKU hareketi hesaba katılmaz, açık **kontrol uyarısı** üretilir. Eskiden seçilmeyen depo `main` / Ana Depo olarak gösterilir.
+- Alış fiyatlarından gözlenen ortalama **KDV hariç** birim bedel gösterilir; fiziki stok değerleme, FIFO, ağırlıklı ortalama maliyet muhasebesi, iskontolar, fire yönetimi, dönem açılışı ve resmî finans kaydı **değildir**. Depo sayımında ve depolar arası transferde gerçek tedarik maliyeti hesaplanmaz.
+- Tüm bilgiler `db.accounting.stockProducts`, `stockWarehouses` ve `stockMovements` yerel tarayıcı alanında kalır. Gerçek veri yüklemeyin. `tests/stock.test.cjs` alım/satım, kart doğrulama, eksi miktar, sayım ve transfer denetimlerini kontrol eder.
+
 ## Alış / Satış Belgeleri ve Cari Tahakkuk (yerel demo)
 
 - `admin-invoice-core.js`: yalnız **iç belge taslağı** olarak alış/satış kalemleri, miktar, birim fiyat, örnek KDV oranı ve vade tarihi doğrular. Kuruş bazında hesaplanır; KDV her satırda yuvarlanıp toplanır. Oran seçimi güncel mevzuata uygunluğu garantilemez.
