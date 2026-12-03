@@ -39,3 +39,18 @@ dialog button.primary{margin:0}
 .cloud-syncdot.offline{background:#e3a08b;box-shadow:0 0 0 3px #e3a08b33}
 #cloudSyncStatus{flex:1;min-width:150px}
 #cloudLastUpdate{color:#a5b5a1;font-size:10px;white-space:nowrap}
+
+/* NEVISTA Sistem Sagligi Merkezi: basit ve gerekceli yapisal denetim */
+.cloud-health .row-head{gap:14px;align-items:center;flex-wrap:wrap}
+.cloud-health .row-head h3{margin-top:9px}
+.cloud-health .row-head button{flex:none}
+.health-results{margin:15px 0;border:1px solid #3f523c;border-radius:8px;overflow:hidden}
+.health-item{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1.5fr);gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid #354735;background:#19261b}
+.health-item:last-child{border-bottom:none}
+.health-item span{font-size:11px;color:#c5d0b9}
+.health-item strong{font-weight:500;font-size:11px;line-height:1.5;color:#e0cb98;overflow-wrap:anywhere}
+.health-item.ok strong{color:#a9d6ad}
+.health-item.bad strong{color:#f0b2a3}
+.health-item.warn strong{color:#ecd090}
+#healthCheckedAt{font-size:10px;color:#acbaaa}
+@media(max-width:560px){.cloud-health .row-head button{width:100%}.health-item{grid-template-columns:1fr;gap:4px;padding:13px}}
