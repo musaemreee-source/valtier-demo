@@ -126,3 +126,39 @@ test("Unconfigured cloud remains a truthful setup screen",()=>{
  assert.match(config,/supabaseUrl:""/);
  assert.match(config,/publishableKey:""/);
 });
+
+test("Seven-chair overview computes current and next bookings without claiming vacancy",()=>{
+ const {seatPlan}=require("../cloud-seatplan.js");
+ const now=Date.parse("2027-01-12T11:00:00Z");
+ const rows=[
+  {id:"1",chair_no:1,status:"active",service_name:"Saç",starts_at:"2027-01-12T10:45:00Z",ends_at:"2027-01-12T11:20:00Z"},
+  {id:"2",chair_no:1,status:"booked",service_name:"Sakal",starts_at:"2027-01-12T12:00:00Z",ends_at:"2027-01-12T12:30:00Z"},
+  {id:"3",chair_no:2,status:"cancelled",service_name:"İptal",starts_at:"2027-01-12T10:55:00Z",ends_at:"2027-01-12T11:20:00Z"},
+  {id:"4",chair_no:3,status:"booked",service_name:"Kesim",starts_at:"2027-01-12T12:10:00Z",ends_at:"2027-01-12T12:40:00Z"}
+ ];
+ const seats=seatPlan(rows,7,now);
+ assert.equal(seats.length,7);
+ assert.equal(seats[0].state,"occupied");
+ assert.equal(seats[0].active.id,"1");
+ assert.equal(seats[0].next.id,"2");
+ assert.equal(seats[1].state,"no-visible-booking");
+ assert.equal(seats[2].state,"upcoming");
+ assert.equal(seats[6].state,"no-visible-booking");
+});
+test("Seat plan handles RLS-limited input and caps seven seats",()=>{
+ const {seatPlan}=require("../cloud-seatplan.js");
+ assert.equal(seatPlan([],7).length,7);
+ assert.equal(seatPlan([],50).length,7);
+ assert.equal(seatPlan([],0).length,0);
+ assert.equal(seatPlan(null,7).every(s=>s.state==="no-visible-booking"),true);
+});
+test("Seven-seat UI and script integration are present",()=>{
+ const html=read("cloud.html"),js=read("cloud.js");
+ for(const id of ["seatplanGrid","seatplanDate","seatplanTitle"]){
+  assert.ok(html.includes('id="'+id+'"'),id);
+  assert.ok(js.includes('"'+id+'"'),id);
+ }
+ assert.match(html,/cloud-seatplan\.js\?v=1/);
+ assert.match(js,/NEVISTA_SEATPLAN\.seatPlan/);
+ assert.match(html,/Görünür kayıt yok/);
+});
