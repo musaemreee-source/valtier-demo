@@ -12,6 +12,45 @@
  const amount=n=>Number(n||0).toLocaleString("tr-TR",{style:"currency",currency:"TRY"});
  const make=(tag,value,klass)=>{const el=document.createElement(tag);el.textContent=value||"";if(klass)el.className=klass;return el;};
  let client=null,memberships=[],salon=null,user=null;
+ let activeBarbers=[],editing=null;
+ const canManage=member=>member&&["owner","reception"].includes(member.role);
+ const localToISO=(value,duration)=>{
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw Error("Geçerli tarih ve saat girin.");
+  const start=new Date(value+":00+03:00");
+  if(!Number.isFinite(start.getTime())||start.getTime()<=Date.now())throw Error("Başlangıç tarihi gelecekte olmalı.");
+  const minutes=Number(duration);
+  if(!Number.isInteger(minutes)||minutes<10||minutes>480)throw Error("Süre 10–480 dakika olmalı.");
+  return {start:start.toISOString(),end:new Date(start.getTime()+minutes*60000).toISOString()};
+ };
+ const istanbulInput=value=>{
+  const parts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value)).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+  return parts.year+"-"+parts.month+"-"+parts.day+"T"+parts.hour+":"+parts.minute;
+ };
+ const setOptions=(el,items,placeholder)=>{
+  const prev=el.value;el.replaceChildren();const first=make("option",placeholder);first.value="";el.append(first);
+  for(const item of items){const opt=make("option",item.label);opt.value=item.value;el.append(opt);}
+  if(items.some(x=>x.value===prev))el.value=prev;
+ };
+ async function loadReception(){
+  const member=selectedMember(),allowed=canManage(member);
+  show("cloudReception",Boolean(allowed));
+  if(!allowed)return;
+  const [customers,barbers]=await Promise.all([
+   client.from("nv_customers").select("id,display_name").eq("salon_id",member.salon_id).order("display_name").limit(500),
+   client.rpc("nv_list_active_barbers",{p_salon:member.salon_id})
+  ]);
+  if(fail(customers.error,"Müşteri kartları okunamadı."))return;
+  if(fail(barbers.error,"Usta listesi alınamadı. 003 migrasyonunu kontrol edin."))return;
+  activeBarbers=barbers.data||[];
+  setOptions($("cloudCustomer"),(customers.data||[]).map(x=>({value:x.id,label:x.display_name})),"Müşteri seçin");
+  const barbersOptions=activeBarbers.map(x=>({value:x.user_id,label:x.display_name}));
+  setOptions($("cloudBarber"),barbersOptions,"Usta seçin");
+  setOptions($("cloudEditBarber"),barbersOptions,"Usta seçin");
+  const chairs=Array.from({length:salon.chair_count},(_,i)=>({value:String(i+1),label:"Koltuk "+(i+1)}));
+  setOptions($("cloudChair"),chairs,"Koltuk seçin");
+  setOptions($("cloudEditChair"),chairs,"Koltuk seçin");
+ }
+
  const statuses={booked:"Randevulu",arrived:"Salonda",active:"İşlemde",finished:"Tamamlandı",paid:"Tahsil kaydı var",cancelled:"İptal",noshow:"Gelmedi",refunded:"İade kaydı var"};
  const validRoles=new Set(["owner","reception","barber","cashier"]);
  const allowed=(role,job)=>role==="barber"?
@@ -45,6 +84,7 @@
    .order("starts_at",{ascending:true}).limit(150);
   if(fail(response.error,"Randevular okunamadı."))return;
   $("cloudRole").textContent="Salon: "+salon.name+" · Rol: "+member.role+" · Koltuk: "+salon.chair_count;
+  await loadReception();
   const rows=response.data||[];
   $("cloudCount").textContent=rows.length+" kayıt";
   const list=$("cloudAppointments");list.replaceChildren();
@@ -67,6 +107,18 @@
      if(!fail(res.error,"Durum değiştirilemedi.")){status("İşlem sunucuya kaydedildi.");await loadAppointments();}
     };
     actions.append(move);
+   }
+   if(canManage(member)&&["booked","arrived"].includes(job.status)){
+    const edit=make("button","Saat / koltuk değiştir");
+    edit.onclick=()=>{
+     editing=job;const start=new Date(job.starts_at),end=new Date(job.ends_at);
+     $("cloudEditStart").value=istanbulInput(job.starts_at);
+     $("cloudEditDuration").value=String(Math.round((end-start)/60000));
+     $("cloudEditBarber").value=job.barber_id;
+     $("cloudEditChair").value=String(job.chair_no);
+     $("cloudReschedule").showModal();
+    };
+    actions.append(edit);
    }
    if(["owner","cashier"].includes(member.role)&&job.status==="finished"){
     const pay=make("button","Demo tahsilat kaydı");
@@ -116,7 +168,7 @@
   if(!client)return;
   const result=await client.auth.signOut();
   if(fail(result.error,"Çıkış yapılamadı."))return;
-  user=null;memberships=[];salon=null;
+  user=null;memberships=[];salon=null;activeBarbers=[];editing=null;show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
   status("Oturum kapatıldı.");
@@ -147,6 +199,51 @@
   const verified=await client.auth.getUser();
   if(fail(verified.error,"Oturum doğrulanamadı.")||!verified.data?.user)return;
   user=verified.data.user;status("");await refreshWorkspace();
+ };
+
+ $("cloudCustomerForm").onsubmit=async e=>{
+  e.preventDefault();
+  const member=selectedMember();if(!canManage(member)||!salon||salon.id!==member.salon_id)return status("Müşteri oluşturma yetkisi yok.");
+  const name=$("cloudCustomerName").value.trim(),phone=$("cloudCustomerPhone").value.trim();
+  if(name.length<2||name.length>120||phone.length>25)return status("Müşteri bilgilerini kontrol edin.");
+  const submit=$("cloudCustomerSave");busy(submit,true);
+  const result=await client.from("nv_customers").insert({salon_id:salon.id,display_name:name,phone:phone||null}).select("id").single();
+  busy(submit,false);
+  if(fail(result.error,"Müşteri oluşturulamadı."))return;
+  $("cloudCustomerForm").reset();await loadReception();
+  $("cloudCustomer").value=result.data.id;
+  status("Test müşteri kartı oluşturuldu. Randevu için hizmet ve saati belirleyin.");
+ };
+ $("cloudBookingForm").onsubmit=async e=>{
+  e.preventDefault();
+  const member=selectedMember();if(!canManage(member)||!salon||salon.id!==member.salon_id)return status("Randevu oluşturma yetkisi yok.");
+  const customer=$("cloudCustomer").value,barber=$("cloudBarber").value,chair=Number($("cloudChair").value);
+  const service=$("cloudService").value.trim(),price=Number($("cloudPrice").value);
+  if(!customer||!barber||!Number.isInteger(chair)||chair<1||chair>salon.chair_count||!service||service.length>120||!Number.isFinite(price)||price<0||price>9999999999)return status("Müşteri, hizmet, ücret, usta ve koltuğu kontrol edin.");
+  let times;
+  try{times=localToISO($("cloudStart").value,$("cloudDuration").value);}
+  catch(error){return status(error.message);}
+  if(!confirm("Test randevusu oluşturulsun mu? Fiyat bilgisi henüz merkezi katalogdan doğrulanmıyor."))return;
+  const submit=$("cloudBookingSave");busy(submit,true);
+  const res=await client.rpc("nv_create_appointment",{p_salon:salon.id,p_customer:customer,p_barber:barber,p_chair:chair,p_service:service,p_price:price,p_start:times.start,p_end:times.end});
+  busy(submit,false);
+  if(fail(res.error,"Randevu oluşturulamadı. Saat/koltuk çakışması veya yetki olabilir."))return;
+  $("cloudBookingForm").reset();status("Test randevusu veritabanına kaydedildi.");await loadAppointments();
+ };
+ $("cloudEditCancel").onclick=()=>{$("cloudReschedule").close();editing=null;};
+ $("cloudRescheduleForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(!editing||!canManage(selectedMember()))return status("Randevu düzenleme yetkisi yok.");
+  const barber=$("cloudEditBarber").value,chair=Number($("cloudEditChair").value);
+  if(!barber||!Number.isInteger(chair)||chair<1||chair>salon.chair_count)return status("Usta ve koltuk seçin.");
+  let times;try{times=localToISO($("cloudEditStart").value,$("cloudEditDuration").value);}
+  catch(error){return status(error.message);}
+  if(!confirm("Randevu yeni saat ve koltuğa taşınsın mı?"))return;
+  const submit=$("cloudEditSave");busy(submit,true);
+  const res=await client.rpc("nv_reschedule_appointment",{p_appointment:editing.id,p_new_barber:barber,p_new_chair:chair,p_new_start:times.start,p_new_end:times.end});
+  busy(submit,false);
+  if(fail(res.error,"Randevu taşınamadı. Koltuk/usta çakışmasını kontrol edin."))return;
+  $("cloudReschedule").close();editing=null;status("Randevu yeni saatine taşındı.");await loadAppointments();
  };
  $("cloudRefresh").onclick=()=>loadAppointments();
  $("cloudSalon").onchange=()=>loadAppointments();
