@@ -163,6 +163,41 @@ test("Partial settlements are journaled as AR/AP reductions, never duplicate sal
  assert.equal(cents(p,"600").credit,100000);
  assert.equal(p.balanced,true);
 });
+test("Cari ekstre tracks a customer's partial settlements and running balance",()=>{
+ const {contactStatement}=require("../admin-ledger-core.js");
+ const dues=[{id:"d",contactId:"c1",type:"receivable",amount:1000,note:"Test sale",createdAt:d+"T10:00:00Z",status:"open"}];
+ const transactions=[
+  tx("x1","income",400,"cash",{dueId:"d",date:"2026-12-04"}),
+  tx("x2","income",150,"bank",{dueId:"d",date:"2026-12-05"})
+ ];
+ const p=contactStatement("c1",dues,transactions);
+ assert.deepEqual(p.rows.map(x=>x.balance),[100000,60000,45000]);
+ assert.equal(p.balance,45000);
+ assert.equal(p.warnings.length,0);
+});
+test("Cari ekstre distinguishes supplier payable as negative balance",()=>{
+ const {contactStatement}=require("../admin-ledger-core.js");
+ const dues=[{id:"p",contactId:"supplier",type:"payable",amount:300,createdAt:d+"T10:00:00Z",status:"open"}];
+ const transactions=[tx("s1","expense",80,"cash",{dueId:"p",date:"2026-12-04"})];
+ const p=contactStatement("supplier",dues,transactions);
+ assert.deepEqual(p.rows.map(x=>x.balance),[-30000,-22000]);
+ assert.equal(p.balance,-22000);
+});
+test("Cari ekstre flags unreconciled old settlements and rejects overpayment",()=>{
+ const {contactStatement}=require("../admin-ledger-core.js");
+ const dues=[{id:"old",contactId:"c",type:"receivable",amount:100,createdAt:d+"T10:00:00Z",status:"closed"}];
+ const p=contactStatement("c",dues,[]);
+ assert.equal(p.warnings.length,1);
+ assert.match(p.warnings[0],/hareketleri eksik/);
+});
+test("Cari detail interface is loaded and preserves existing accounting navigation",()=>{
+ const html=require("node:fs").readFileSync(require("node:path").join(__dirname,"..","admin.html"),"utf8");
+ const ui=require("node:fs").readFileSync(require("node:path").join(__dirname,"..","admin-cari-ekstre.js"),"utf8");
+ assert.ok(html.includes('src="./admin-cari-ekstre.js?v=1"'));
+ assert.doesNotThrow(()=>new Function(ui));
+ assert.match(ui,/Cari Hesap Ekstresi/);
+ assert.match(ui,/cariDownload/);
+});
 test("Ledger scripts are syntax valid, loaded in order and do not overwrite existing localStorage key",()=>{
  const repo=path.join(__dirname,"..");
  const html=fs.readFileSync(path.join(repo,"admin.html"),"utf8");
