@@ -144,7 +144,7 @@ do $$
 declare a uuid;
 begin
  select id into a from public.nv_appointments
-  where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
+  where salon_id='10000000-0000-0000-0000-000000000001' and starts_at='2030-01-12 14:00+03'::timestamptz limit 1;
  if (select count(*) from public.nv_customers)<>0 then
   raise exception 'Barber must not read customer profiles';
  end if;
@@ -158,7 +158,7 @@ do $$
 declare a uuid; payment uuid;
 begin
  select id into a from public.nv_appointments
-  where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
+  where salon_id='10000000-0000-0000-0000-000000000001' and starts_at='2030-01-12 14:00+03'::timestamptz limit 1;
  payment:=public.nv_record_payment(a,'cash',0);
  if payment is null then raise exception 'Payment record missing'; end if;
  begin
