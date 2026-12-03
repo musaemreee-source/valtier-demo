@@ -37,6 +37,10 @@ Bu liste canlıya geçişten önce uygulanması gereken testleri açıklar. İş
 - [ ] Salon değiştirme, çıkış, yeniden giriş ve bağlantı kopması durumlarında eski kanallar kapanıyor.
 - [ ] Eşitleme arızasında manuel Yenile ve otomatik tekrar okuma çalışıyor.
 - [ ] `INTEGRATION-TEST-PLAN.md` F1–F12 senaryoları gerçek cihazlarda uygulandı.
+- [ ] `006_staging_health.sql` test veritabanına uygulandı; yalnız işletme sahibi tanı ekranına erişebiliyor.
+- [ ] Başka salon ve yetkisiz kullanıcılar, sunucu sağlık bilgilerini okuyamıyor.
+- [ ] Sağlık paneli gerçek RLS/Realtime ayarlarını doğru gösteriyor, **üretime hazır** iddiasında bulunmuyor.
+- [ ] `INTEGRATION-TEST-PLAN.md` G1–G12 testleri gerçek PostgreSQL ve personel JWT'leriyle yürütüldü.
 
 ## Operasyon / uyumluluk
 
