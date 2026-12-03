@@ -23,7 +23,7 @@
  '<div id="acct-summary" class="acct-pane"><div class="acct-metrics" id="acctMetrics"></div><div class="acct-two"><div class="acct-panel"><h3>Hızlı işlemler</h3><div class="acct-quick"><button type="button" data-go="movements" class="primary">+ Gelir / gider</button><button type="button" data-go="contacts">+ Cari hesap</button><button type="button" data-go="dues">+ Alacak / borç</button></div><p>Akıllı Kasa tahsilatları ve önceki giderler otomatik hesaplanır; tekrar gelir-gider girmeyin.</p></div><div class="acct-panel"><h3>Yaklaşan vadeler</h3><div id="acctNextDues"></div></div></div></div>'+
  '<div id="acct-movements" class="acct-pane" hidden><div class="acct-two"><div class="acct-panel"><h3>Yeni finans hareketi</h3><form id="acctMoveForm"><label for="amType">Tür</label><select id="amType"><option value="income">Gelir</option><option value="expense">Gider</option><option value="transfer">Hesaplar arası transfer</option></select><label for="amDate">Tarih</label><input id="amDate" type="date" required><label for="amAmount">Tutar (₺)</label><input id="amAmount" type="number" min=".01" max="1000000000" step=".01" required><label for="amAccount">Hesap</label><select id="amAccount"><option value="cash">Nakit</option><option value="card">Kart / POS</option><option value="bank">Banka</option></select><div id="amDestBox" hidden><label for="amDest">Hedef hesap</label><select id="amDest"><option value="bank">Banka</option><option value="cash">Nakit</option><option value="card">Kart / POS</option></select></div><div id="amCatBox"><label for="amCategory">Kategori</label><select id="amCategory"></select></div><label for="amNote">Açıklama</label><input id="amNote" maxlength="160" required><button type="submit" class="primary">Hareketi kaydet</button></form></div><div class="acct-panel"><h3>Hesap hareket bakiyeleri</h3><div id="acctAccounts"></div><p>Gerçek banka bakiyesi değil, yalnızca kaydedilmiş hareketlerin netidir. Açılış bakiyesi içermez.</p></div></div><div class="acct-panel acct-spaced"><div class="acct-toolbar"><h3>Hareketler</h3><select id="amFilter"><option value="all">Tüm işlemler</option><option value="income">Gelirler</option><option value="expense">Giderler</option><option value="transfer">Transferler</option></select></div><div id="acctMovementList"></div></div></div>'+
  '<div id="acct-contacts" class="acct-pane" hidden><div class="acct-two"><div class="acct-panel"><h3>Yeni cari</h3><form id="acctContactForm"><label for="acName">Kişi / firma</label><input id="acName" maxlength="100" required><label for="acType">Tür</label><select id="acType"><option value="customer">Müşteri</option><option value="supplier">Tedarikçi</option><option value="other">Diğer</option></select><label for="acPhone">Telefon (isteğe bağlı)</label><input id="acPhone" type="tel" maxlength="25"><button type="submit" class="primary">Cariyi kaydet</button></form></div><div class="acct-panel"><h3>Cari kartları</h3><div id="acctContactList"></div></div></div></div>'+
- '<div id="acct-dues" class="acct-pane" hidden><div class="acct-two"><div class="acct-panel"><h3>Yeni alacak / borç</h3><form id="acctDueForm"><label for="adType">İşlem türü</label><select id="adType"><option value="receivable">Alacak</option><option value="payable">Borç</option></select><label for="adContact">Cari hesap</label><select id="adContact" required></select><label for="adDate">Vade tarihi</label><input id="adDate" type="date" required><label for="adAmount">Tutar (₺)</label><input id="adAmount" type="number" min=".01" max="1000000000" step=".01" required><label for="adNote">Açıklama</label><input id="adNote" maxlength="160" required><button type="submit" class="primary">Alacak / borç kaydet</button></form></div><div class="acct-panel"><h3>Açık ve kapanan hesaplar</h3><div id="acctDuesList"></div></div></div><p class="acct-hint">Tamamını tahsil et / öde işlemi finans hareketine yalnızca bir kez işlenir. Kısmi ödeme desteklenmez.</p></div>'+
+ '<div id="acct-dues" class="acct-pane" hidden><div class="acct-two"><div class="acct-panel"><h3>Yeni alacak / borç</h3><form id="acctDueForm"><label for="adType">İşlem türü</label><select id="adType"><option value="receivable">Alacak</option><option value="payable">Borç</option></select><label for="adContact">Cari hesap</label><select id="adContact" required></select><label for="adDate">Vade tarihi</label><input id="adDate" type="date" required><label for="adAmount">Tutar (₺)</label><input id="adAmount" type="number" min=".01" max="1000000000" step=".01" required><label for="adNote">Açıklama</label><input id="adNote" maxlength="160" required><button type="submit" class="primary">Alacak / borç kaydet</button></form></div><div class="acct-panel"><h3>Açık ve kapanan hesaplar</h3><div id="acctDuesList"></div></div></div><p class="acct-hint">Cari hesaplarda kısmi tahsilat ve ödeme yapılabilir. Kalan bakiye kuruş bazında hesaplanır; fazla ödeme reddedilir. Daha önce kapatılmış eski kayıtlar eksik hareket içeriyorsa kontrol gerektirir.</p></div>'+
  '<div id="acct-reports" class="acct-pane" hidden><div class="acct-panel"><h3>Finans raporu</h3><div class="acct-report-controls"><div><label for="arFrom">Başlangıç</label><input id="arFrom" type="date"></div><div><label for="arTo">Bitiş</label><input id="arTo" type="date"></div><button type="button" id="arCsv">CSV dışa aktar</button><button type="button" id="arBackup">Muhasebe JSON indir</button></div><div class="acct-metrics" id="acctReportMetrics"></div><div id="acctReportRows"></div></div></div><p id="acctFeedback" role="status"></p>';
  document.querySelector("main").append(section);navLabels.accounting="Muhasebe Merkezi";
  const feedback=s=>$("acctFeedback").textContent=s;
@@ -80,29 +80,71 @@
   }
   return a;
  }
+ const dueInfo=d=>window.NEVISTA_LEDGER.dueSettlement(d,state().transactions);
  function dueRow(d){
   const a=create("article",undefined,"acct-entry");
-  a.append(create("strong",contactName(d.contactId)+" · "+(d.type==="receivable"?"Alacak":"Borç")),create("p",d.note+" · Vade "+d.dueDate+" · "+fmt(d.amount)),create("small",d.status==="closed"?"Kapandı":d.dueDate<today()?"Vadesi geçti":"Açık"));
-  if(d.status==="open"){
+  let detail;
+  try{detail=dueInfo(d);}catch(e){
+   a.append(create("strong",contactName(d.contactId)),
+    create("p","Cari tutarı doğrulanamıyor; düzenleme için yedek kontrolü gerekli."));
+   return a;
+  }
+  const remaining=detail.remaining/100;
+  a.append(
+   create("strong",contactName(d.contactId)+" · "+(d.type==="receivable"?"Alacak":"Borç")),
+   create("p",d.note+" · Vade "+d.dueDate+" · Toplam "+fmt(d.amount)),
+   create("small","Tahsil/ödeme "+fmt(detail.settled/100)+" · Kalan "+fmt(remaining)),
+   create("small",detail.inconsistentClosed?"Eski kapatma kaydı tutarsız: finans hareketlerini kontrol edin":
+    detail.overpaid?"Fazla ödeme algılandı; kayıtları kontrol edin":
+    remaining===0?"Kapandı":d.dueDate<today()?"Vadesi geçti":"Açık")
+  );
+  if(d.status==="open"&&detail.remaining>0&&!detail.overpaid&&!detail.invalid.length){
    const holder=create("div",undefined,"acct-inline"),sel=create("select");
-   Object.entries(channels).forEach(([key,name])=>{const opt=create("option",name);opt.value=key;sel.append(opt);});
-   const btn=create("button",d.type==="receivable"?"Tamamını tahsil et":"Tamamını öde");btn.type="button";
-   btn.onclick=()=>{if(!confirm(contactName(d.contactId)+" · "+fmt(d.amount)+" kaydı kapatılsın mı?"))return;persist(()=>{
-    state().transactions.push(record({date:today(),type:d.type==="receivable"?"income":"expense",amount:d.amount,account:sel.value,category:"Cari ödeme / tahsilat",note:d.note,contactId:d.contactId,dueId:d.id}));
-    d.status="closed";d.closedAt=new Date().toISOString();
-   });};
-   holder.append(sel,btn);a.append(holder);
+   Object.entries(channels).forEach(([key,name])=>{
+    const opt=create("option",name);opt.value=key;sel.append(opt);
+   });
+   const amountInput=create("input");amountInput.type="number";amountInput.min="0.01";
+   amountInput.max=String(remaining);amountInput.step="0.01";
+   amountInput.value=String(remaining);amountInput.setAttribute("aria-label","Kısmi tahsilat veya ödeme tutarı");
+   amountInput.className="acct-partial-input";
+   const btn=create("button",d.type==="receivable"?"Tahsil et":"Öde");btn.type="button";
+   btn.onclick=()=>{
+    const raw=amountInput.value,amount=Number(raw),enteredCents=Math.round(amount*100);
+    let latest;
+    try{latest=dueInfo(d);}catch{return feedback("Cari bakiye okunamadı.");}
+    if(!validAmount(raw)||!Number.isSafeInteger(enteredCents)||enteredCents>latest.remaining||
+       latest.overpaid||latest.invalid.length||d.status!=="open"){
+     feedback("Ödeme tutarı kalan bakiyeyi aşamaz; 2 ondalık basamak ve pozitif tutar gerekli.");return;
+    }
+    if(!confirm(contactName(d.contactId)+" · "+fmt(amount)+" "+(d.type==="receivable"?"tahsil edilsin":"ödensin")+" mi?"))return;
+    persist(()=>{
+     // Re-evaluate before writing. Never duplicate settlement in the same record.
+     const current=dueInfo(d);
+     if(d.status!=="open"||enteredCents>current.remaining||current.overpaid)
+      throw Error("Cari bakiye değişti; yenileyin.");
+     state().transactions.push(record({
+      date:today(),type:d.type==="receivable"?"income":"expense",
+      amount:amount,account:sel.value,category:"Cari ödeme / tahsilat",
+      note:d.note,contactId:d.contactId,dueId:d.id
+     }));
+     if(enteredCents===current.remaining){
+      d.status="closed";d.closedAt=new Date().toISOString();
+     }
+    });
+   };
+   holder.append(amountInput,sel,btn);a.append(holder);
   }
   return a;
  }
  function draw(){
   const rows=movements(),f=figures(rows);
-  const open=state().dues.filter(d=>d.status==="open");
-  const recv=open.filter(d=>d.type==="receivable").reduce((n,d)=>n+d.amount,0),pay=open.filter(d=>d.type==="payable").reduce((n,d)=>n+d.amount,0);
+  const open=state().dues.filter(d=>d.status==="open"&&dueInfo(d).remaining>0);
+  const recv=open.filter(d=>d.type==="receivable").reduce((n,d)=>n+dueInfo(d).remaining,0)/100;
+  const pay=open.filter(d=>d.type==="payable").reduce((n,d)=>n+dueInfo(d).remaining,0)/100;
   const stats=$("acctMetrics");stats.replaceChildren();
   stats.append(summary("Toplam gelir",f.income,"Mevcut tüm kayıtlar"),summary("Toplam gider",f.expense,"İadeler dahil"),summary("Net hareket",f.income-f.expense,"Kâr / vergi matrahı değil"),summary("Açık alacak",recv,"Tahsil edilmedi"),summary("Açık borç",pay,"Ödenmedi"));
   const dueNext=open.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
-  list($("acctNextDues"),dueNext,d=>{const e=create("article",undefined,"acct-entry");e.append(create("b",contactName(d.contactId)),create("p",d.dueDate+" · "+fmt(d.amount)));return e;},"Yaklaşan vade bulunmuyor.");
+  list($("acctNextDues"),dueNext,d=>{const e=create("article",undefined,"acct-entry");e.append(create("b",contactName(d.contactId)),create("p",d.dueDate+" · Kalan "+fmt(dueInfo(d).remaining/100)));return e;},"Yaklaşan vade bulunmuyor.");
   const balance={cash:0,card:0,bank:0};
   rows.forEach(t=>{if(t.type==="transfer"){balance[t.from]-=t.amount;balance[t.to]+=t.amount;}else if(Object.hasOwn(balance,t.account))balance[t.account]+=(t.type==="income"?1:-1)*t.amount;});
   const accounts=$("acctAccounts");accounts.replaceChildren();
