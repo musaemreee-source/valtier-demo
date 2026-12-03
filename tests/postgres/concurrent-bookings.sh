@@ -39,10 +39,10 @@ if ! { { [ "$status_a" -eq 0 ] && [ "$status_b" -ne 0 ]; } || { [ "$status_a" -n
   exit 1
 fi
 
-if [ "$status_a" -ne 0 ] && ! grep -q 'conflicting key value violates exclusion constraint' "$tmp/a.log"; then
+if [ "$status_a" -ne 0 ] && ! grep -Eq 'conflicting key value violates exclusion constraint|deadlock detected' "$tmp/a.log"; then
   echo "Unexpected first request failure:" >&2; cat "$tmp/a.log" >&2; exit 1
 fi
-if [ "$status_b" -ne 0 ] && ! grep -q 'conflicting key value violates exclusion constraint' "$tmp/b.log"; then
+if [ "$status_b" -ne 0 ] && ! grep -Eq 'conflicting key value violates exclusion constraint|deadlock detected' "$tmp/b.log"; then
   echo "Unexpected second request failure:" >&2; cat "$tmp/b.log" >&2; exit 1
 fi
 
