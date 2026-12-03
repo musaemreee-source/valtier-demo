@@ -88,6 +88,45 @@
   };
   card.parentElement.insertBefore(button,card.nextSibling);
  }
+ let activeCategory="all";
+ const searchInput=$("serviceSearch");
+ const categoryButtons=[...document.querySelectorAll("[data-service-category]")];
+ function updateServiceCatalog(){
+  const matched=api.filterCatalog(services,{category:activeCategory,query:searchInput.value});
+  const ids=new Set(matched.map(service=>service.id));
+  let visible=0;
+  for(const group of document.querySelectorAll("#serviceGroups .service-group")){
+   let groupVisible=0;
+   for(const row of group.querySelectorAll(".service-line")){
+    const id=new URL(row.querySelector(".service-select").href,location.href).searchParams.get("hizmet");
+    row.hidden=!ids.has(id);
+    if(!row.hidden){groupVisible++;visible++;}
+   }
+   for(const card of group.querySelectorAll(".featured-card")){
+    const id=new URL(card.href,location.href).searchParams.get("hizmet");
+    const shown=ids.has(id);
+    card.hidden=!shown;
+    const next=card.nextElementSibling;
+    if(next?.classList.contains("featured-add"))next.hidden=!shown;
+    if(shown){groupVisible++;visible++;}
+   }
+   group.hidden=groupVisible===0;
+  }
+  for(const button of categoryButtons){
+   const current=button.dataset.serviceCategory===activeCategory;
+   button.classList.toggle("active",current);
+   button.setAttribute("aria-pressed",String(current));
+  }
+  $("serviceSearchStatus").textContent=visible
+   ?visible+" hizmet gösteriliyor. İstediğinizi bakım planına ekleyebilirsiniz."
+   :"Aramanızla eşleşen hizmet bulunamadı. Başka bir kelime deneyin.";
+ }
+ searchInput.addEventListener("input",updateServiceCatalog);
+ for(const button of categoryButtons)button.onclick=()=>{
+  activeCategory=button.dataset.serviceCategory;
+  updateServiceCatalog();
+ };
+ updateServiceCatalog();
  $("servicePlanClear").onclick=()=>{chosen.clear();render();};
  $("servicePlanBooking").addEventListener("click",e=>{
   if(!chosen.size)e.preventDefault();
