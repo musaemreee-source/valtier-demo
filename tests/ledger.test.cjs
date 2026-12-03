@@ -95,6 +95,20 @@ test("Unsupported ledger accounts cannot be imported as manual vouchers",()=>{
  assert.equal(p.warnings.length,1);
  assert.ok(!accounts["99999"]);
 });
+test("Unverifiable legacy payment channel is explicitly flagged for reconciliation",()=>{
+ const p=project({legacy:[{...tx("unknown","expense",41.25,"unknown"),source:"Eski gider (hesap bilinmiyor)"}]});
+ assert.equal(p.journals.length,1);
+ assert.equal(p.warnings.length,1);
+ assert.match(p.warnings[0].reason,/Ödeme kanalı bilinmiyor/);
+ assert.equal(cents(p,"799").credit,4125);
+ assert.equal(p.balanced,true);
+});
+test("Sub-kurus amounts cannot be silently rounded into financial journals",()=>{
+ const p=project({transactions:[tx("fractional","income",14.001,"cash")]});
+ assert.equal(p.journals.length,0);
+ assert.equal(p.warnings.length,1);
+ assert.match(p.warnings[0].reason,/ondalık/);
+});
 test("Ledger scripts are syntax valid, loaded in order and do not overwrite existing localStorage key",()=>{
  const repo=path.join(__dirname,"..");
  const html=fs.readFileSync(path.join(repo,"admin.html"),"utf8");
