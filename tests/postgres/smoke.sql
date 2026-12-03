@@ -1,5 +1,5 @@
 -- NEVISTA CI smoke test. This database contains only synthetic test records.
--- Must run after tests/postgres/bootstrap.sql and migrations 001..006.
+-- Must run after tests/postgres/bootstrap.sql and migrations 001..009.
 \set ON_ERROR_STOP on
 
 -- Setup is privileged and used ONLY to simulate Supabase-managed role provisioning.
@@ -175,6 +175,58 @@ begin
   raise exception 'Refund was not recorded';
  end if;
 end $$;
+
+-- 009: double-entry is enforced server-side, owner-only and tenant-isolated.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $ledger$
+declare
+ original uuid;
+ reversal uuid;
+ total_debit numeric;
+ total_credit numeric;
+begin
+ perform public.nv_fin_seed_chart('10000000-0000-0000-0000-000000000001');
+ original:=public.nv_fin_post_entry(
+  '10000000-0000-0000-0000-000000000001',current_date,
+  'Synthetic cash service sale',
+  '[{"code":"100","debit":250.00,"credit":0},{"code":"600","debit":0,"credit":250.00}]'::jsonb
+ );
+ if original is null then raise exception 'Journal insert did not return ID';end if;
+ select sum(debit_total),sum(credit_total) into total_debit,total_credit
+ from public.nv_fin_trial_balance('10000000-0000-0000-0000-000000000001');
+ if total_debit<>250 or total_credit<>250 then
+  raise exception 'Trial balance totals incorrect: %/%',total_debit,total_credit;
+ end if;
+ begin
+  perform public.nv_fin_post_entry(
+    '10000000-0000-0000-0000-000000000001',current_date,'Unbalanced entry',
+    '[{"code":"100","debit":10,"credit":0},{"code":"600","debit":0,"credit":9}]'::jsonb);
+  raise exception 'Unbalanced journal unexpectedly accepted';
+ exception when check_violation then null;
+ end;
+ reversal:=public.nv_fin_reverse_entry(original,current_date,'Synthetic reversal');
+ if reversal is null then raise exception 'Reversal did not return ID';end if;
+ begin
+  perform public.nv_fin_reverse_entry(original,current_date,'Duplicate reversal');
+  raise exception 'Duplicate reversal unexpectedly accepted';
+ exception when check_violation then null;
+ end;
+ select sum(debit_balance),sum(credit_balance) into total_debit,total_credit
+ from public.nv_fin_trial_balance('10000000-0000-0000-0000-000000000001');
+ if total_debit<>0 or total_credit<>0 then
+  raise exception 'Reversed ledger must have zero balances';
+ end if;
+end $ledger$;
+
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',false);
+do $ledger$
+begin
+ begin
+  perform public.nv_fin_seed_chart('10000000-0000-0000-0000-000000000001');
+  raise exception 'Cashier created the owner-only chart';
+ exception when insufficient_privilege then null;
+ end;
+end $ledger$;
 
 -- Owner B must not see any of Salon A appointments or health details.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000006',false);
