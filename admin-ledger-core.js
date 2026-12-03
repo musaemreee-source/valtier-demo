@@ -110,6 +110,22 @@
   const totalDebit=trial.reduce((n,x)=>n+x.debit,0),totalCredit=trial.reduce((n,x)=>n+x.credit,0);
   return {journals,warnings,trial,totalDebit,totalCredit,balanced:totalDebit===totalCredit};
  }
+ function dueSettlement(due,transactions=[]){
+  const total=cents(due.amount);
+  let settled=0;
+  const invalid=[];
+  for(const t of transactions){
+   if(t.dueId!==due.id)continue;
+   if((due.type==="receivable"&&t.type!=="income")||
+      (due.type==="payable"&&t.type!=="expense")){
+    invalid.push(String(t.id||"—"));continue;
+   }
+   try{settled+=cents(t.amount);}catch{invalid.push(String(t.id||"—"));}
+  }
+  return {total,settled,remaining:Math.max(0,total-settled),
+   overpaid:settled>total,invalid,
+   inconsistentClosed:due.status==="closed"&&settled!==total};
+ }
  function accountStatement(projection,code){
   if(!accounts[code])throw Error("Hesap kodu geçersiz");
   let running=0;
@@ -124,7 +140,7 @@
   }
   return {code,name:accounts[code].name,rows,balance:running};
  }
- const api=Object.freeze({accounts,project,accountStatement});
+ const api=Object.freeze({accounts,project,accountStatement,dueSettlement});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  if(root)root.NEVISTA_LEDGER=api;
 })(typeof window!=="undefined"?window:null);
