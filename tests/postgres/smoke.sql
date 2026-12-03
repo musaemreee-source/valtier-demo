@@ -1,0 +1,132 @@
+-- NEVISTA CI smoke test. This database contains only synthetic test records.
+-- Must run after tests/postgres/bootstrap.sql and migrations 001..006.
+\set ON_ERROR_STOP on
+
+-- Setup is privileged and used ONLY to simulate Supabase-managed role provisioning.
+insert into auth.users(id) values
+ ('00000000-0000-0000-0000-000000000001'),
+ ('00000000-0000-0000-0000-000000000002'),
+ ('00000000-0000-0000-0000-000000000003'),
+ ('00000000-0000-0000-0000-000000000004'),
+ ('00000000-0000-0000-0000-000000000005'),
+ ('00000000-0000-0000-0000-000000000006');
+
+insert into public.nv_salons(id,name) values
+ ('10000000-0000-0000-0000-000000000001','Nevista CI Test Salon A'),
+ ('10000000-0000-0000-0000-000000000002','Nevista CI Test Salon B');
+
+insert into public.nv_memberships(salon_id,user_id,role,display_name)
+values
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','owner','Owner A'),
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','reception','Reception A'),
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003','barber','Barber A'),
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000004','barber','Barber B'),
+ ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000005','cashier','Cashier A'),
+ ('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000006','owner','Owner B');
+
+insert into public.nv_customers(id,salon_id,display_name) values
+ ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Synthetic Customer A'),
+ ('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','Synthetic Customer B');
+
+-- Authenticate as owner A (not superuser) to create an approved service.
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$
+declare s uuid; h jsonb;
+begin
+ s:=public.nv_add_service('10000000-0000-0000-0000-000000000001',
+    'Synthetic Cut',500,30);
+ if s is null then raise exception 'Service creation failed'; end if;
+ h:=public.nv_staging_health('10000000-0000-0000-0000-000000000001');
+ if h->>'active_service_count' <> '1' then raise exception 'Staging health wrong count: %',h; end if;
+ if h->>'appointments_rls_enabled'<>'true' then raise exception 'RLS health did not verify'; end if;
+ if h->>'appointments_in_realtime_publication'<>'true' then raise exception 'Realtime publication missing'; end if;
+end $$;
+
+-- Reception A may book approved service with SERVER price, not arbitrary client price.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+do $$
+declare sid uuid; a uuid; collision_code text; service_price numeric;
+begin
+ select id into sid from public.nv_services
+  where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
+ a:=public.nv_book_service(
+  '10000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000003',1,sid,'2030-01-12 14:00+03');
+ select planned_price into service_price from public.nv_appointments where id=a;
+ if service_price<>500 then raise exception 'Booking price was not from service catalog'; end if;
+ begin
+  perform public.nv_book_service(
+   '10000000-0000-0000-0000-000000000001',
+   '20000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000004',1,sid,'2030-01-12 14:15+03');
+  raise exception 'Double chair booking unexpectedly succeeded';
+ exception when exclusion_violation then null;
+ end;
+ begin
+  perform public.nv_create_appointment(
+   '10000000-0000-0000-0000-000000000001',
+   '20000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000004',2,
+   'Forged Price',1,'2030-01-12 15:00+03','2030-01-12 15:30+03');
+  raise exception 'Old manual-price RPC must not be callable';
+ exception when insufficient_privilege then null;
+ end;
+ perform public.nv_set_appointment_status(a,'arrived');
+end $$;
+
+-- Barber A may advance only own appointment, not edit other salon records.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+do $$
+declare a uuid;
+begin
+ select id into a from public.nv_appointments
+  where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
+ if (select count(*) from public.nv_customers)<>0 then
+  raise exception 'Barber must not read customer profiles';
+ end if;
+ perform public.nv_set_appointment_status(a,'active');
+ perform public.nv_set_appointment_status(a,'finished');
+end $$;
+
+-- Cashier may only record and refund an existing finished service.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',false);
+do $$
+declare a uuid; payment uuid;
+begin
+ select id into a from public.nv_appointments
+  where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
+ payment:=public.nv_record_payment(a,'cash',0);
+ if payment is null then raise exception 'Payment record missing'; end if;
+ begin
+  perform public.nv_record_payment(a,'cash',0);
+  raise exception 'Double payment unexpectedly succeeded';
+ exception when raise_exception then
+  -- Error raised by function: must not be the assertion itself.
+  if (select count(*) from public.nv_payment_records where appointment_id=a)<>1 then
+   raise exception 'Payment uniqueness violated';
+  end if;
+ end;
+ perform public.nv_refund_payment(a,'Synthetic test refund');
+ if (select count(*) from public.nv_payment_records where appointment_id=a and refunded_at is not null)<>1 then
+  raise exception 'Refund was not recorded';
+ end if;
+end $$;
+
+-- Owner B must not see any of Salon A appointments or health details.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000006',false);
+do $$
+begin
+ if (select count(*) from public.nv_appointments)<>0 then
+   raise exception 'Cross-salon appointment exposure';
+ end if;
+ begin
+  perform public.nv_staging_health('10000000-0000-0000-0000-000000000001');
+  raise exception 'Cross-salon staging health unexpectedly succeeded';
+ exception when insufficient_privilege then null;
+ end;
+end $$;
+
+reset role;
+select 'NEVISTA CI Postgres smoke checks passed' as outcome;
