@@ -1,0 +1,86 @@
+# NEVISTA · Supabase Entegrasyon Test Planı
+
+**Durum:** Test senaryoları yazıldı, **henüz çalıştırılmadı**. GitHub Pages yerel demosu yeni API'lere bağlı değildir.
+
+## Kurulum
+
+- Sadece ayrı bir **Supabase test projesinde** `001_salon_core.sql` ve ardından `002_operations_payment.sql` migrasyonunu çalıştırın.
+- Auth ile 6 test hesabı hazırlayın: `owner_A`, `reception_A`, `barber_A`, `barber_B`, `cashier_A`, `owner_B`.
+- Veritabanına sunucu yetkisiyle iki farklı salon, üyelikler ve kurgu müşteri kayıtları ekleyin. Salon A'da iki aktif usta ve en az iki koltuk olsun. Gerçek müşteri verisi kullanmayın.
+- İstekleri **her bir test kullanıcısının normal JWT'siyle** (anon anahtarı + Bearer kullanıcı JWT'si) çağırın; testleri `service_role` ile yaptığınızda rol/RLS etkisini ölçemezsiniz.
+- Her testten önce durumu bilinen bir randevu oluşturun; testlerde gelecek bir iş günü kullanın.
+
+## 1. Rol ve gizlilik kontrolleri
+
+| Test | Oturum / işlem | Beklenen |
+| --- | --- | --- |
+| A1 | Salon B sahibi, Salon A randevularını SELECT ile okur | Sıfır satır |
+| A2 | Salon B sahibi, Salon A müşteri kartlarını SELECT ile okur | Sıfır satır |
+| A3 | Barber A, Barber B randevularını SELECT ile okur | Sıfır satır |
+| A4 | Barber A, Salon A müşteri kartlarını SELECT ile okur | Sıfır satır |
+| A5 | Cashier A, `nv_create_appointment` çağırır | Yetki reddi |
+| A6 | Barber A, `nv_record_payment` çağırır | Yetki reddi |
+| A7 | Reception A, `nv_refund_payment` çağırır | Yetki reddi |
+| A8 | Pasif üyelik üzerinden salon kayıtları okunmaya çalışılır | Erişim reddi |
+| A9 | Anon oturumda herhangi bir NV tablo sorgulanır veya NV RPC çağrılır | Erişim reddi |
+| A10 | Barber A, başka ustanın randevusunu `active` yapar | Yetki reddi |
+
+## 2. Randevu çakışması ve saat kontrolü
+
+| Test | İşlem | Beklenen |
+| --- | --- | --- |
+| B1 | Resepsiyon Koltuk 1 / Usta A / 14.00–14.30 için ilk kayıt | Kabul |
+| B2 | Aynı koltuk / 14.15–14.45 / farklı usta ile ikinci kayıt | EXCLUDE ihlali, işlem geri alınır |
+| B3 | Aynı usta / farklı koltuk / 14.15–14.45 | EXCLUDE ihlali |
+| B4 | Koltuk 2 / Usta B / 14.30–15.00 | Kabul; sınırda bitiş-başlangıç çakışmaz |
+| B5 | Aynı an için iki eşzamanlı farklı kullanıcı isteği | Sadece biri başarılı |
+| B6 | İptal edilmiş randevunun yerine aynı saat | Kabul |
+| B7 | Koltuk numarası salon sınırını aşıyor | Reddedilir |
+| B8 | Başka salona bağlı müşteriyle rezervasyon | Reddedilir |
+| B9 | Pasif veya barber rolü olmayan kişiyi atama | Reddedilir |
+| B10 | Geçmişe tarih / salon kapanışı sonrası bitiş | Reddedilir |
+| B11 | Owner/Reception dışında randevu taşıma | Reddedilir |
+| B12 | Reception uygun saat ve koltuğa taşıma | Kabul; `nv_events` kaydı eklenir |
+| B13 | Reception dolu koltuğa taşıma | Reddedilir; eski randevu aynı kalır |
+
+## 3. Tahsilat ve iade
+
+| Test | İşlem | Beklenen |
+| --- | --- | --- |
+| C1 | `booked` randevuya ödeme | Reddedilir |
+| C2 | `finished` randevu + cashier `nv_record_payment(id,'cash',0)` | Tek ödeme kaydı ve `paid` durum |
+| C3 | Aynı randevuya ikinci ödeme | Reddedilir, ikinci satır oluşmaz |
+| C4 | Pozitif olmayan tutara yol açan indirim | Reddedilir |
+| C5 | Negatif veya ikiden fazla kuruşlu indirim | Reddedilir |
+| C6 | Sahip tarafından geçerli tam iade | `refunded` durum, aynı ödeme kaydında iade zamanı |
+| C7 | İkinci tam iade isteği | Reddedilir |
+| C8 | İade nedeni olmadan istek | Reddedilir |
+| C9 | Aynı randevuya eşzamanlı iki ödeme | Bir kayıt oluşur |
+| C10 | Tahsilat ve iade olayları | `nv_events` tablosunda aktör ve işlem zamanı görülür |
+
+## Örnek RPC çağrıları (test kullanıcısının JWT'siyle)
+
+```http
+POST /rest/v1/rpc/nv_record_payment
+Authorization: Bearer <TEST_USER_ACCESS_TOKEN>
+apikey: <PROJECT_PUBLISHABLE_KEY>
+Content-Type: application/json
+
+{"p_appointment":"<TEST_APPOINTMENT_UUID>","p_method":"cash","p_discount":0}
+```
+
+```http
+POST /rest/v1/rpc/nv_reschedule_appointment
+Authorization: Bearer <TEST_RECEPTION_ACCESS_TOKEN>
+apikey: <PROJECT_PUBLISHABLE_KEY>
+Content-Type: application/json
+
+{"p_appointment":"<UUID>","p_new_barber":"<BARBER_UUID>","p_new_chair":2,"p_new_start":"2027-01-13T14:00:00+03:00","p_new_end":"2027-01-13T14:30:00+03:00"}
+```
+
+## Yayın öncesi engeller
+
+- Bu testleri **gerçek PostgreSQL üzerinde çalıştırıp** sonuçlarını belgeleyin.
+- SQL'de salon kapalı günleri, usta izinleri ve kasa muhasebe mutabakatı henüz eklenmedi.
+- RPC çağrısının başarılı olması karttan para çekildiği veya resmi belge düzenlendiği anlamına gelmez.
+- Güvenli test ortamı tamamlanmadan PIN'li statik admin panelini gerçek personel verilerine bağlamayın.
