@@ -29,7 +29,7 @@ if(db.version!==2){
  if(j.status==="paid"){j.paidAt=null;j.legacyPayment=true;}
  });
 }
-db.movements??=[];db.expenses??=[];
+db.movements??=[];db.expenses??=[];db.waitlist??=[];
 let simulation=false, realDb=null;
 const originalRender=render;
 function syncCatalog(){
