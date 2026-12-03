@@ -171,13 +171,39 @@ $("bookingForm").onsubmit=e=>{
   paint();
   return error("Seçtiğiniz saat artık uygun değil. Lütfen yeni bir saat seçin.");
  }
- const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());
+ const requestMessage=message();
+ const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(requestMessage);
+ const requestText=$("requestText");
+ if(requestText)requestText.value=requestMessage;
+ if($("copyStatus"))$("copyStatus").textContent="";
  $("openWaAgain").href=url;
- window.open(url,"_blank","noopener");
  $("bookingForm").hidden=true;
  $("successBox").hidden=false;
+ $("requestReadyTitle")?.focus();
+ window.open(url,"_blank","noopener");
 };
 $("addCalendar").onclick=calendarFile;
+$("copyRequest")?.addEventListener("click",async()=>{
+ const requestText=$("requestText");
+ const status=$("copyStatus");
+ const messageToCopy=requestText.value;
+ try{
+  await navigator.clipboard.writeText(messageToCopy);
+  if(requestText.value===messageToCopy)status.textContent="Randevu mesajı kopyalandı.";
+ }catch{
+  if(requestText.value!==messageToCopy)return;
+  requestText.focus();
+  requestText.select();
+  status.textContent="Mesaj seçildi. Cihazınızın kopyalama komutunu kullanabilirsiniz.";
+ }
+});
+$("editRequest")?.addEventListener("click",()=>{
+ $("successBox").hidden=true;
+ $("requestText").value="";
+ $("openWaAgain").removeAttribute("href");
+ $("bookingForm").hidden=false;
+ $("nextButton").focus();
+});
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
 const requestedBarber=new URLSearchParams(location.search).get("usta");
