@@ -18,7 +18,17 @@
   const valid=normalize(ids,services);
   return "./booking.html"+(valid.length?"?hizmet="+encodeURIComponent(valid.join(",")):"");
  }
- const api=Object.freeze({normalize,summary,link});
+ function filterCatalog(services,{category="all",query=""}={}){
+  const normalized=String(query).trim().toLocaleLowerCase("tr-TR");
+  const group=String(category||"all");
+  return (Array.isArray(services)?services:[]).filter(service=>{
+   if(group!=="all"&&service.category!==group)return false;
+   if(!normalized)return true;
+   return [service.name,service.description,service.category].some(value=>
+    String(value||"").toLocaleLowerCase("tr-TR").includes(normalized));
+  });
+ }
+ const api=Object.freeze({normalize,summary,link,filterCatalog});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  if(root)root.NEVISTA_SERVICE_PLAN=api;
 })(typeof window!=="undefined"?window:null);
