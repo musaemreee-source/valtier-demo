@@ -224,7 +224,7 @@ test("Timetable controls bind to RLS-scoped per-date fetch and appointment focus
  }
  assert.match(html,/cloud-timeline\.js\?v=1/);
  assert.match(js,/NEVISTA_TIMELINE\.dateRange/);
- assert.match(js,/\\.eq\("salon_id",member\.salon_id\)/);
+ assert.ok(js.includes('.eq("salon_id",member.salon_id)'));
  assert.match(js,/timelineFocusedJob=job/);
  assert.match(js,/renderAppointmentView\(appointmentRows,selectedMember\(\)\)/);
 });
