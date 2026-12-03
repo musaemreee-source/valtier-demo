@@ -643,3 +643,27 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 .invoice-stock-row strong{font-size:12px;color:#f1dfbd}
 .invoice-stock-warning{color:#edc5aa;background:#3b2d23;border-left:2px solid #b98e68;font-size:11px;padding:12px;line-height:1.6}
 @media(max-width:800px){.invoice-stock-row{align-items:flex-start;flex-direction:column}}
+
+/* NEVISTA premium warehouse and stock module */
+.stock-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;background:linear-gradient(135deg,#28402f,#14281b 75%);padding:clamp(20px,3vw,34px);border:1px solid #90794d;border-radius:14px;margin:15px 0 17px}
+.stock-hero h3{font:normal clamp(1.7rem,3vw,2.3rem) Georgia,serif;color:#f2e1c1;margin:9px 0}
+.stock-hero p{color:#bbcdb9;font-size:12px}
+.stock-hero>span{color:#efd5a1;border:1px solid #a98c61;border-radius:24px;padding:9px;font-size:9px;white-space:nowrap}
+.stock-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:19px}
+.stock-kpi{padding:18px;background:#1e3325;border:1px solid #576b50;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.stock-kpi small{color:#b2c7a9;font-size:10px}
+.stock-kpi strong{font:normal clamp(1.65rem,2.9vw,2.2rem) Georgia,serif;color:#ecd9ad}
+.stock-kpi span{color:#a5b8a0;font-size:10px}
+#acct-stock .acct-panel{background:linear-gradient(145deg,#213729,#182a1d);border-color:#586b50}
+#acct-stock .acct-panel h3{font:normal 1.5rem Georgia,serif;color:#ead9b3}
+#acct-stock .acct-panel label{color:#d5c598;font-size:11px}
+#acct-stock .acct-panel input,#acct-stock .acct-panel select{border-radius:7px;min-height:43px}
+.stock-item{display:flex;align-items:center;gap:15px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #496348;padding:14px 3px}
+.stock-item strong{color:#e9d5a9;font-size:12px}
+.stock-item span,.stock-item small{font-size:11px;color:#b7c9ae}
+.stock-item .stock-low{color:#ecc497}
+.stock-balance-row{border-bottom:1px solid #40573e;padding:11px 0;color:#c8d2bb;font-size:11px}
+.stock-warning{font-size:11px;color:#f0bdab;background:#342a25;padding:10px;border-left:2px solid #b68d79}
+#stockFeedback:not(:empty){padding:12px 14px;color:#efd9af;border-left:2px solid #c3a16f;background:#293b29;font-size:12px}
+@media(max-width:880px){.stock-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-hero{flex-direction:column}}
+@media(max-width:500px){.stock-kpis{gap:7px}.stock-kpi{padding:13px}.stock-item{align-items:flex-start;flex-direction:column;gap:6px}}
