@@ -53,6 +53,15 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Haftalık görsel takvim ve mola kontrolü (008)
+
+- `supabase/migrations/008_barber_breaks.sql` bir usta için haftanın her gününe ayrı **tek mola aralığı** kaydetmeye izin verir. Randevu ekleme ve taşıma, `nv_assert_barber_available` üzerinden mola çakışmasını reddeder.
+- İşletme sahibi, bulut panelindeki **Haftalık Çalışma Planı** matrisiyle her ustanın kayıtlı mesaisini ve molasını görür. **Günlük Usta Molası** formundan mola açıp kapatabilir; resepsiyonun tabloyu doğrudan değiştirme yetkisi yoktur.
+- Mola mevcut gelecek randevuyla çakışıyorsa veya mesai sınırının dışındaysa işlem **sunucuda** reddedilir. Mesai daraltılırsa önce çakışan molanın taşınması gerekir; mesai tamamen kapatılırsa ilgili mola temizlenir.
+- Saat bazlı ekranda yalnız **haftalık şablon** gösterilir. Tarih bazlı izinler ayrı listelenir. Gün bazlı gerçek uygunluk garantisi için izin, salon saatleri, kapasite ve gerçek randevu verisi birlikte kontrol edilmelidir.
+- `tests/postgres/smoke.sql` mola çakışması, sınır saati ve var olan rezervasyonla çatışan mola değişikliğini otomatik dener.
+- Bu sistem hâlâ **Supabase test projesine bağlı değil**. RLS ve Realtime'ı gerçek Supabase üzerinde ayrıca doğrulayın.
+
 ## Usta mesai ve izin takvimi (007)
 
 - `supabase/migrations/007_barber_schedules.sql` haftanın 7 günü için usta bazında mesai aralıklarını ve tarih bazlı izin kayıtlarını oluşturur.
