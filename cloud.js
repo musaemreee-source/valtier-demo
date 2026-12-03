@@ -16,6 +16,7 @@
  let channelSequence=0,refreshActive=false,refreshAgain=false;
  let activeBarbers=[],cloudServices=[],editing=null,editingService=null;
  let appointmentRows=[],appointmentSalonId=null;
+ let timelineRequest=0,timelineSelectedJob=null;
  const canManage=member=>member&&["owner","reception"].includes(member.role);
  const localToISO=(value,duration)=>window.NEVISTA_DOMAIN.appointmentTimes(value,Number(duration));
  const istanbulInput=value=>{
@@ -294,7 +295,7 @@
   show("cloudServiceAdmin",member.role==="owner");
   show("cloudReception",canManage(member));
   const expectedSalon=member.salon_id;
-  const room=await client.from("nv_salons").select("id,name,chair_count").eq("id",member.salon_id).single();
+  const room=await client.from("nv_salons").select("id,name,chair_count,open_time,close_time").eq("id",member.salon_id).single();
   if(fail(room.error,"Salon kaydı okunamadı."))return;
   if(selectedMember()?.salon_id!==expectedSalon)return;
   salon=room.data;
@@ -313,7 +314,74 @@
   const last=$("cloudLastUpdate");
   if(last)last.textContent="Son okuma: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
   renderAppointmentView(rows,member);
+  if(!$("timelineDate").value)$("timelineDate").value=window.NEVISTA_TIMELINE.localDay(new Date());
+  void loadTimeline();
  }
+ async function loadTimeline(){
+  const member=selectedMember(),grid=$("timelineGrid"),dateValue=$("timelineDate").value;
+  const request=++timelineRequest;
+  if(!member||!salon||salon.id!==member.salon_id)return;
+  grid.replaceChildren();
+  if(!window.NEVISTA_TIMELINE.validDay(dateValue)){
+   $("timelineMessage").textContent="Geçerli bir tarih seçin.";return;
+  }
+  $("timelineMessage").textContent="Seçilen günün randevuları sunucudan okunuyor…";
+  let range;
+  try{range=window.NEVISTA_TIMELINE.dateRange(dateValue);}
+  catch(e){$("timelineMessage").textContent="Tarih geçersiz.";return;}
+  const result=await client.from("nv_appointments")
+   .select("id,chair_no,barber_id,service_name,starts_at,ends_at,status,planned_price")
+   .eq("salon_id",member.salon_id)
+   .lt("starts_at",range.end)
+   .gt("ends_at",range.start)
+   .order("starts_at",{ascending:true}).limit(500);
+  if(request!==timelineRequest||selectedMember()?.salon_id!==member.salon_id)return;
+  if(result.error){
+   $("timelineMessage").textContent="Çizelge yüklenemedi. Bağlantıyı kontrol edip tekrar deneyin.";
+   return;
+  }
+  const records=result.data||[];
+  const view=window.NEVISTA_TIMELINE.timeline(records,salon.chair_count,dateValue,salon.open_time,salon.close_time);
+  const labelHour=h=>String(h).padStart(2,"0")+":00";
+  const header=make("div",null,"timeline-row");
+  header.append(make("div","KOLTUK / SAAT","timeline-label timeline-corner"));
+  for(const h of view.hours)header.append(make("div",labelHour(h),"timeline-hour"));
+  grid.append(header);
+  for(const row of view.rows){
+   const line=make("div",null,"timeline-row");
+   line.append(make("div","KOLTUK "+String(row.chair).padStart(2,"0"),"timeline-label"));
+   for(const slot of row.slots){
+    const cell=make("div",null,"timeline-cell");
+    if(!slot.appointments.length){
+     cell.append(make("span","—","timeline-empty"));
+    }else for(const job of slot.appointments){
+     const button=make("button",null,"timeline-job "+(job.status==="active"||job.status==="arrived"?"in-progress":job.status==="finished"||job.status==="paid"||job.status==="refunded"?"is-done":"is-planned"));
+     button.type="button";
+     const hour=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"});
+     button.append(make("strong",job.service_name),make("span",hour.format(new Date(job.starts_at))));
+     button.title="Koltuk "+row.chair+" · "+job.service_name+" · Randevu kartını aç";
+     button.onclick=()=>{
+      timelineSelectedJob=job.id;
+      $("appointmentSearch").value="";
+      $("appointmentFilter").value="all";
+      if(!appointmentRows.some(r=>r.id===job.id)){
+       timelineSelectedJob=null;
+       status("Seçilen randevu özet listesinde yok. Günlük ekranı yenileyin.");
+       return;
+      }
+      renderAppointmentView(appointmentRows,selectedMember());
+      $("appointmentsTitle").scrollIntoView({behavior:"smooth",block:"start"});
+     };
+     cell.append(button);
+    }
+    line.append(cell);
+   }
+   grid.append(line);
+  }
+  grid.style.setProperty("--time-cols",String(view.hours.length));
+  const truncated=records.length===500;
+  $("timelineMessage").textContent=dateValue+" · "+records.length+" yetkili kayıt"+(truncated?" · 500 kayıt sınırına ulaşıldı; çizelge eksik olabilir.":"")+" · Boş saatler kesin müsaitlik değildir.";
+ } 
  function renderSeatPlan(rows,member){
   const grid=$("seatplanGrid");if(!grid||!salon||!member||salon.id!==member.salon_id)return;
   grid.replaceChildren();
@@ -370,6 +438,7 @@
   const filter=$("appointmentFilter").value;
   const query=$("appointmentSearch").value.trim().toLocaleLowerCase("tr-TR");
   const view=rows.filter(job=>{
+   if(timelineSelectedJob&&job.id!==timelineSelectedJob)return false;
    const matches=!query||(job.service_name+" koltuk "+job.chair_no).toLocaleLowerCase("tr-TR").includes(query);
    const state=filter==="all"||filter==="upcoming"&&waitingStatuses.includes(job.status)
     ||filter==="active"&&job.status==="active"
@@ -378,7 +447,7 @@
    return matches&&state;
   });
   $("cloudCount").textContent=rows.length+" kayıt";
-  $("appointmentFilterInfo").textContent=view.length+" randevu gösteriliyor · "+rows.length+" yüklenmiş kayıt (son 24 saatten itibaren, en fazla 150).";
+  $("appointmentFilterInfo").textContent=(timelineSelectedJob?"Seçilen çizelge kaydı · Aramaya yazarak veya durumu değiştirerek filtreyi temizleyin. · ":"")+view.length+" randevu gösteriliyor · "+rows.length+" yüklenmiş kayıt (son 24 saatten itibaren, en fazla 150).";
   const list=$("cloudAppointments");list.replaceChildren();
   if(!view.length){
    const empty=make("div",null,"appointment-empty");
@@ -504,7 +573,7 @@
   show("cloudScheduleAdmin",false);
   show("cloudHealth",false);
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
-  appointmentRows=[];appointmentSalonId=null;
+  timelineRequest++;timelineSelectedJob=null;appointmentRows=[];appointmentSalonId=null;
   user=null;memberships=[];salon=null;activeBarbers=[];cloudServices=[];editing=null;editingService=null;show("cloudServiceAdmin",false);show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
@@ -667,11 +736,13 @@
    status("Usta izin kaydı oluşturuldu.");await loadSchedules();
   }finally{busy(button,false);}
  };
- $("appointmentSearch").oninput=()=>renderAppointmentView(appointmentRows,selectedMember());
- $("appointmentFilter").onchange=()=>renderAppointmentView(appointmentRows,selectedMember());
+ $("appointmentSearch").oninput=()=>{timelineSelectedJob=null;renderAppointmentView(appointmentRows,selectedMember());};
+ $("appointmentFilter").onchange=()=>{timelineSelectedJob=null;renderAppointmentView(appointmentRows,selectedMember());};
+ $("timelineDate").onchange=()=>{timelineSelectedJob=null;void loadTimeline();};
+ $("timelineToday").onclick=()=>{$("timelineDate").value=window.NEVISTA_TIMELINE.localDay(new Date());timelineSelectedJob=null;void loadTimeline();};
  $("cloudRefresh").onclick=()=>safeRefresh();
  $("cloudSalon").onchange=()=>{
-  appointmentRows=[];appointmentSalonId=null;stopLive();show("cloudHealth",selectedMember()?.role==="owner");
+  timelineRequest++;timelineSelectedJob=null;appointmentRows=[];appointmentSalonId=null;stopLive();show("cloudHealth",selectedMember()?.role==="owner");
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
   safeRefresh().then(()=>{if(user&&selectedMember())startLive();});
  };
