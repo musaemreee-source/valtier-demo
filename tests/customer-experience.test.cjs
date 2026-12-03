@@ -28,9 +28,9 @@ test("Guest booking retains all four steps and clearly labels request as unconfi
  assert.match(html,/class="summary-monogram"/);
  assert.match(html,/salonun onayıyla kesinleşecektir/i);
  assert.match(js,/new URLSearchParams\(location.search\)\.get\("hizmet"\)/);
- assert.match(booking,/const requestMessage\s*=\s*message\(\)/);
- assert.match(booking,/encodeURIComponent\(requestMessage\)/);
- assert.match(booking,/requestText\.value\s*=\s*requestMessage/);
+ assert.match(js,/const requestMessage\s*=\s*message\(\)/);
+ assert.match(js,/encodeURIComponent\(requestMessage\)/);
+ assert.match(js,/requestText\.value\s*=\s*requestMessage/);
 });
 test("Every regular service links to booking with requested service ID",()=>{
  const site=read("site.js"),booking=read("booking-v2.js");
