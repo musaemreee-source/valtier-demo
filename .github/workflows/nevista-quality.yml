@@ -31,6 +31,7 @@ jobs:
           node --check admin-accounting.js
           node --check admin-ledger-core.js
           node --check admin-ledger.js
+          node --check admin-cari-ekstre.js
           node --check admin-seo-core.js
           node --check admin-seo.js
           node --check admin-radar.js
