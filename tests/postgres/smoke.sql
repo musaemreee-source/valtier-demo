@@ -49,28 +49,33 @@ begin
  if h->>'appointments_in_realtime_publication'<>'true' then raise exception 'Realtime publication missing'; end if;
 end $$;
 
--- Test time off and off-shift protections in a synthetic future period.
+-- Test absence and off-shift enforcement THROUGH role-checked booking RPC.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-do $
+do $$
+declare svc uuid;
 begin
+ select id into svc from public.nv_services
+ where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
  perform public.nv_add_barber_time_off('10000000-0000-0000-0000-000000000001',
  '00000000-0000-0000-0000-000000000003',
  '2030-01-14'::date,'2030-01-14'::date,'Synthetic izin');
  begin
-  perform public.nv_assert_barber_available('10000000-0000-0000-0000-000000000001',
-   '00000000-0000-0000-0000-000000000003',
-   '2030-01-14 14:00+03','2030-01-14 14:30+03');
+  perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000003',1::smallint,svc,
+  '2030-01-14 14:00+03'::timestamptz);
   raise exception 'Unblocked time off';
  exception when check_violation then null;
  end;
  begin
-  perform public.nv_assert_barber_available('10000000-0000-0000-0000-000000000001',
-   '00000000-0000-0000-0000-000000000004',
-   '2030-01-12 08:00+03','2030-01-12 08:30+03');
+  perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000004',1::smallint,svc,
+  '2030-01-12 08:00+03'::timestamptz);
   raise exception 'Unblocked outside shift';
  exception when check_violation then null;
  end;
-end $;
+end $$;
 
 -- Reception A may book approved service with SERVER price, not arbitrary client price.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
