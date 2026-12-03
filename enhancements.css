@@ -611,3 +611,30 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 #acct-reconciliation .recon-row strong{font-weight:500;color:#eedcbb;overflow-wrap:anywhere}
 #reconFeedback:not(:empty){padding:11px;border-left:2px solid #bba274;background:#26352b;color:#ebd4a8;font-size:11px;line-height:1.6}
 @media(max-width:620px){#acct-reconciliation .recon-row{align-items:flex-start;flex-direction:column}}
+
+/* NEVISTA purchase/sales internal documents — refined finance desk */
+.invoice-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px;margin:15px 0 18px;border:1px solid #977f5699;border-radius:14px;background:linear-gradient(130deg,#283c2d,#15281d)}
+.invoice-hero h3{color:#f0dfbf;font:normal clamp(1.7rem,3vw,2.3rem) Georgia,serif;margin:9px 0}
+.invoice-hero p{font-size:12px;color:#bccdb4}
+.invoice-hero>span{color:#e9d3a7;font-size:10px;border:1px solid #948156;border-radius:30px;padding:9px;white-space:nowrap}
+#acct-invoices .acct-panel{background:linear-gradient(148deg,#22362a,#15251b);border-color:#637453}
+#acct-invoices .acct-panel label{display:block;color:#d7c298;font-size:11px}
+#acct-invoices .acct-panel select,#acct-invoices .acct-panel input{border-radius:7px}
+.invoice-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.invoice-line{display:grid;grid-template-columns:2fr 1.15fr .85fr 1.15fr 1fr auto;align-items:end;gap:8px;padding:15px 0;border-bottom:1px solid #52614c}
+.invoice-line label{min-width:0;margin:0}
+.invoice-line input,.invoice-line select{width:100%;margin:7px 0 0!important;padding:9px 7px;min-height:43px!important;font-size:11px}
+.invoice-line .inv-remove{border:1px solid #987263;background:#3b2524;color:#f4d5c3;border-radius:7px;min-height:43px;min-width:38px;font-size:20px}
+.invoice-total{margin:18px 0;padding:14px;background:#24382a;border:1px solid #546a4d;border-radius:10px}
+.invoice-total-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;color:#bfcbb7;font-size:12px}
+.invoice-total-row:last-child{border-top:1px solid #687353;margin-top:5px;padding-top:14px}
+.invoice-total-row strong{font:normal 1.15rem Georgia,serif;color:#efdbad}
+.invoice-record{border:1px solid #4c634a;border-radius:10px;padding:15px;margin:0 0 10px;background:#24382a}
+.invoice-record strong{color:#e7d5ae;font:normal 1.1rem Georgia,serif;overflow-wrap:anywhere}
+.invoice-record p{color:#bbceb9;font-size:11px;line-height:1.6;margin:9px 0}
+.invoice-record small{color:#e0be80;font-size:10px}
+.invoice-post{margin-top:11px;border:1px solid #ba9e66;border-radius:7px;background:#354733;color:#eed5a4;padding:10px 13px}
+.invoice-filters{margin-bottom:15px}
+#invFeedback:not(:empty){padding:12px;border-left:2px solid #d5b77b;background:#2c3525;color:#ebd6ae;font-size:11px}
+@media(max-width:1200px){.invoice-line{grid-template-columns:repeat(3,minmax(0,1fr))}.invoice-line label:first-child{grid-column:span 2}}
+@media(max-width:720px){.invoice-hero{flex-direction:column;align-items:flex-start;padding:19px}.invoice-line{grid-template-columns:repeat(2,minmax(0,1fr))}.invoice-line label:first-child{grid-column:span 2}.invoice-split{grid-template-columns:1fr}}
