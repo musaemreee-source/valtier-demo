@@ -169,3 +169,26 @@ dialog button.primary{margin:0}
 .schedule-entry span{font-size:11px;color:#abc5ae;line-height:1.5}
 @media(max-width:760px){.schedule-results{grid-template-columns:1fr}}
 @media(max-width:460px){.schedule-time-row{gap:8px}}
+
+/* NEVISTA visual weekly barber planner and break editor */
+.weekly-planner{margin-top:24px;border:1px solid #7c705092;border-radius:12px;background:linear-gradient(140deg,#1d3022,#12241a);padding:clamp(15px,2.7vw,24px)}
+.weekly-heading{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:17px}
+.weekly-heading h4,.break-editor h4{font:normal clamp(1.3rem,2.5vw,1.7rem) Georgia,serif;color:#f1ddbb;margin:8px 0}
+.weekly-heading p{font-size:11px;color:#b7c4b0}
+.weekly-grid{display:grid;grid-template-columns:minmax(95px,1.05fr) repeat(7,minmax(72px,1fr));gap:7px;overflow-x:auto;padding-bottom:7px}
+.weekly-person{display:flex;flex-direction:column;justify-content:center;border:1px solid #7466428c;background:#273b2a;border-radius:8px;padding:12px;min-height:105px}
+.weekly-person strong{font:normal 16px Georgia,serif;color:#f3e2c0;overflow-wrap:anywhere}
+.weekly-person small{font-size:10px;color:#9fb79d;margin-top:9px}
+.weekly-day{min-height:105px;border:1px solid #6681608c;border-radius:8px;background:#27422c;display:flex;flex-direction:column;gap:9px;padding:12px 8px}
+.weekly-day.day-off{border-color:#655e497d;background:#222c22}
+.weekly-day .day-title{font-size:10px;font-weight:600;color:#b7cea9}
+.weekly-day strong{font-size:12px;color:#eee2be;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.weekly-day.day-off strong{font-weight:400;color:#87978a}
+.weekly-day .break-label{font-size:10px;color:#e8c387;background:#6956384a;border:1px solid #a3895660;border-radius:5px;padding:4px;line-height:1.5}
+.break-editor{display:flex;flex-direction:column;gap:13px;border:1px solid #685d467c;border-radius:12px;margin-top:19px;padding:clamp(15px,2.7vw,22px);background:linear-gradient(140deg,#263727,#192a1e)}
+.break-editor>.break-fields{display:grid;grid-template-columns:repeat(5,minmax(115px,1fr));gap:11px;align-items:end}
+.break-editor .break-fields label{display:flex;flex-direction:column;gap:8px;color:#d9cda9;font-size:11px}
+.break-editor .break-fields select,.break-editor .break-fields input{width:100%;min-height:43px}
+.break-editor button{align-self:flex-start}
+@media(max-width:950px){.weekly-grid{grid-template-columns:minmax(92px,1.05fr) repeat(7,minmax(105px,1fr))}.break-editor>.break-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:590px){.weekly-planner{padding:13px 10px}.weekly-heading{align-items:flex-start;flex-direction:column}.weekly-grid{grid-template-columns:minmax(90px,1fr) repeat(7,minmax(100px,1fr))}.break-editor>.break-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.break-editor button{width:100%}}
