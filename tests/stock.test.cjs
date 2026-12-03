@@ -81,6 +81,9 @@ test("Stock UI loads after stock engine and preserves other accounting screens",
  assert.ok(html.indexOf("admin-stock-core.js?v=1")>html.indexOf("admin-invoices.js?v=1"));
  assert.ok(html.indexOf("admin-stock.js?v=1")>html.indexOf("admin-stock-core.js?v=1"));
  assert.doesNotThrow(()=>new Function(ui));
+ const invoices=fs.readFileSync(path.join(dir,"admin-invoices.js"),"utf8");
+ assert.match(invoices,/class="inv-product"/);
+ assert.match(invoices,/stockProducts/);
  for(const required of ["stockProductForm","stockWarehouseForm","stockCountForm",
  "stockTransferForm","stockItems","stockExport","stockWarnings"])
   assert.ok(ui.includes(required),required);
