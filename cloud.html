@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEVISTA · Bulut Yönetimi Hazırlık</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="./cloud.css?v=1">
+</head>
+<body>
+<header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
+<main>
+<section class="hero"><div class="eyebrow">NEVISTA / BULUT YÖNETİMİ</div><h1>Ortak düzen.<br><em>Tek salon.</em></h1><p>Resepsiyon, usta ve kasa için rol kontrollü yeni sistemin hazırlık ekranı.</p><span class="pilot">TEST ALTYAPISI · CANLI DEĞİL</span></section>
+<div id="cloudStatus" role="status" aria-live="polite"></div>
+<section id="cloudSetup" class="panel" hidden><h2>Bağlantı henüz kurulmadı.</h2><p>Bu ekran hazır fakat Supabase test projesi tanımlanmamış. Gerçek müşteri verisi girmeyin. Önce veritabanı migrasyonlarını ve test kullanıcılarını kurun; ardından yalnızca herkese açık proje URL'si ve publishable key bilgisini <code>cloud-config.js</code> dosyasına yazın. Gizli anahtar eklemeyin.</p><a href="https://github.com/musaemreee-source/valtier-demo/tree/main/backend" target="_blank" rel="noopener noreferrer">Kurulum rehberini görüntüle</a></section>
+<section id="cloudAuth" class="panel" hidden>
+ <h2>Personel girişi</h2><p>Yalnızca Supabase Auth üzerinden oluşturulmuş test personel hesaplarıyla giriş yapın.</p>
+ <form id="cloudLogin"><label for="cloudEmail">E-posta</label><input id="cloudEmail" type="email" autocomplete="username" required>
+ <label for="cloudPassword">Şifre</label><input id="cloudPassword" type="password" autocomplete="current-password" required minlength="8">
+ <button class="primary" id="cloudLoginButton" type="submit">Giriş yap</button></form>
+</section>
+<section id="cloudWorkspace" hidden>
+<div class="workspace-title"><div><div class="eyebrow">GÜVENLİ OTURUM / TEST</div><h2>Operasyon Masası</h2><p id="cloudIdentity"></p></div><div class="actions"><button id="cloudRefresh" type="button">Yenile</button><button id="cloudLogout" type="button">Çıkış yap</button></div></div>
+<div class="panel select-panel"><label for="cloudSalon">Çalışma salonu</label><select id="cloudSalon"></select><p id="cloudRole"></p></div>
+<div class="panel"><div class="row-head"><h3>Randevular</h3><span id="cloudCount"></span></div><p class="muted">Liste, sunucu yetkileriyle filtrelenir. Usta yalnızca kendi randevularını görebilir. Henüz anlık bildirim yoktur; Yenile düğmesini kullanın.</p><div id="cloudAppointments" aria-live="polite"></div></div>
+</section>
+<footer>NEVISTA · KLASİK ERKEK BAKIMI <span>Bu ekran yalnızca test ve kurulum içindir; gerçek POS işlemi veya e-Fatura üretmez.</span></footer>
+</main>
+<script defer src="./cloud-config.js?v=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="./cloud.js?v=1"></script>
+</body></html>
