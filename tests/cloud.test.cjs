@@ -164,3 +164,19 @@ test("Seven-seat UI and script integration are present",()=>{
  assert.match(js,/NEVISTA_SEATPLAN\.seatPlan/);
  assert.match(html,/Görünür kayıt yok/);
 });
+
+test("Owner-only staff shifts and leave editor are wired to server RPCs",()=>{
+ const html=read("cloud.html"),js=read("cloud.js"),sql=read("backend/supabase/migrations/007_barber_schedules.sql");
+ for(const id of ["cloudScheduleAdmin","scheduleBarber","scheduleWeekday","scheduleEnabled",
+  "scheduleStart","scheduleEnd","scheduleShiftSave","timeOffBarber","timeOffFrom",
+  "timeOffThrough","timeOffReason","scheduleShifts","scheduleTimeOff"]){
+  assert.ok(html.includes('id="'+id+'"'),"Missing schedule field "+id);
+  assert.ok(js.includes('"'+id+'"'),"Missing JS schedule wire "+id);
+ }
+ assert.match(js,/rpc\("nv_set_barber_shift"/);
+ assert.match(js,/rpc\("nv_add_barber_time_off"/);
+ assert.match(sql,/create trigger nv_validate_barber_schedule/i);
+ assert.match(sql,/public\.nv_assert_barber_available/);
+ assert.match(sql,/mesai degisikligini yalniz sahip/i);
+ assert.match(sql,/Usta izinli/i);
+});
