@@ -1,0 +1,36 @@
+name: NEVISTA code quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Cloud pilot & migration safeguards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: ""
+      - name: JavaScript syntax checks
+        run: |
+          node --check cloud.js
+          node --check cloud-domain.js
+          node --check admin-accounting.js
+          node --check admin-radar.js
+          node --check admin-insights.js
+          node --check admin-waitlist.js
+          node --check admin-audit.js
+          node --check admin-backup.js
+      - name: Run automated NEVISTA tests
+        run: node --test tests/*.test.cjs
