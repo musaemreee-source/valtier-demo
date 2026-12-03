@@ -20,7 +20,10 @@
  const cents=n=>{
   if(!Number.isFinite(Number(n))||Number(n)<=0||Number(n)>1e9)
    throw Error("Tutar pozitif ve geçerli olmalı.");
-  return Math.round(Number(n)*100);
+  const exact=Number(n)*100;
+  const rounded=Math.round(exact);
+  if(Math.abs(exact-rounded)>1e-6)throw Error("Tutar en fazla iki ondalık basamak içermeli.");
+  return rounded;
  };
  const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)
   &&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x;
