@@ -34,13 +34,26 @@
  const messages=t=>$("invFeedback").textContent=t;
  function newLine(defaults={}){
   const line=el("div",null,"invoice-line");
-  line.innerHTML='<label>Kalem adı<input class="inv-name" maxlength="160" required placeholder="Saç kesimi / Ürün"></label>'+
+  line.innerHTML='<label>Ürün kartından seç<select class="inv-product"><option value="">Manuel hizmet / ürün</option></select></label>'+ 
+  '<label>Kalem adı<input class="inv-name" maxlength="160" required placeholder="Saç kesimi / Ürün"></label>'+
    '<label>Tür<select class="inv-kind"><option value="service">Hizmet</option><option value="stock">Stok ürünü (kayıt amaçlı)</option></select></label>'+
-   '<label>Stok kodu<input class="inv-sku" maxlength="32" placeholder="ÜRÜN-001"></label>'+
+   '<label>Stok kodu<input class="inv-sku" maxlength="32" placeholder="URUN-001"></label>'+
    '<label>Miktar<input class="inv-qty" type="number" min="1" max="100000" step="1" required value="1"></label>'+
    '<label>Birim fiyat (KDV hariç) ₺<input class="inv-unit" type="number" min=".01" max="999999999" step=".01" required></label>'+
    '<label>Örnek KDV<select class="inv-vat"><option value="20">%20</option><option value="10">%10</option><option value="1">%1</option><option value="0">%0</option></select></label>'+
    '<button type="button" class="inv-remove" aria-label="Kalemi kaldır">×</button>';
+  const selector=line.querySelector(".inv-product");
+  for(const item of (account().stockProducts||[])){
+   const option=el("option",item.sku+" · "+item.name);option.value=item.sku;selector.append(option);
+  }
+  selector.onchange=()=>{
+   const item=(account().stockProducts||[]).find(x=>x.sku===selector.value);
+   if(!item)return;
+   line.querySelector(".inv-name").value=item.name;
+   line.querySelector(".inv-sku").value=item.sku;
+   line.querySelector(".inv-kind").value="stock";
+   updateTotals();
+  };
   line.querySelector(".inv-name").value=defaults.name||"";
   line.querySelector(".inv-kind").value=defaults.kind||"service";
   line.querySelector(".inv-sku").value=defaults.sku||"";
