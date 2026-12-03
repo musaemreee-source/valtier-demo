@@ -9,6 +9,7 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 - `supabase/migrations/001_salon_core.sql`: PostgreSQL veritabanı, 7 koltuk, kimliği doğrulanan personel üyelikleri, salon izolasyonu (RLS), aynı saatte çift rezervasyonu engelleyen veritabanı kısıtları, kayıt ve durum değiştirme fonksiyonları, olay günlüğü.
 - `supabase/migrations/002_operations_payment.sql`: resepsiyon için randevu taşıma, owner/kasa için tahsilat ve tam iade RPC'leri. İkinci ödeme veya iade engeli, olay kaydı.
 - `supabase/migrations/003_reception_barber_directory.sql`: sadece sahibi ve resepsiyonun aktif ustaları görebilmesi için sınırlı SQL fonksiyonu.
+- `supabase/migrations/004_service_catalog.sql`: işletme sahibi için hizmet/fiyat/süre kataloğu, değişiklik geçmişi ve fiyatı sunucuda belirlenen yeni randevu RPC'si.
 - `INTEGRATION-TEST-PLAN.md`: gerçek PostgreSQL/Supabase test ortamı için kullanıcı rolleri, eşzamanlı randevu, ödeme ve iade senaryoları.
 - `SECURITY-CHECKLIST.md`: kurulum ve yayına alma kontrolleri.
 
@@ -23,7 +24,8 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 - Test rollerinin doğrulamasından önce gerçek müşteri kaydı kullanmayın.
 - Bulut pilot, usta/rol izinli randevuları Supabase RLS üzerinden okur; rolüne göre durum değiştirmeyi, kasa için **demo** tahsilat/tam iade kaydını sunucudaki RPC'lerle dener.
 - Pilot resepsiyon formu test müşterisi oluşturur (müşteri tablosunun RLS politikasıyla), `nv_list_active_barbers` fonksiyonundan aktif ustaları listeler, `nv_create_appointment` ve `nv_reschedule_appointment` RPC'lerini kullanır. Çakışma kontrolü istemcide değil veritabanında yürütülür.
-- **Şimdilik fiyatlar resepsiyon tarafından giriliyor:** sunucu tarafında merkezi hizmet kataloğu/bağımsız fiyat kontrolü henüz yoktur; bu nedenle üretim kullanımı için uygun değildir.
+- **004 ile:** işletme sahibi hizmet/fiyat/süre ekler ve günceller. Değişiklik nedeni ve önceki fiyat kaydedilir. Resepsiyon yalnız aktif katalog hizmeti seçer; `nv_book_service` fiyat ve süreyi sunucudan alır. Önceki elle fiyat gönderilen `nv_create_appointment` fonksiyonunun `authenticated` çalıştırma yetkisi 004'te kaldırılır.
+- **Henüz eksik:** değişiklikleri ve rezervasyonları canlı test veritabanına uygulamadık; resmi mali belge, fiyat değişikliğinde bildirim, kapalı günler ve personel izinleri tamamlanmadı.
 - Henüz gerçek ödeme, canlı anlık abonelik, müşteri silme/anonimleştirme veya mevcut localStorage kayıtlarını aktarma yok.
 - Supabase JS v2 tarayıcı UMD paketi yüklenemezse giriş yerine bağlantı uyarısı görülür. Üretim öncesi bağımlılık sürümü sabitlenmeli, saldırı/CSP ve gerçek tarayıcı testleri tamamlanmalıdır.
 
@@ -41,7 +43,7 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 ## Kurulum sırası (canlıya almak için)
 
 1. Ayrı bir Supabase **test projesi** oluşturun.
-2. `001_salon_core.sql`, ardından `002_operations_payment.sql` ve en son `003_reception_barber_directory.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
+2. `001_salon_core.sql`, ardından `002_operations_payment.sql`, `003_reception_barber_directory.sql` ve son olarak `004_service_catalog.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
 3. Supabase Auth üzerinden çalışanların hesaplarını açın. Güçlü parola/MFA politikalarını uygulayın.
 4. Sunucu tarafında **service_role** yetkisiyle salon kaydı ve rol üyeliklerini oluşturun. Bu anahtarı **asla** GitHub'a, `admin.html` veya tarayıcı koduna koymayın.
 5. İki ayrı oturumdan aynı koltuğa çakışan randevu göndererek test edin: **yalnız biri kabul edilmelidir**.
