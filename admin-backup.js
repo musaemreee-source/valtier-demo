@@ -14,6 +14,9 @@
   if(!isObject(x)||x.version!==2)throw Error("Bu dosya NEVISTA v2 yedeği değil.");
   for(const key of required)if(!Array.isArray(x[key]))throw Error("Eksik veya geçersiz tablo: "+key);
   for(const key of ["movements","expenses"])if(x[key]!=null&&!Array.isArray(x[key]))throw Error("Geçersiz tablo: "+key);
+  if(x.waitlist!=null&&!Array.isArray(x.waitlist))throw Error("Geçersiz bekleme listesi.");
+  if(x.waitlist?.length>500)throw Error("Bekleme listesi sınırı aşıyor.");
+  for(const item of x.waitlist||[])if(!isObject(item)||typeof item.id!=="string"||typeof item.name!=="string"||typeof item.phone!=="string"||!["waiting","booked","cancelled"].includes(item.status)||typeof item.fromDate!=="string")throw Error("Bekleme listesinde geçersiz kayıt var.");
   if(!Number.isSafeInteger(x.next)||x.next<1)throw Error("Sonraki kayıt numarası geçersiz.");
   if(x.staff.length<1||x.staff.length>7)throw Error("Yedekte 1 ile 7 arasında personel bulunmalı.");
   if(x.services.length<1||x.services.length>100)throw Error("Hizmet kataloğu geçersiz.");
