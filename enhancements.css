@@ -554,3 +554,39 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 #ledgerNotice:not(:empty){border-left:2px solid #ddbc7e;background:#293323;padding:13px;color:#eedbb6;font-size:12px}
 @media(max-width:1150px){.ledger-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.ledger-hero{flex-direction:column;padding:20px}.ledger-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ledger-metric{padding:12px;min-height:110px}}
+
+/* NEVISTA SEO Operations: launch planning, not live Search Console data. */
+.seo-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;border:1px solid #987f5596;border-radius:13px;background:linear-gradient(130deg,#243a2b,#16281d 75%);padding:clamp(22px,4vw,35px);margin:15px 0 17px}
+.seo-hero h2{font:normal clamp(2rem,4.1vw,3.1rem) Georgia,serif;color:#f2e3c5;margin:10px 0}
+.seo-hero p{font-size:12px;color:#b6c7b2;line-height:1.7}
+.seo-hero>span{border:1px solid #a68b58;padding:9px 12px;border-radius:35px;font-size:9px;white-space:nowrap;color:#f0d49c}
+.seo-warning{border-left:2px solid #bca16c;background:#303124;padding:13px 16px;color:#e0d4b5;line-height:1.75;font-size:11px}
+.seo-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:17px 0}
+.seo-metric{border:1px solid #4c644d;border-radius:10px;background:#1c2d21;padding:19px 16px;min-width:0}
+.seo-metric small{display:block;color:#aebfa7;font-size:10px}
+.seo-metric strong{display:block;color:#efdbb6;font:normal clamp(1.3rem,2.5vw,1.85rem) Georgia,serif;margin:13px 0 9px;overflow-wrap:anywhere}
+.seo-metric span{color:#aab9a1;font-size:9px}
+.seo-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seo-panel{border:1px solid #456147;border-radius:12px;background:linear-gradient(155deg,#203427,#17271b);padding:clamp(17px,2.8vw,26px);margin-bottom:17px;min-width:0}
+.seo-panel h3{font:normal 1.55rem Georgia,serif;color:#ebd7b2;margin:0 0 18px}
+.seo-panel label{display:block;color:#d7c596;font-size:11px;margin:13px 0 6px}
+.seo-panel input,.seo-panel textarea{display:block;width:100%;min-height:43px;border:1px solid #667d60;border-radius:8px;background:#122318;color:#f1e8d5;padding:11px 12px;margin:7px 0 12px;font:inherit;font-size:12px}
+.seo-panel textarea{resize:vertical}
+.seo-panel .seo-inline{display:flex;align-items:center;gap:11px;line-height:1.6}
+.seo-inline input{width:18px;height:18px;min-height:18px;margin:0}
+.seo-panel button.primary{margin-top:12px}
+.seo-check{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #3b523b;font-size:12px;color:#c5d3be;line-height:1.5}
+.seo-check b{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border:1px solid #a99265;color:#e6cb90;border-radius:50%}
+.seo-preview{margin-top:21px;border:1px solid #647554;background:#121f17;border-radius:10px;padding:19px}
+.seo-preview small,.seo-preview span{display:block;font-size:10px;color:#a9bfa7}
+.seo-preview strong{display:block;font:normal 1.25rem Georgia,serif;color:#bcbff0;margin:10px 0 6px;overflow-wrap:anywhere}
+.seo-preview p{color:#bdc7b8;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.seo-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.seo-actions button{border:1px solid #b69a65;border-radius:7px;color:#f2dfb7;background:#2c3f2d;font-size:11px;min-height:43px;padding:9px 14px}
+.seo-export>p,.seo-steps{font-size:12px;color:#b7c7ae;line-height:1.9}
+.seo-steps{padding-left:22px}
+.seo-steps li{padding:5px 0}
+#seoFeedback:not(:empty),#seoExportStatus:not(:empty){color:#ecd8ac;font-size:11px;line-height:1.7;padding:9px 0}
+@media(max-width:1050px){.seo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.seo-columns{grid-template-columns:1fr}.seo-hero{flex-direction:column}}
+@media(max-width:540px){.seo-hero{padding:20px 16px}.seo-metrics{gap:8px}.seo-metric{padding:14px 11px}}
