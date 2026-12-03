@@ -41,6 +41,9 @@ jobs:
           node --check admin-stock.js
           node --check admin-seo-core.js
           node --check admin-seo.js
+          node --check customer-favorites.js
+          node --check booking-v2.js
+          node --check site.js
           node --check admin-radar.js
           node --check admin-insights.js
           node --check admin-waitlist.js
