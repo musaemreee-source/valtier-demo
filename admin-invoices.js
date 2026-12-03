@@ -38,7 +38,7 @@
    '<label>Tür<select class="inv-kind"><option value="service">Hizmet</option><option value="stock">Stok ürünü (kayıt amaçlı)</option></select></label>'+
    '<label>Stok kodu<input class="inv-sku" maxlength="32" placeholder="ÜRÜN-001"></label>'+
    '<label>Miktar<input class="inv-qty" type="number" min="1" max="100000" step="1" required value="1"></label>'+
-   '<label>Birim fiyat ₺<input class="inv-unit" type="number" min=".01" max="999999999" step=".01" required></label>'+
+   '<label>Birim fiyat (KDV hariç) ₺<input class="inv-unit" type="number" min=".01" max="999999999" step=".01" required></label>'+
    '<label>Örnek KDV<select class="inv-vat"><option value="20">%20</option><option value="10">%10</option><option value="1">%1</option><option value="0">%0</option></select></label>'+
    '<button type="button" class="inv-remove" aria-label="Kalemi kaldır">×</button>';
   line.querySelector(".inv-name").value=defaults.name||"";
