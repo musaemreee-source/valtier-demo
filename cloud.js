@@ -12,7 +12,7 @@
  const amount=n=>Number(n||0).toLocaleString("tr-TR",{style:"currency",currency:"TRY"});
  const make=(tag,value,klass)=>{const el=document.createElement(tag);el.textContent=value||"";if(klass)el.className=klass;return el;};
  let client=null,memberships=[],salon=null,user=null;
- let activeBarbers=[],editing=null;
+ let activeBarbers=[],cloudServices=[],editing=null,editingService=null;
  const canManage=member=>member&&["owner","reception"].includes(member.role);
  const localToISO=(value,duration)=>{
   if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw Error("Geçerli tarih ve saat girin.");
@@ -31,6 +31,60 @@
   for(const item of items){const opt=make("option",item.label);opt.value=item.value;el.append(opt);}
   if(items.some(x=>x.value===prev))el.value=prev;
  };
+ async function loadCatalog(){
+  const member=selectedMember();
+  show("cloudServiceAdmin",Boolean(member?.role==="owner"));
+  if(!canManage(member)){cloudServices=[];return;}
+  const res=await client.from("nv_services")
+   .select("id,name,price,duration_minutes,active,version")
+   .eq("salon_id",member.salon_id).order("name").limit(250);
+  if(fail(res.error,"Hizmet kataloğu okunamadı. 004 migrasyonunu kontrol edin.")){cloudServices=[];return;}
+  cloudServices=res.data||[];
+  setOptions($("cloudService"),cloudServices.filter(x=>x.active).map(x=>({
+   value:x.id,label:x.name+" · "+amount(x.price)+" · "+x.duration_minutes+" dk"
+  })),"Onaylı hizmet seçin");
+  updateServicePreview();
+  if(member.role==="owner")await renderOwnerServices();
+ }
+ function updateServicePreview(){
+  const svc=cloudServices.find(x=>x.id===$("cloudService").value&&x.active);
+  $("cloudServiceDetails").textContent=svc
+   ?"Onaylı fiyat: "+amount(svc.price)+" · Süre: "+svc.duration_minutes+" dakika · Sürüm: "+svc.version
+   :"Önce onaylı bir hizmet seçin.";
+ }
+ async function renderOwnerServices(){
+  const member=selectedMember();if(member?.role!=="owner")return;
+  const list=$("csList");list.replaceChildren();
+  if(!cloudServices.length)list.append(make("p","Hizmet henüz eklenmedi.","muted"));
+  for(const svc of cloudServices){
+   const line=make("div",null,"catalog-service"),details=make("div");
+   details.append(make("strong",svc.name),make("p",amount(svc.price)+" · "+svc.duration_minutes+" dk · "+(svc.active?"Aktif":"Pasif")+" · v"+svc.version));
+   const btn=make("button","Düzenle");btn.type="button";
+   btn.onclick=()=>{
+    editingService=svc;
+    $("csEditName").value=svc.name;$("csEditPrice").value=svc.price;
+    $("csEditDuration").value=svc.duration_minutes;$("csEditActive").value=String(svc.active);
+    $("csEditReason").value="";
+    $("csEditDialog").showModal();
+   };
+   line.append(details,btn);list.append(line);
+  }
+  const history=await client.from("nv_service_price_history")
+   .select("service_id,old_price,new_price,old_duration,new_duration,reason,changed_at")
+   .eq("salon_id",member.salon_id).order("changed_at",{ascending:false}).limit(80);
+  if(fail(history.error,"Fiyat değişiklik geçmişi okunamadı."))return;
+  const box=$("csHistory");box.replaceChildren();
+  if(!(history.data||[]).length)box.append(make("p","Henüz fiyat değişikliği yok.","muted"));
+  for(const h of history.data||[]){
+   const article=make("article",null,"catalog-history");
+   const name=cloudServices.find(x=>x.id===h.service_id)?.name||"Hizmet";
+   article.append(make("strong",name+" · "+date(h.changed_at)),
+    make("p",(h.old_price==null?"İlk kayıt":amount(h.old_price))+" → "+amount(h.new_price)
+      +" · "+(h.old_duration??"—")+" → "+h.new_duration+" dk"),
+    make("small","Neden: "+h.reason));
+   box.append(article);
+  }
+ }
  async function loadReception(){
   const member=selectedMember(),allowed=canManage(member);
   show("cloudReception",Boolean(allowed));
@@ -46,6 +100,7 @@
   const barbersOptions=activeBarbers.map(x=>({value:x.user_id,label:x.display_name}));
   setOptions($("cloudBarber"),barbersOptions,"Usta seçin");
   setOptions($("cloudEditBarber"),barbersOptions,"Usta seçin");
+  await loadCatalog();
   const chairs=Array.from({length:salon.chair_count},(_,i)=>({value:String(i+1),label:"Koltuk "+(i+1)}));
   setOptions($("cloudChair"),chairs,"Koltuk seçin");
   setOptions($("cloudEditChair"),chairs,"Koltuk seçin");
@@ -168,7 +223,7 @@
   if(!client)return;
   const result=await client.auth.signOut();
   if(fail(result.error,"Çıkış yapılamadı."))return;
-  user=null;memberships=[];salon=null;activeBarbers=[];editing=null;show("cloudReception",false);
+  user=null;memberships=[];salon=null;activeBarbers=[];cloudServices=[];editing=null;editingService=null;show("cloudServiceAdmin",false);show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
   status("Oturum kapatıldı.");
@@ -218,17 +273,44 @@
   e.preventDefault();
   const member=selectedMember();if(!canManage(member)||!salon||salon.id!==member.salon_id)return status("Randevu oluşturma yetkisi yok.");
   const customer=$("cloudCustomer").value,barber=$("cloudBarber").value,chair=Number($("cloudChair").value);
-  const service=$("cloudService").value.trim(),price=Number($("cloudPrice").value);
-  if(!customer||!barber||!Number.isInteger(chair)||chair<1||chair>salon.chair_count||!service||service.length>120||!Number.isFinite(price)||price<0||price>9999999999)return status("Müşteri, hizmet, ücret, usta ve koltuğu kontrol edin.");
+  const serviceId=$("cloudService").value;
+  const chosen=cloudServices.find(x=>x.id===serviceId&&x.active);
+  if(!customer||!barber||!chosen||!Number.isInteger(chair)||chair<1||chair>salon.chair_count)return status("Müşteri, onaylı hizmet, usta ve koltuğu kontrol edin.");
   let times;
-  try{times=localToISO($("cloudStart").value,$("cloudDuration").value);}
+  try{times=localToISO($("cloudStart").value,chosen.duration_minutes);}
   catch(error){return status(error.message);}
-  if(!confirm("Test randevusu oluşturulsun mu? Fiyat bilgisi henüz merkezi katalogdan doğrulanmıyor."))return;
+  if(!confirm(chosen.name+" için randevu açılsın mı? Güncel fiyat ve süre sunucudan belirlenecek."))return;
   const submit=$("cloudBookingSave");busy(submit,true);
-  const res=await client.rpc("nv_create_appointment",{p_salon:salon.id,p_customer:customer,p_barber:barber,p_chair:chair,p_service:service,p_price:price,p_start:times.start,p_end:times.end});
+  const res=await client.rpc("nv_book_service",{p_salon:salon.id,p_customer:customer,p_barber:barber,p_chair:chair,p_service:serviceId,p_start:times.start});
   busy(submit,false);
   if(fail(res.error,"Randevu oluşturulamadı. Saat/koltuk çakışması veya yetki olabilir."))return;
-  $("cloudBookingForm").reset();status("Test randevusu veritabanına kaydedildi.");await loadAppointments();
+  $("cloudBookingForm").reset();updateServicePreview();status("Randevu onaylı hizmet fiyatıyla sunucuya kaydedildi.");await loadAppointments();
+ };
+
+ $("cloudService").onchange=updateServicePreview;
+ $("cloudServiceAddForm").onsubmit=async e=>{
+  e.preventDefault();if(selectedMember()?.role!=="owner"||!salon)return status("Yalnızca işletme sahibi hizmet ekleyebilir.");
+  const name=$("csNewName").value.trim(),price=$("csNewPrice").value,minutes=Number($("csNewDuration").value);
+  if(name.length<2||!/^\d+(?:\.\d{1,2})?$/.test(price)||Number(price)<=0||!Number.isInteger(minutes)||minutes<10||minutes>480)return status("Hizmet adı, ücret ve süreyi kontrol edin.");
+  const button=$("csAddButton");busy(button,true);
+  const res=await client.rpc("nv_add_service",{p_salon:salon.id,p_name:name,p_price:Number(price),p_minutes:minutes});
+  busy(button,false);
+  if(fail(res.error,"Hizmet eklenemedi."))return;
+  $("cloudServiceAddForm").reset();status("Hizmet ve ilk fiyat geçmişi kaydedildi.");await loadCatalog();
+ };
+ $("csEditCancel").onclick=()=>{$("csEditDialog").close();editingService=null;};
+ $("csEditForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(selectedMember()?.role!=="owner"||!editingService)return status("Fiyat değiştirme yetkisi yok.");
+  const name=$("csEditName").value.trim(),price=$("csEditPrice").value,minutes=Number($("csEditDuration").value),
+   active=$("csEditActive").value==="true",reason=$("csEditReason").value.trim();
+  if(name.length<2||!/^\d+(?:\.\d{1,2})?$/.test(price)||Number(price)<=0||!Number.isInteger(minutes)||minutes<10||minutes>480||reason.length<2)return status("Hizmet, fiyat, süre ve değişiklik nedenini kontrol edin.");
+  if(!confirm(editingService.name+" hizmetinin fiyat/süre/durum kaydı değiştirilsin mi?"))return;
+  const button=$("csEditSave");busy(button,true);
+  const res=await client.rpc("nv_update_service",{p_service:editingService.id,p_name:name,p_price:Number(price),p_minutes:minutes,p_active:active,p_reason:reason});
+  busy(button,false);
+  if(fail(res.error,"Hizmet değişikliği kaydedilemedi."))return;
+  $("csEditDialog").close();editingService=null;status("Hizmet güncellendi; değişiklik geçmişi kaydedildi.");await loadCatalog();
  };
  $("cloudEditCancel").onclick=()=>{$("cloudReschedule").close();editing=null;};
  $("cloudRescheduleForm").onsubmit=async e=>{
