@@ -20,6 +20,36 @@ function categoryRender(){
  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{state.category=b.dataset.category;categoryRender()});
  document.querySelectorAll("#serviceChoices input").forEach(c=>c.onchange=()=>{c.checked?state.services.add(c.value):state.services.delete(c.value);summary();refreshSchedule(true);});
 }
+function favoriteStatus(){
+ const api=window.NEVISTA_FAVORITES;
+ const ids=api?api.read(cfg.services):[];
+ const names=cfg.services.filter(x=>ids.includes(x.id)).map(x=>x.name);
+ $("favoriteInfo").textContent=names.length
+  ?"Kayıtlı bakım: "+names.join(" · ")+" · Bu cihazda saklanır."
+  :"Henüz kayıtlı bakım yok. Hizmet seçip kaydedebilirsin.";
+ $("favoriteApply").disabled=!ids.length;
+ $("favoriteRemove").disabled=!ids.length;
+}
+function favoriteApply(){
+ const ids=window.NEVISTA_FAVORITES?.read(cfg.services)||[];
+ if(!ids.length)return favoriteStatus();
+ state.services=new Set(ids);
+ const first=cfg.services.find(x=>x.id===ids[0]);
+ if(first)state.category=first.category;
+ categoryRender();summary();refreshSchedule(true);favoriteStatus();
+ error("Favori bakımın getirildi. Tarih ve saat seçimini yeniden kontrol et.");
+}
+function favoriteSave(){
+ if(!selected().length)return error("Favori kaydetmek için önce hizmet seç.");
+ if(!window.NEVISTA_FAVORITES?.write([...state.services],cfg.services))
+  return error("Bu tarayıcı favori tercihlerini saklayamadı.");
+ error("");favoriteStatus();
+}
+function favoriteRemove(){
+ if(!window.NEVISTA_FAVORITES?.write([],cfg.services))
+  return error("Favori silinemedi; cihaz depolaması kapalı olabilir.");
+ favoriteStatus();error("Favori tercihin bu cihazdan kaldırıldı.");
+}
 function updateBottomHint(){
  const count=selected().length;
  $("stepHint").textContent=count
@@ -125,6 +155,10 @@ function calendarFile(){
  const data=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//NEVISTA//Talep Hatırlatıcısı//TR","BEGIN:VEVENT","UID:"+Date.now()+"@nevista-demo","DTSTART:"+stamp(d),"DTEND:"+stamp(end),"SUMMARY:"+clean(cfg.name+" - ONAYSIZ RANDEVU TALEBİ"),"DESCRIPTION:"+clean("WhatsApp üzerinden oluşturulan randevu talebidir. Salonun onayı gereklidir."),"END:VEVENT","END:VCALENDAR"].join("\r\n");
  const url=URL.createObjectURL(new Blob([data],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="nevista-randevu-talebi.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+$("favoriteApply").onclick=favoriteApply;
+$("favoriteSave").onclick=favoriteSave;
+$("favoriteRemove").onclick=favoriteRemove;
+favoriteStatus();
 $("barberSelect").innerHTML='<option value="">Fark etmez</option>'+cfg.masters.map(m=>'<option>'+esc(m.name)+'</option>').join("");
 $("barberSelect").onchange=e=>state.barber=e.target.value;
 $("backButton").onclick=()=>advance(-1);
