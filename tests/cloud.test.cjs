@@ -194,3 +194,37 @@ test("Premium weekly schedule and breaks are visible and checked by SQL",()=>{
  assert.match(sql,/Usta mola saatinde/);
  assert.match(sql,/public\.nv_barber_schedule_lock/);
 });
+
+test("Seven-chair timeline uses Istanbul-local exact day ranges",()=>{
+ const {dateRange,validDay,localDay,timeline}=require("../cloud-timeline.js");
+ assert.ok(validDay("2028-02-29"));
+ assert.equal(validDay("2027-02-29"),false);
+ assert.equal(validDay("2027-04-31"),false);
+ assert.equal(localDay("2027-01-11T21:00:00Z"),"2027-01-12");
+ assert.deepEqual(dateRange("2027-01-12"),{
+  start:"2027-01-11T21:00:00.000Z",end:"2027-01-12T21:00:00.000Z"
+ });
+ const rows=[
+  {id:"at-start",chair_no:1,status:"booked",starts_at:"2027-01-12T07:00:00Z",ends_at:"2027-01-12T07:30:00Z"},
+  {id:"partial",chair_no:2,status:"active",starts_at:"2027-01-12T07:45:00Z",ends_at:"2027-01-12T08:20:00Z"},
+  {id:"cancelled",chair_no:1,status:"cancelled",starts_at:"2027-01-12T07:00:00Z",ends_at:"2027-01-12T08:00:00Z"}
+ ];
+ const plan=timeline(rows,7,"2027-01-12","10:00","12:00");
+ assert.equal(plan.rows.length,7);
+ assert.deepEqual(plan.hours,[10,11]);
+ assert.deepEqual(plan.rows[0].slots[0].appointments.map(x=>x.id),["at-start"]);
+ assert.equal(plan.rows[0].slots[1].appointments.length,0);
+ assert.deepEqual(plan.rows[1].slots[0].appointments.map(x=>x.id),["partial"]);
+ assert.deepEqual(plan.rows[1].slots[1].appointments.map(x=>x.id),["partial"]);
+});
+test("Timetable controls bind to RLS-scoped per-date fetch and appointment focus",()=>{
+ const html=read("cloud.html"),js=read("cloud.js");
+ for(const id of ["timelineTitle","timelineDate","timelineToday","timelineMessage","timelineScroll","timelineGrid"]){
+  assert.ok(html.includes('id="'+id+'"'),"Missing timetable UI "+id);
+ }
+ assert.match(html,/cloud-timeline\.js\?v=1/);
+ assert.match(js,/NEVISTA_TIMELINE\.dateRange/);
+ assert.match(js,/\\.eq\("salon_id",member\.salon_id\)/);
+ assert.match(js,/timelineFocusedJob=job/);
+ assert.match(js,/renderAppointmentView\(appointmentRows,selectedMember\(\)\)/);
+});
