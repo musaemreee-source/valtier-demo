@@ -58,7 +58,7 @@
   // Unit weighted acquisition price is *indicative*; inventory valuation is not official.
   const aggregate=new Map();
   for(const p of productMap.values())aggregate.set(p.sku,{sku:p.sku,name:p.name,
-   inbound:0,outbound:0,onHand:0,purchaseValue:0,purchased:0,min:p.min});
+   inbound:0,outbound:0,onHand:0,purchaseValue:0,purchased:0,sold:0,min:p.min});
   for(const event of events){
    const k=event.warehouseId+"|"+event.sku;
    if(!balances.has(k))balances.set(k,{warehouseId:event.warehouseId,sku:event.sku,inbound:0,outbound:0,quantity:0});
@@ -67,6 +67,7 @@
    else{target.outbound+=-event.quantity;sum.outbound+=-event.quantity;}
    target.quantity+=event.quantity;sum.onHand+=event.quantity;
    if(event.kind==="purchase"){sum.purchaseValue+=event.cost;sum.purchased+=event.quantity;}
+   if(event.kind==="sale")sum.sold+=-event.quantity;
   }
   for(const record of balances.values()){
    if(record.quantity<0)warn(record.sku,"Depo "+record.warehouseId+" net miktarı negatif; açılış/depo hareketleri eksik olabilir");
