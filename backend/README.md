@@ -53,6 +53,17 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Alış / Satış Belgeleri ve Cari Tahakkuk (yerel demo)
+
+- `admin-invoice-core.js`: yalnız **iç belge taslağı** olarak alış/satış kalemleri, miktar, birim fiyat, örnek KDV oranı ve vade tarihi doğrular. Kuruş bazında hesaplanır; KDV her satırda yuvarlanıp toplanır. Oran seçimi güncel mevzuata uygunluğu garantilemez.
+- `admin-invoices.js`: Muhasebe Merkezi'ne **Alış & Satış Belgeleri** sekmesi ekler. Belgeyi önce **taslak** olarak saklar; bu aşamada cari veya yevmiye değişmez. Kullanıcı açık onayla **Cari hesaba işle** dediğinde tek bir alacak/borç tahakkuku açılır. Aynı belgenin ikinci kez işlenmesi engellenir.
+- Kayıtlara iç kullanım amaçlı `NV-IC-......` belge referansı atanır. Bu referans **resmî fatura numarası değildir**. Resmî e-Fatura, e-Arşiv, fatura kesme, vergi kaydı veya kamu kurumuna gönderim yapılmaz.
+- Cari hesap üzerinden kısmi tahsilat/ödeme eski akışla devam eder. `admin-ledger-core.js` fatura kaynaklı cari tahakkuku gelir/gider net tutarı ve **191/391 KDV taslak hesaplarına** ayrı yazar; aynı brüt toplam ikinci kez gelir/gider olmaz.
+- `admin-invoice-stock.js` sadece **cariye işlenmiş** stok kalemlerini stok kodu bazında adet alış/satış hareketleri olarak özetler. Negatif hareketi işaretler. **Fiziki stok, açılış miktarı, depo, maliyet muhasebesi veya değerleme yerine geçmez; stok mevcudu doğrulanmaz.**
+- Belgeler `db.accounting.invoiceDrafts` altında yerel demo depolamasına kaydedilir; bu yüzden başka cihazlarla senkronize değildir ve mali/kişisel gerçek kayıtlar girilmemelidir.
+- `tests/invoices.test.cjs` geçersiz tarih/ölçü/tutar, satır bazında KDV, satış ve alış yevmiye ayrımı, taslakların finansal etki oluşturmaması ve belge bazlı stok hareketlerini sınar.
+- Gerçek sistem için **sunucu işlem bütünlüğü**, güvenli hesap yetkileri, e-belge sağlayıcısı, resmî belge numaralama, KDV/tevkifat/istisna mevzuatı, stok değerleme ve KVKK gereksinimleri ayrıca uygulanmalıdır.
+
 ## Kasa / Banka Mutabakatı (yerel demo)
 
 - `admin-reconciliation-core.js` satırlarını `Tarih;Tutar;Açıklama` formatında okuyan, tarih ve kuruş doğrulaması yapan, yalnızca **karşılaştırma** gerçekleştiren modüldür.
