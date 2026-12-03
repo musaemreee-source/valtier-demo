@@ -638,3 +638,8 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 #invFeedback:not(:empty){padding:12px;border-left:2px solid #d5b77b;background:#2c3525;color:#ebd6ae;font-size:11px}
 @media(max-width:1200px){.invoice-line{grid-template-columns:repeat(3,minmax(0,1fr))}.invoice-line label:first-child{grid-column:span 2}}
 @media(max-width:720px){.invoice-hero{flex-direction:column;align-items:flex-start;padding:19px}.invoice-line{grid-template-columns:repeat(2,minmax(0,1fr))}.invoice-line label:first-child{grid-column:span 2}.invoice-split{grid-template-columns:1fr}}
+
+.invoice-stock-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #445e48;padding:12px 3px;color:#b7cdb6;font-size:11px}
+.invoice-stock-row strong{font-size:12px;color:#f1dfbd}
+.invoice-stock-warning{color:#edc5aa;background:#3b2d23;border-left:2px solid #b98e68;font-size:11px;padding:12px;line-height:1.6}
+@media(max-width:800px){.invoice-stock-row{align-items:flex-start;flex-direction:column}}
