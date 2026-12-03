@@ -437,3 +437,49 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 @media(max-width:1100px){.acct-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.acct-two{grid-template-columns:1fr}.acct-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.acct-head{flex-direction:column}.acct-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acct-metric{padding:12px}.acct-panel{padding:15px}.acct-toolbar{flex-wrap:wrap}.acct-toolbar select{width:100%}.acct-report-controls>div,.acct-report-controls input{width:100%}.acct-report-controls button{flex:1}.acct-inline select,.acct-inline button{flex:1}}
+
+/* NEVISTA SALON RADAR: yerel gerçek kayıtlar, kurala dayalı operasyon öncelikleri */
+.radar-hero{min-height:225px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;overflow:hidden;background:radial-gradient(ellipse at 86% 42%,#425039 0,#243326 40%,#172418 85%);border:1px solid #586443;border-radius:13px;padding:clamp(24px,5vw,39px);margin:15px 0 17px}
+.radar-hero h2{font:400 clamp(2.5rem,5vw,4rem) Georgia,serif;color:#f1e5cb;margin:14px 0}
+.radar-hero p{color:#bdc8ad;font-size:13px;line-height:1.7}
+.radar-monogram{font:170px Georgia,serif;color:#c7b17b;opacity:.42;line-height:1;position:relative}
+.radar-monogram span{position:absolute;font-size:22px;top:43px;left:44px}
+.radar-clock{font-size:11px;letter-spacing:.4px;color:#dbc58f;margin-top:19px}
+.radar-disclaimer{background:#283020;border-left:2px solid #cbb27d;padding:12px 15px;font-size:11px;line-height:1.75;color:#cad5c1}
+.radar-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:19px 0}
+.radar-metric{min-width:0;background:#1c271c;border:1px solid #47553e;border-radius:8px;padding:17px}
+.radar-metric span{font-size:10px;color:#acb9a1;display:block}
+.radar-metric strong{font:400 2rem Georgia,serif;color:#e8d5a9;display:block;margin-top:12px}
+.radar-columns{display:grid;grid-template-columns:1.18fr .82fr;gap:16px}
+.radar-panel{background:#19251a;border:1px solid #42523d;border-radius:10px;padding:clamp(16px,2.5vw,23px);min-width:0}
+.radar-panel h3{font:400 1.45rem Georgia,serif;color:#e6d5b0;margin:0 0 16px}
+.radar-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.radar-panel-heading>span{color:#b9c2ad;font-size:10px}
+.radar-alert{border:1px solid #5b684a;border-left:3px solid #c1ac77;background:#253226;border-radius:6px;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0}
+.radar-alert.urgent{border-left-color:#edb17c;background:#3b3325}
+.radar-alert.critical{border-left-color:#ed8b87;background:#3f2d29}
+.radar-alert.warning{border-left-color:#e1c281}
+.radar-alert.info{border-left-color:#a6bd93}
+.radar-alert-copy{min-width:0}
+.radar-alert-copy strong{display:block;font-size:12px;color:#f3e6c9}
+.radar-alert-copy p{color:#cad2be;font-size:10px;line-height:1.6;margin:5px 0 0}
+.radar-alert button,.radar-buttons button{flex:none;min-height:39px;background:#2b3e2a;color:#e9d4a7;border:1px solid #88734f;padding:9px 11px;font-size:10px}
+.radar-upcoming{display:grid;grid-template-columns:58px minmax(0,1fr);gap:9px;align-items:center;border-top:1px solid #3c4837;padding:11px 0}
+.radar-upcoming>b{font:400 1.2rem Georgia,serif;color:#e0c991}
+.radar-upcoming strong{font-size:11px;color:#e8e4d4;display:block}
+.radar-upcoming small{font-size:10px;color:#b4c3aa;display:block;margin-top:4px}
+.radar-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.radar-empty{font-size:11px;color:#abbda6;padding:19px 0;line-height:1.7}
+.radar-spaced{margin-top:17px}
+.radar-seats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.radar-seat{display:flex;flex-direction:column;gap:7px;min-width:0;padding:14px 10px;border-radius:7px;text-align:left;background:#233824;border:1px solid #5c7352;color:#cbdcc2;min-height:106px}
+.radar-seat.occupied{background:#453524;border-color:#9c794a}
+.radar-seat span{font-size:9px;letter-spacing:.6px;color:#c9d2bb}
+.radar-seat strong{font:400 1.1rem Georgia,serif;color:#eed4a5}
+.radar-seat small{font-size:10px;color:#cad2c2;overflow-wrap:anywhere}
+.radar-bottom{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.radar-bottom button{border:1px solid #8c7b52;background:#283728;color:#e8d5af}
+.radar-bottom button.primary{background:#d0b783;color:#1f2b1e}
+@media(max-width:1180px){.radar-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.radar-seats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.radar-columns{grid-template-columns:1fr}.radar-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-seats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.radar-hero{min-height:190px}.radar-monogram{font-size:100px;opacity:.18;position:absolute;right:12px;top:20px}.radar-monogram span{font-size:14px;top:25px;left:26px}.radar-metrics{gap:8px}.radar-metric{padding:13px}.radar-seats{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-alert{align-items:flex-start;flex-direction:column}.radar-alert button{width:100%}}
