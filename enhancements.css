@@ -362,3 +362,28 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 #wlMessage:not(:empty){padding:14px;margin:15px 0;border-left:2px solid #d8b97e;background:#292f21;color:#ecd7a9}
 @media(max-width:900px){.wl-layout{grid-template-columns:1fr}}
 @media(max-width:550px){.wl-heading{flex-direction:column}.wl-panel{padding:16px}.wl-actions button{flex:1}}
+
+/* NEVISTA İşlem Geçmişi — yerel demo olay günlüğü */
+.audit-head{display:flex;justify-content:space-between;align-items:start;gap:18px;margin:16px 0 24px}
+.audit-head h2{font:400 clamp(1.9rem,4vw,2.8rem) Georgia,serif;color:#e8d7b3;margin:10px 0}
+.audit-head p,.audit-warning{font-size:11px;color:#b5bfb0;line-height:1.8}
+.audit-demo{padding:9px 12px;border:1px solid #756645;color:#dec38c;font-size:10px;white-space:nowrap;border-radius:5px}
+.audit-warning{background:#272a20;border-left:2px solid #d3b577;padding:13px 16px}
+.audit-controls{display:grid;grid-template-columns:180px 180px minmax(0,1fr);gap:13px;margin:22px 0 12px}
+.audit-controls>div{min-width:0}
+.audit-controls label{display:block;color:#e0c78f;font-size:11px;margin-bottom:6px}
+.audit-controls input,.audit-controls select{width:100%;margin:0;min-height:43px;background:#111b13;color:#e8e4d6}
+.audit-actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}
+.audit-actions button{background:#273325;color:#e9dab9;border:1px solid #796946}
+.audit-count{color:#d6be8c;font:400 1.15rem Georgia,serif;margin:18px 0 11px}
+.audit-list{background:#171f17;border:1px solid #46533e;border-radius:9px;padding:6px 19px}
+.audit-row{display:grid;grid-template-columns:165px minmax(0,1fr);gap:15px;padding:17px 0;border-bottom:1px solid #34422f}
+.audit-row:last-child{border:0}
+.audit-time{font-size:11px;color:#beae8b}
+.audit-content strong{font-size:13px;color:#e6d4ab}
+.audit-content p{font-size:12px;line-height:1.7;color:#e0e5d5;overflow-wrap:anywhere;margin:6px 0}
+.audit-content small{font-size:11px;color:#a9b8a5;overflow-wrap:anywhere}
+.audit-empty{font-size:12px;color:#afbba9;text-align:center;padding:25px 4px}
+#auditFeedback:not(:empty){margin-top:16px;padding:12px;border-left:2px solid #d2b276;background:#2a3023;color:#ead7aa}
+@media(max-width:800px){.audit-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-controls>div:last-child{grid-column:1/-1}}
+@media(max-width:550px){.audit-head{flex-direction:column}.audit-row{grid-template-columns:1fr;gap:4px}.audit-list{padding:6px 14px}.audit-controls{grid-template-columns:1fr}.audit-controls>div:last-child{grid-column:auto}.audit-actions button{flex:1}}
