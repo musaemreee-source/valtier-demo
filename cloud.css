@@ -54,3 +54,47 @@ dialog button.primary{margin:0}
 .health-item.warn strong{color:#ecd090}
 #healthCheckedAt{font-size:10px;color:#acbaaa}
 @media(max-width:560px){.cloud-health .row-head button{width:100%}.health-item{grid-template-columns:1fr;gap:4px;padding:13px}}
+
+/* NEVISTA premium operasyon konsolu — 2026.12 */
+.operations-panel{margin:22px 0 18px;padding:27px 26px 30px;border:1px solid #77674770;border-radius:14px;background:linear-gradient(133deg,#253728 0%,#17261b 57%,#132119 100%);box-shadow:0 16px 45px #020b0533;position:relative;overflow:hidden}
+.operations-panel:before{content:"";position:absolute;top:0;left:25px;right:25px;height:1px;background:linear-gradient(90deg,transparent,#c8aa70,transparent)}
+.operation-head{display:flex;gap:14px;justify-content:space-between;align-items:start;margin-bottom:21px}
+.operation-head h3{font:normal clamp(1.65rem,3vw,2.15rem)/1.2 Georgia,serif;color:#e9dbbf;margin:8px 0 6px}
+.operation-head p{margin:0}
+.operation-note{font-size:10px;color:#c5b48a;border:1px solid #776b4b7a;background:#1a2c2075;padding:8px 11px;border-radius:50px;line-height:1.5;text-align:right}
+.operations-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric{display:flex;flex-direction:column;min-height:142px;padding:19px 17px;border:1px solid #5362458c;border-radius:10px;background:linear-gradient(150deg,#263b2b,#192b20);box-shadow:inset 0 1px #ffffff07}
+.metric span{font-size:11px;color:#d7c39b;font-weight:550;line-height:1.4}
+.metric strong{font:normal clamp(2.2rem,4vw,3rem)/1.3 Georgia,serif;color:#f5ead1;font-variant-numeric:tabular-nums;margin:11px 0 auto}
+.metric small{font-size:10px;color:#abbda7;line-height:1.5}
+.appointments-panel{background:linear-gradient(165deg,#1b2c1f,#142218);border-color:#54634585}
+.appointments-panel .row-head{align-items:center;gap:12px;flex-wrap:wrap}
+.appointments-panel .row-head h3{font:normal 1.8rem Georgia,serif;margin-top:8px}
+.appointments-panel .row-head>span{border:1px solid #907c54;padding:6px 10px;border-radius:40px;font-size:10px;white-space:nowrap}
+.appointment-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:21px 0 9px}
+.appointment-toolbar label{display:flex;flex-direction:column;gap:8px;margin:0;color:#d5c292;font-size:11px;font-weight:500}
+.toolbar-search{flex:1 1 220px}.toolbar-filter{flex:0 1 220px}
+.appointment-toolbar input,.appointment-toolbar select{background:#102017;border:1px solid #637354;min-height:45px;border-radius:9px;padding:10px 13px}
+.filter-caption{font-size:10px;color:#aabca5;padding:6px 0 16px}
+.appointment-list{display:grid;gap:12px}
+.appointment-card{background:linear-gradient(118deg,#26382a,#192b20);border:1px solid #4b634b;border-radius:12px;padding:17px 18px;box-shadow:0 5px 20px #030b0433}
+.appointment-card:last-child{border:1px solid #4b634b}
+.appointment-heading{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+.appointment-heading h4{font:normal 1.22rem Georgia,serif;color:#f0dfb9;margin:0}
+.appointment-main{min-width:0}
+.appointment-main p.appointment-time{margin:12px 0;color:#d1dfc8;font-size:12px}
+.appointment-main small{display:block;color:#b5c4ac}
+.appointment-status{font-size:10px;line-height:1.3;border:1px solid #b69a6780;padding:6px 9px;border-radius:50px;background:#3c3c2860;color:#e8d1a1;white-space:nowrap}
+.status-arrived,.status-active{border-color:#7db0a870;color:#a8dcd0;background:#203d35}
+.status-finished,.status-paid{border-color:#8bbd9370;color:#b8e6b5;background:#24432c}
+.status-cancelled,.status-noshow,.status-refunded{border-color:#be817b70;color:#edb9ad;background:#422b28}
+.appointment-actions{display:flex;gap:7px;align-items:center;justify-content:end;flex-wrap:wrap}
+.appointment-actions button{font-size:10px;border-radius:7px;min-height:38px;padding:9px 12px;line-height:1.3}
+.appointment-actions .danger-action{border-color:#98675f;color:#ecc7bb;background:#412c2b}
+.appointment-actions .quiet-action{border-color:#857e5d;color:#ddd1ae;background:#333b2a}
+.appointment-empty{padding:26px 19px;background:#1b2d20;border:1px dashed #687656;border-radius:10px;text-align:center}
+.appointment-empty strong{font:normal 1.2rem Georgia,serif;color:#e8d6b1}
+.appointment-empty p{font-size:12px;line-height:1.6;color:#b6c7b0}
+@media(max-width:950px){.operations-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.operations-panel{margin:15px 0;padding:18px 15px}.operation-head{flex-direction:column}.operation-note{align-self:start;text-align:left}.operations-grid{gap:9px}.metric{min-height:116px;padding:14px 12px}.metric strong{font-size:2rem;margin:8px 0}.appointments-panel{padding:18px 13px}.appointment-toolbar{flex-direction:column;align-items:stretch}.appointment-toolbar label{width:100%;flex:auto}.appointment-card{padding:15px 12px}.appointment-actions{justify-content:stretch}.appointment-actions button{flex:1 1 140px}.appointment-heading h4{font-size:1.12rem}}
+@media(prefers-reduced-motion:no-preference){.appointment-card{transition:border-color .18s ease,transform .18s ease}.appointment-card:hover{border-color:#bea36e;transform:translateY(-1px)}}
