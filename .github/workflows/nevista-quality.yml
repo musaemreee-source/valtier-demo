@@ -29,6 +29,8 @@ jobs:
           node --check cloud-seatplan.js
           node --check cloud-timeline.js
           node --check admin-accounting.js
+          node --check admin-ledger-core.js
+          node --check admin-ledger.js
           node --check admin-radar.js
           node --check admin-insights.js
           node --check admin-waitlist.js
