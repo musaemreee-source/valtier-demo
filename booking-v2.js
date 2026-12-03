@@ -162,8 +162,48 @@ favoriteStatus();
 $("barberSelect").innerHTML='<option value="">Fark etmez</option>'+cfg.masters.map(m=>'<option>'+esc(m.name)+'</option>').join("");
 $("barberSelect").onchange=e=>state.barber=e.target.value;
 $("backButton").onclick=()=>advance(-1);
-$("bookingForm").onsubmit=e=>{e.preventDefault();if(state.step<3)return advance(1);if(!state.day||!state.time||!slotTimes(state.day).some(x=>x.time===state.time&&x.valid))return error("Randevu saati artık uygun değil. Lütfen yeniden seçin.");const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());$("openWaAgain").href=url;window.open(url,"_blank","noopener");$("bookingForm").hidden=true;$("successBox").hidden=false;};
+$("bookingForm").onsubmit=e=>{
+ e.preventDefault();
+ if(state.step<3)return advance(1);
+ if(!state.day||!state.time||!slotTimes(state.day).some(slot=>slot.time===state.time&&slot.valid)){
+  refreshSchedule();
+  state.step=1;
+  paint();
+  return error("Seçtiğiniz saat artık uygun değil. Lütfen yeni bir saat seçin.");
+ }
+ const requestMessage=message();
+ const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(requestMessage);
+ const requestText=$("requestText");
+ if(requestText)requestText.value=requestMessage;
+ if($("copyStatus"))$("copyStatus").textContent="";
+ $("openWaAgain").href=url;
+ $("bookingForm").hidden=true;
+ $("successBox").hidden=false;
+ $("requestReadyTitle")?.focus();
+ window.open(url,"_blank","noopener");
+};
 $("addCalendar").onclick=calendarFile;
+$("copyRequest")?.addEventListener("click",async()=>{
+ const requestText=$("requestText");
+ const status=$("copyStatus");
+ const messageToCopy=requestText.value;
+ try{
+  await navigator.clipboard.writeText(messageToCopy);
+  if(requestText.value===messageToCopy)status.textContent="Randevu mesajı kopyalandı.";
+ }catch{
+  if(requestText.value!==messageToCopy)return;
+  requestText.focus();
+  requestText.select();
+  status.textContent="Mesaj seçildi. Cihazınızın kopyalama komutunu kullanabilirsiniz.";
+ }
+});
+$("editRequest")?.addEventListener("click",()=>{
+ $("successBox").hidden=true;
+ $("requestText").value="";
+ $("openWaAgain").removeAttribute("href");
+ $("bookingForm").hidden=false;
+ $("nextButton").focus();
+});
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
 const requestedBarber=new URLSearchParams(location.search).get("usta");
@@ -176,7 +216,10 @@ if(requestedService){
  const requestedIds=[...new Set(requestedService.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,10);
  const available=requestedIds.filter(id=>cfg.services.some(s=>s.id===id));
  for(const id of available)state.services.add(id);
- if(available.length)state.category=cfg.services.find(s=>s.id===available[0]).category;
+ if(available.length){
+  state.category=cfg.services.find(s=>s.id===available[0]).category;
+  state.step=1;
+ }
 }
 categoryRender();summary();refreshSchedule();paint();
 window.addEventListener("focus",()=>refreshSchedule(true));

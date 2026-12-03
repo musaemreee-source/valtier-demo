@@ -30,7 +30,9 @@ test("Booking favorite actions are optional and keep URL deep-link precedence",(
  const html=read("booking.html"),js=read("booking-v2.js"),home=read("index.html"),site=read("site.js");
  for(const id of ["favoriteApply","favoriteSave","favoriteRemove","favoriteInfo"])
   assert.ok(html.includes('id="'+id+'"'),id);
- assert.ok(html.indexOf("customer-favorites.js?v=1")<html.indexOf("booking-v2.js?v=nevista-favorites-1"));
+ const favoritesScript=html.indexOf('src="./customer-favorites.js?');
+ const bookingScript=html.indexOf('src="./booking-v2.js?');
+ assert.ok(favoritesScript>=0&&bookingScript>favoritesScript);
  assert.ok(home.indexOf("customer-favorites.js?v=1")<home.indexOf("site.js?v=nevista-favorites-1"));
  assert.match(js,/function favoriteApply\(/);
  assert.match(js,/function favoriteSave\(/);

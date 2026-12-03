@@ -1,7 +1,7 @@
 <!doctype html><html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101711"><meta name="description" content="NEVISTA erkek bakım salonunda hizmet ve saat seçerek WhatsApp üzerinden randevu talebi oluşturun.">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="NEVISTA | Randevu Talebi"><meta property="og:description" content="Saç, sakal ve kişisel bakım için randevu talebinizi kolayca hazırlayın."><meta property="og:image" content="https://musaemreee-source.github.io/valtier-demo/icons/icon-512.png">
-<title>NEVISTA | ERKEK BAKIM ATÖLYESİ - Randevu</title><link rel="icon" type="image/svg+xml" href="./icons/favicon.svg"><link rel="apple-touch-icon" href="./icons/icon.svg"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=nevista-favorites-1"><script src="./config.js?v=nv-20261202-robust" defer></script><script src="./customer-favorites.js?v=1" defer></script><script src="./booking-v2.js?v=nevista-favorites-1" defer></script></head>
+<title>NEVISTA | ERKEK BAKIM ATÖLYESİ - Randevu</title><link rel="icon" type="image/svg+xml" href="./icons/favicon.svg"><link rel="apple-touch-icon" href="./icons/icon.svg"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=nevista-favorites-1"><script src="./config.js?v=nv-20261202-robust" defer></script><script src="./customer-favorites.js?v=1" defer></script><script src="./booking-v2.js?v=whatsapp-fallback-1" defer></script></head>
 <body class="booking-page">
 <header class="topnav"><div class="nav-shell"><a class="wordmark" href="./index.html"><span class="brand-sign">N<span>◆</span></span><span class="brand-name">NEVISTA<small>ERKEK BAKIM ATÖLYESİ</small></span></a><a class="btn btn-outline" href="./index.html">← Ana Sayfa</a></div></header>
 <main><section class="container booking-intro"><div class="eyebrow">KENDİNİZE ZAMAN AYIRIN</div><h1>Bir randevu, <em>yeni bir başlangıç.</em></h1><p>Hizmetlerinizi ve tercih ettiğiniz saati seçin. Talebiniz WhatsApp'ta hazır mesaj olarak açılacak; salonun onayıyla kesinleşecektir.</p></section>
@@ -23,7 +23,24 @@
 <section class="form-step" data-step="2" hidden><div class="eyebrow">03 / BİLGİLERİNİZ</div><h2>Size nasıl ulaşalım?</h2><label for="guestName">Adınız soyadınız</label><input id="guestName" autocomplete="name" required maxlength="80" placeholder="Adınız Soyadınız"><label for="guestPhone">Telefon numaranız</label><input id="guestPhone" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength="20" placeholder="05XX XXX XX XX"><label for="guestNote">Notunuz (isteğe bağlı)</label><textarea id="guestNote" rows="3" maxlength="300" placeholder="Berber tercihiniz veya özel bir talebiniz..."></textarea><div class="wa-note">İsim, telefon ve tercihleriniz bu sayfada saklanmaz. WhatsApp'a aktarılacak mesajı göndermeden önce kontrol edebilirsiniz.</div></section>
 <section class="form-step" data-step="3" hidden><div class="eyebrow">04 / TALEP ÖZETİ</div><h2>Her şey hazır.</h2><div id="review" class="review"></div><div class="wa-note">Randevu ancak salondan teyit aldıktan sonra kesinleşir. Bu sayfa doğrudan rezervasyon kaydetmez.</div></section>
 <div class="form-nav"><button type="button" id="backButton" class="btn btn-outline" hidden>← Geri</button><span id="stepHint" class="tiny">Hizmet seçimiyle başlayın</span><button type="submit" id="nextButton" class="btn btn-gold">Devam Et →</button></div></form>
-<section id="successBox" class="success-box" hidden aria-live="polite"><div class="success-check">✓</div><h2>Talebiniz hazır.</h2><p>WhatsApp açıldı. Randevu talebinizin salona ulaşması için WhatsApp'ta <b>Gönder</b>'e basmanız gerekiyor. Salonun onayını bekleyin.</p><div class="success-actions"><a id="openWaAgain" class="btn btn-gold" target="_blank" rel="noopener noreferrer">WhatsApp'ı yeniden aç ↗</a><button type="button" class="btn btn-outline" id="addCalendar">Takvime ekle (.ics)</button></div><p class="tiny">Takvim etkinliği bir hatırlatmadır; kesinleşmiş rezervasyon anlamına gelmez.</p></section>
+<section id="successBox" class="success-box" hidden>
+ <div class="success-check" aria-hidden="true">✓</div>
+ <h2 id="requestReadyTitle" tabindex="-1">Talebiniz hazır.</h2>
+ <p>Talebinizi iletmek için WhatsApp'ta <b>Gönder</b>'e basın. Salonun onayını bekleyin.</p>
+ <div class="success-actions">
+  <a id="openWaAgain" class="btn btn-gold" target="_blank" rel="noopener noreferrer">WhatsApp'ı aç ↗</a>
+  <button type="button" class="btn btn-outline" id="editRequest">Talebi düzenle</button>
+  <button type="button" class="btn btn-outline" id="addCalendar">Takvime ekle (.ics)</button>
+ </div>
+ <details>
+  <summary>WhatsApp açılmadı mı?</summary>
+  <label for="requestText">WhatsApp'ta gönderebileceğiniz talep mesajı</label>
+  <textarea id="requestText" rows="6" readonly></textarea>
+  <button type="button" class="btn btn-outline" id="copyRequest">Mesajı kopyala</button>
+  <p id="copyStatus" class="tiny" role="status"></p>
+ </details>
+ <p class="tiny">Takvim etkinliği talebiniz için bir hatırlatmadır. Randevu salon onayıyla kesinleşir.</p>
+</section>
 </div>
 <aside class="summary-panel"><div class="summary-monogram" aria-hidden="true">N<span>◆</span></div><div class="eyebrow">SİZE ÖZEL</div><h3>Randevunuzun <em>özeti.</em></h3><div id="summaryServices"><p class="tiny">Hizmet seçtiğinizde burada görünecek.</p></div><div class="summary-line"><span>Örnek toplam</span><b id="summaryTotal">—</b></div><div class="summary-line"><span>Tahmini süre</span><b id="summaryDuration">—</b></div><p class="tiny">Fiyat, süre ve müsaitlik salon tarafından onaylanacaktır.</p></aside></div></main>
 <footer class="footer"><div class="container footer-bottom"><span>© NEVISTA · WhatsApp üzerinden randevu talebi</span><a href="./index.html">Ana sayfaya dön</a></div></footer>

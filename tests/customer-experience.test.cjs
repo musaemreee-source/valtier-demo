@@ -28,7 +28,9 @@ test("Guest booking retains all four steps and clearly labels request as unconfi
  assert.match(html,/class="summary-monogram"/);
  assert.match(html,/salonun onayıyla kesinleşecektir/i);
  assert.match(js,/new URLSearchParams\(location.search\)\.get\("hizmet"\)/);
- assert.match(js,/encodeURIComponent\(message\(\)\)/);
+ assert.match(js,/const requestMessage\s*=\s*message\(\)/);
+ assert.match(js,/encodeURIComponent\(requestMessage\)/);
+ assert.match(js,/requestText\.value\s*=\s*requestMessage/);
 });
 test("Every regular service links to booking with requested service ID",()=>{
  const site=read("site.js"),booking=read("booking-v2.js");
@@ -36,7 +38,7 @@ test("Every regular service links to booking with requested service ID",()=>{
  assert.match(site,/booking\.html\?hizmet=/);
  assert.match(site,/encodeURIComponent\(s.id\)/);
  assert.match(booking,/state\.services\.add\(id\)/);
- assert.match(booking,/available\.length\)state\.category/);
+ assert.match(booking,/if\s*\(available\.length\)\s*\{\s*state\.category\s*=.*\n\s*state\.step\s*=\s*1;/);
 });
 test("Luxury styles include mobile breakpoints and motion preferences",()=>{
  const css=read("style.css");
