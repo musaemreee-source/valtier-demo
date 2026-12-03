@@ -79,7 +79,7 @@ end $$;
 
 -- Weekly lunch breaks block overlapping bookings, including partial overlaps.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-do $
+do $breaktest$
 declare svc uuid; wd smallint;
 begin
  select id into svc from public.nv_services where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
@@ -103,7 +103,7 @@ begin
   raise exception 'Conflicting lunch-break edit unexpectedly succeeded';
  exception when check_violation then null;
  end;
-end $;
+end $breaktest$;
 
 -- Reception A may book approved service with SERVER price, not arbitrary client price.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
