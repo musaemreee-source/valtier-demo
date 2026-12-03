@@ -16,7 +16,7 @@
  let channelSequence=0,refreshActive=false,refreshAgain=false;
  let activeBarbers=[],cloudServices=[],editing=null,editingService=null;
  let appointmentRows=[],appointmentSalonId=null;
- let timelineRequest=0,timelineSelectedJob=null;
+ let timelineRequest=0,timelineSelectedJob=null,timelineFocusedJob=null;
  const canManage=member=>member&&["owner","reception"].includes(member.role);
  const localToISO=(value,duration)=>window.NEVISTA_DOMAIN.appointmentTimes(value,Number(duration));
  const istanbulInput=value=>{
@@ -361,14 +361,9 @@
      button.append(make("strong",job.service_name),make("span",hour.format(new Date(job.starts_at))));
      button.title="Koltuk "+row.chair+" · "+job.service_name+" · Randevu kartını aç";
      button.onclick=()=>{
-      timelineSelectedJob=job.id;
+      timelineSelectedJob=job.id;timelineFocusedJob=job;
       $("appointmentSearch").value="";
       $("appointmentFilter").value="all";
-      if(!appointmentRows.some(r=>r.id===job.id)){
-       timelineSelectedJob=null;
-       status("Seçilen randevu özet listesinde yok. Günlük ekranı yenileyin.");
-       return;
-      }
       renderAppointmentView(appointmentRows,selectedMember());
       $("appointmentsTitle").scrollIntoView({behavior:"smooth",block:"start"});
      };
@@ -437,7 +432,9 @@
   renderSeatPlan(rows,member);
   const filter=$("appointmentFilter").value;
   const query=$("appointmentSearch").value.trim().toLocaleLowerCase("tr-TR");
-  const view=rows.filter(job=>{
+  const candidates=timelineFocusedJob&&!rows.some(job=>job.id===timelineFocusedJob.id)
+   ?[...rows,timelineFocusedJob]:rows;
+  const view=candidates.filter(job=>{
    if(timelineSelectedJob&&job.id!==timelineSelectedJob)return false;
    const matches=!query||(job.service_name+" koltuk "+job.chair_no).toLocaleLowerCase("tr-TR").includes(query);
    const state=filter==="all"||filter==="upcoming"&&waitingStatuses.includes(job.status)
@@ -573,7 +570,7 @@
   show("cloudScheduleAdmin",false);
   show("cloudHealth",false);
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
-  timelineRequest++;timelineSelectedJob=null;appointmentRows=[];appointmentSalonId=null;
+  timelineRequest++;timelineSelectedJob=null;timelineFocusedJob=null;appointmentRows=[];appointmentSalonId=null;
   user=null;memberships=[];salon=null;activeBarbers=[];cloudServices=[];editing=null;editingService=null;show("cloudServiceAdmin",false);show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
@@ -736,13 +733,13 @@
    status("Usta izin kaydı oluşturuldu.");await loadSchedules();
   }finally{busy(button,false);}
  };
- $("appointmentSearch").oninput=()=>{timelineSelectedJob=null;renderAppointmentView(appointmentRows,selectedMember());};
- $("appointmentFilter").onchange=()=>{timelineSelectedJob=null;renderAppointmentView(appointmentRows,selectedMember());};
- $("timelineDate").onchange=()=>{timelineSelectedJob=null;void loadTimeline();};
- $("timelineToday").onclick=()=>{$("timelineDate").value=window.NEVISTA_TIMELINE.localDay(new Date());timelineSelectedJob=null;void loadTimeline();};
+ $("appointmentSearch").oninput=()=>{timelineSelectedJob=null;timelineFocusedJob=null;renderAppointmentView(appointmentRows,selectedMember());};
+ $("appointmentFilter").onchange=()=>{timelineSelectedJob=null;timelineFocusedJob=null;renderAppointmentView(appointmentRows,selectedMember());};
+ $("timelineDate").onchange=()=>{timelineSelectedJob=null;timelineFocusedJob=null;void loadTimeline();};
+ $("timelineToday").onclick=()=>{$("timelineDate").value=window.NEVISTA_TIMELINE.localDay(new Date());timelineSelectedJob=null;timelineFocusedJob=null;void loadTimeline();};
  $("cloudRefresh").onclick=()=>safeRefresh();
  $("cloudSalon").onchange=()=>{
-  timelineRequest++;timelineSelectedJob=null;appointmentRows=[];appointmentSalonId=null;stopLive();show("cloudHealth",selectedMember()?.role==="owner");
+  timelineRequest++;timelineSelectedJob=null;timelineFocusedJob=null;appointmentRows=[];appointmentSalonId=null;stopLive();show("cloudHealth",selectedMember()?.role==="owner");
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
   safeRefresh().then(()=>{if(user&&selectedMember())startLive();});
  };
