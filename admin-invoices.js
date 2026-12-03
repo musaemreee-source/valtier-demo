@@ -29,7 +29,6 @@
  const localDay=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const account=()=>{db.accounting??={version:1,transactions:[],contacts:[],dues:[]};return db.accounting;};
  const messages=t=>$("invFeedback").textContent=t;
- const lineList=[];
  function newLine(defaults={}){
   const line=el("div",null,"invoice-line");
   line.innerHTML='<label>Kalem adı<input class="inv-name" maxlength="160" required placeholder="Saç kesimi / Ürün"></label>'+
@@ -133,7 +132,7 @@
    doc.status="posted";doc.postedAt=now;doc.dueId=due.id;
   });
  }
- $("invForm").onsubmit=e=>{
+ $("invoiceForm").onsubmit=e=>{
   e.preventDefault();const doc=snapshot();
   let result;try{result=core.calculate(doc);}catch(e){messages(e.message);return;}
   if(!account().contacts.some(x=>x.id===doc.contactId))return messages("Geçerli cari seçin.");
