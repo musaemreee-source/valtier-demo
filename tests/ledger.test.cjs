@@ -123,6 +123,46 @@ test("Muavin lists chronological debit-credit movements with cumulative balances
  assert.equal(acc.balance,41000);
  assert.throws(()=>accountStatement(p,"987"),/geçersiz/);
 });
+test("Partial receivable settlement calculates unpaid amount in kuruş",()=>{
+ const {dueSettlement}=require("../admin-ledger-core.js");
+ const due={id:"d3",type:"receivable",amount:10000,status:"open"};
+ let detail=dueSettlement(due,[]);
+ assert.equal(detail.remaining,1000000);
+ detail=dueSettlement(due,[
+  {id:"i1",dueId:"d3",type:"income",amount:3000},
+  {id:"i2",dueId:"d3",type:"income",amount:2500.50}
+ ]);
+ assert.equal(detail.remaining,449950);
+ assert.equal(detail.settled,550050);
+ assert.equal(detail.overpaid,false);
+});
+test("Final partial settlement closes fully but overpayment is detected",()=>{
+ const {dueSettlement}=require("../admin-ledger-core.js");
+ const due={id:"p",type:"payable",amount:100,status:"open"};
+ const first={id:"p1",dueId:"p",type:"expense",amount:40};
+ const second={id:"p2",dueId:"p",type:"expense",amount:60};
+ assert.equal(dueSettlement(due,[first]).remaining,6000);
+ assert.equal(dueSettlement(due,[first,second]).remaining,0);
+ assert.equal(dueSettlement(due,[first,second,{id:"p3",dueId:"p",type:"expense",amount:1}]).overpaid,true);
+});
+test("Legacy closed records with missing payment references are not silently assumed reconciled",()=>{
+ const {dueSettlement}=require("../admin-ledger-core.js");
+ const due={id:"old",type:"receivable",amount:500,status:"closed"};
+ assert.equal(dueSettlement(due,[]).inconsistentClosed,true);
+ assert.equal(dueSettlement(due,[]).remaining,50000);
+});
+test("Partial settlements are journaled as AR/AP reductions, never duplicate sales",()=>{
+ const due={id:"x",type:"receivable",amount:1000,createdAt:d+"T10:00:00Z"};
+ const p=project({dues:[due],transactions:[
+  tx("x1","income",250,"bank",{dueId:"x"}),
+  tx("x2","income",350,"cash",{dueId:"x"})
+ ]});
+ assert.equal(p.warnings.length,0);
+ assert.equal(cents(p,"120").debit,100000);
+ assert.equal(cents(p,"120").credit,60000);
+ assert.equal(cents(p,"600").credit,100000);
+ assert.equal(p.balanced,true);
+});
 test("Ledger scripts are syntax valid, loaded in order and do not overwrite existing localStorage key",()=>{
  const repo=path.join(__dirname,"..");
  const html=fs.readFileSync(path.join(repo,"admin.html"),"utf8");
@@ -130,10 +170,10 @@ test("Ledger scripts are syntax valid, loaded in order and do not overwrite exis
  const ui=fs.readFileSync(path.join(repo,"admin-ledger.js"),"utf8");
  assert.doesNotThrow(()=>new Function(core));
  assert.doesNotThrow(()=>new Function(ui));
- const i=html.indexOf('src="./admin-accounting.js?v=1"');
- const j=html.indexOf('src="./admin-ledger-core.js?v=1"');
+ const i=html.indexOf('src="./admin-accounting.js?v=2"');
+ const j=html.indexOf('src="./admin-ledger-core.js?v=2"');
  const k=html.indexOf('src="./admin-ledger.js?v=1"');
- assert.ok(i>=0&&j>i&&k>j);
+ assert.ok(j>=0&&i>j&&k>i);
  assert.match(ui,/v2key/);
  assert.doesNotMatch(ui,/localStorage\.clear\(/);
  assert.match(ui,/Yevmiye & Mizan/);
