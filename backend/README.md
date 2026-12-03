@@ -53,6 +53,16 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Yerel Demo: Yevmiye ve Mizan (Mikro tarzı finans takibi)
+
+- `admin-ledger-core.js`: diğer verileri değiştirmeyen, kuruş bazında çift taraflı yevmiye hesaplama motoru. 100 Kasa, 102 Banka, 108 POS, 120 Alıcılar, 320 Satıcılar, 600 Gelir, 610 İadeler, 770 Gider ve 799 Geçici Kontrol hesabını kullanır.
+- `admin-ledger.js`: mevcut `admin-accounting.js` ekranındaki **Yevmiye & Mizan** sekmesi. Hesap planı, tüm kayıtlar üzerinden denge kontrolü, manuel mahsup fişi, silmeden ters fiş ve yevmiye/mizan CSV çıktısı sağlar.
+- Eski `valtier_demo_v2` kayıt anahtarı korunur. Manuel yevmiye `db.accounting.manualJournals` dizisine eklenir; önceki kasa/cari/vade hareketleri yeniden yazılmaz.
+- Cari alacak ve borç tahakkuku ile kapatma hareketleri ayrıştırılır. Cari kapanışı yeni gelir veya gider olarak **ikinci kez** sayılmaz. Banka/kasa hesabı bilinmeyen geçmiş giderler 799 kontrol hesabında gösterilir ve ayrıca uyarı üretilir.
+- Yevmiye kayıtları eski işlem listelerinden **türetilmiş** olduğundan bağımsız, değiştirilemez bir resmî yevmiye defteri yerine geçmez. Kullanıcı yerel tarayıcı depolamasını değiştirebilir; demo PIN güvenlik sağlamaz.
+- Yazılım **yasal muhasebe/vergilendirme, e-Fatura/e-Arşiv/e-Defter, KDV beyannamesi, banka/POS entegrasyonu, bordro veya mali müşavir onayı sunmaz**. Gerçek finans ve kişisel verilerle kullanılmamalıdır.
+- `tests/ledger.test.cjs` gelir/gider/virman, alacak-borç tahakkuku, kapama, iade, ters kayıt, belirsiz kaynak ve kuruş hassasiyetini otomatik denetler.
+
 ## Saatlik 7 koltuk çizelgesi
 
 - `cloud.html` içinde yeni **Koltuk Zaman Çizelgesi** ekranı bulunur. Tarih seçilerek salonun açılış ve kapanış saatleri arasında, saatlik sütunlar ve koltuk satırları gösterilir.
