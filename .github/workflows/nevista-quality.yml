@@ -42,6 +42,8 @@ jobs:
           node --check admin-seo-core.js
           node --check admin-seo.js
           node --check customer-favorites.js
+          node --check customer-service-plan.js
+          node --check customer-service-plan-ui.js
           node --check booking-v2.js
           node --check site.js
           node --check admin-radar.js
