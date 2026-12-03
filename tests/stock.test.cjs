@@ -21,6 +21,8 @@ test("Stock ledger counts posted purchases and sales but excludes draft document
  const wax=p.items.find(x=>x.sku==="WAX-001");
  assert.equal(wax.purchased,10);
  assert.equal(wax.sold,4);
+ assert.equal(wax.inbound,10);
+ assert.equal(wax.outbound,4);
  assert.equal(wax.onHand,6);
  assert.equal(wax.indicativeUnitCost,8000);
  assert.equal(p.balances.find(x=>x.sku==="WAX-001").quantity,6);
