@@ -53,6 +53,13 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Resepsiyon: İptal / Gelmedi ve eşzamanlı koltuk testi
+
+- `cloud.html` üzerinden owner/reception rolleri `booked` veya `arrived` randevusunu gerekçe girerek **iptal edebilir**. `Gelmedi` işlemi yalnız `booked` durumunda sunulur.
+- Her iki işlem de doğrudan tablo güncellemesi yapmaz; `nv_set_appointment_status` RPC'si üzerinden sunucu tarafı yetki ve durum geçişi kurallarını kullanır. İptal gerekçesi işlem kaydında tutulur.
+- `tests/postgres/concurrent-bookings.sh` aynı koltuğa **iki ayrı bağlantıdan eşzamanlı** randevu açar; yalnız birinin başarılı olmasını ve PostgreSQL `EXCLUDE` kısıtının diğerini reddetmesini bekler.
+- Bu eşzamanlı veritabanı testi **gerçek Supabase Auth/Realtime testinin yerini tutmaz**. `Gelmedi` durumunun yalnız randevu başlangıcından sonra kullanılmasını zorunlu kılan iş kuralı henüz sunucu tarafından uygulanmıyor; üretime geçmeden önce eklenmeli.
+
 ## PostgreSQL 16 entegrasyon kapısı
 
 - `.github/workflows/nevista-quality.yml` artık iki CI işi çalıştırır: JavaScript sözleşme testleri ve PostgreSQL 16 migrasyon/rol testleri.
