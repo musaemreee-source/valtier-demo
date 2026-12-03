@@ -29,7 +29,7 @@ if(db.version!==2){
  if(j.status==="paid"){j.paidAt=null;j.legacyPayment=true;}
  });
 }
-db.movements??=[];db.expenses??=[];db.waitlist??=[];
+db.movements??=[];db.expenses??=[];db.waitlist??=[];db.auditLog??=[];
 let simulation=false, realDb=null;
 const originalRender=render;
 function syncCatalog(){
@@ -105,6 +105,7 @@ change=function(id,status){attempt(()=>{
  j.startedAt=stamp();
  }
  if(status==="finished")j.finishedAt=stamp();
+ if(status==="cancelled"){const why=prompt("İptal nedeni (zorunlu):");if(why===null)return;if(!why.trim())throw Error("İptal nedenini yazın.");j.cancelReason=why.trim().slice(0,200);}
  j.status=status;save();
 });};
 function reschedule(id){const j=db.jobs.find(j=>j.id===id);if(!j||!["booked","arrived"].includes(j.status))return;
