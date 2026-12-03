@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101711"><meta name="description" content="NEVISTA erkek bakım salonu. Saç, sakal ve özel bakım hizmetleri. WhatsApp üzerinden randevu talebi oluşturun.">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="NEVISTA | Erkek Bakım Atölyesi"><meta property="og:description" content="Ustalığın iz bıraktığı yer. Saç, sakal ve kişisel bakım."><meta property="og:url" content="https://musaemreee-source.github.io/valtier-demo/"><meta property="og:image" content="https://musaemreee-source.github.io/valtier-demo/icons/icon.svg">
 <title>NEVISTA | ERKEK BAKIM ATÖLYESİ</title>
-<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon.svg"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=nevista-desktop-1">
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon.svg"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css?v=nevista-catalog-1">
 <script src="./config.js?v=nv-20261202-robust" defer></script><script src="./customer-favorites.js?v=1" defer></script><script src="./site.js?v=nevista-favorites-1" defer></script><script src="./customer-service-plan.js?v=1" defer></script><script src="./customer-service-plan-ui.js?v=1" defer></script><script src="./advisor.js?v=nv-20261202" defer></script>
 <script type="application/ld+json" id="salonSchema">{"@context":"https://schema.org","@type":"HairSalon","name":"NEVISTA","url":"https://musaemreee-source.github.io/valtier-demo/","telephone":"+905367302596"}</script>
 </head>
@@ -52,7 +52,18 @@
  </div>
 </section>
 <div class="signature-ribbon" aria-hidden="true"><span>NEVISTA</span><span>✦</span><span>KLASİK USTALIK</span><span>✦</span><span>ÖZENLİ DETAYLAR</span><span>✦</span><span>NEVISTA</span></div>
-<section id="hizmetler" class="section container reveal"><div class="section-heading"><div><div class="eyebrow">01 / HİZMETLERİMİZ</div><h2>Her detayda <em>özen.</em></h2></div><p>İhtiyacınıza uygun bakım, deneyimli ellerde. Aşağıdaki ücretler örnektir; salon tarafından güncellenecektir.</p></div><div class="service-guide" role="note"><span aria-hidden="true">✦</span><p>Birden fazla hizmeti tek randevu talebinde birleştirebilirsiniz. Hizmetleri seçin, toplam süreyi ve örnek fiyatı görün.</p></div>
+<section id="hizmetler" class="section container reveal"><div class="section-heading"><div><div class="eyebrow">01 / HİZMETLERİMİZ</div><h2>Her detayda <em>özen.</em></h2></div><p>İhtiyacınıza uygun bakım, deneyimli ellerde. Aşağıdaki ücretler örnektir; salon tarafından güncellenecektir.</p></div><div class="service-catalog-tools" role="search" aria-label="Hizmetleri bul">
+ <div class="service-catalog-copy"><span class="eyebrow">HİZMET KATALOĞU</span><strong>Aradığınız bakım, tek dokunuş uzağınızda.</strong></div>
+ <label class="service-catalog-search" for="serviceSearch"><span aria-hidden="true">⌕</span><input id="serviceSearch" type="search" autocomplete="off" placeholder="Hizmet ara: saç, sakal, bakım…" aria-label="Hizmet adı veya açıklamasına göre ara"></label>
+ <div id="serviceFilters" class="service-filter-buttons" role="group" aria-label="Hizmet kategorisi">
+  <button type="button" data-service-category="all" aria-pressed="true" class="active">Tümü</button>
+  <button type="button" data-service-category="Saç & Sakal" aria-pressed="false">Saç & Sakal</button>
+  <button type="button" data-service-category="Bakım" aria-pressed="false">Bakım</button>
+  <button type="button" data-service-category="Özel Günler" aria-pressed="false">Özel Günler</button>
+ </div>
+ <p id="serviceSearchStatus" role="status" aria-live="polite">Tüm hizmetler gösteriliyor.</p>
+</div>
+<div class="service-guide" role="note"><span aria-hidden="true">✦</span><p>Birden fazla hizmeti tek randevu talebinde birleştirebilirsiniz. Hizmetleri seçin, toplam süreyi ve örnek fiyatı görün.</p></div>
 <div id="serviceGroups" class="service-groups"></div>
 <div class="service-plan" id="servicePlan" aria-label="Seçtiğiniz hizmetler">
  <div class="service-plan-head"><div><span class="eyebrow">NEVISTA / BAKIM PLANIN</span><h3>Seçimlerin.</h3></div><span id="servicePlanCount" class="service-plan-count">0 hizmet</span></div>
