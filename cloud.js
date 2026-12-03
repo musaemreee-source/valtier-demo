@@ -12,6 +12,8 @@
  const amount=n=>Number(n||0).toLocaleString("tr-TR",{style:"currency",currency:"TRY"});
  const make=(tag,value,klass)=>{const el=document.createElement(tag);el.textContent=value||"";if(klass)el.className=klass;return el;};
  let client=null,memberships=[],salon=null,user=null;
+ let liveChannel=null,pollTimer=null,debounceTimer=null,liveSalonId=null;
+ let channelSequence=0,refreshActive=false,refreshAgain=false;
  let activeBarbers=[],cloudServices=[],editing=null,editingService=null;
  const canManage=member=>member&&["owner","reception"].includes(member.role);
  const localToISO=(value,duration)=>{
@@ -117,6 +119,61 @@
   return false;
  };
  const busy=(button,on)=>{button.disabled=on;button.setAttribute("aria-busy",on?"true":"false");};
+ const syncState=(label,tone)=>{
+  const el=$("cloudSyncStatus"),dot=$("cloudSyncDot");
+  if(el)el.textContent=label;
+  if(dot)dot.className="cloud-syncdot "+(tone||"waiting");
+ };
+ function stopLive(){
+  channelSequence++;
+  if(debounceTimer!==null){clearTimeout(debounceTimer);debounceTimer=null;}
+  if(pollTimer!==null){clearInterval(pollTimer);pollTimer=null;}
+  if(liveChannel&&client)client.removeChannel(liveChannel).catch(()=>{});
+  liveChannel=null;liveSalonId=null;
+ }
+ function queueReload(){
+  if(debounceTimer!==null)clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(()=>{debounceTimer=null;safeRefresh();},500);
+ }
+ async function safeRefresh(){
+  if(!user||!selectedMember())return;
+  if(refreshActive){refreshAgain=true;return;}
+  refreshActive=true;
+  try{await loadAppointments();}
+  catch(error){console.error("NEVISTA Cloud refresh failed:",error.code||"request_failed");syncState("Veriler yenilenemedi. Tekrar denenecek.","offline");}
+  finally{
+   refreshActive=false;
+   if(refreshAgain){refreshAgain=false;queueReload();}
+  }
+ }
+ function startLive(){
+  const member=selectedMember();
+  if(!client||!user||!member)return;
+  if(liveSalonId===member.salon_id&&liveChannel)return;
+  stopLive();
+  liveSalonId=member.salon_id;
+  const salonId=member.salon_id,sequence=channelSequence;
+  syncState("Canlı bağlantı kuruluyor. 60 saniyede bir ayrıca kontrol edilir.","waiting");
+  liveChannel=client.channel("nevista-live-"+salonId+"-"+sequence)
+   .on("postgres_changes",{event:"*",schema:"public",table:"nv_appointments",filter:"salon_id=eq."+salonId},()=>{if(channelSequence===sequence)queueReload();})
+   .on("postgres_changes",{event:"*",schema:"public",table:"nv_services",filter:"salon_id=eq."+salonId},()=>{if(channelSequence===sequence)queueReload();})
+   .subscribe(next=>{
+    if(channelSequence!==sequence)return;
+    if(next==="SUBSCRIBED")syncState("Canlı bağlantı açık · 60 saniyede bir kontrol","online");
+    else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(next))syncState("Canlı bağlantı kesildi · otomatik kontrol devam ediyor","offline");
+   });
+  pollTimer=setInterval(()=>{if(!document.hidden&&user&&selectedMember()?.salon_id===salonId)safeRefresh();},60000);
+ }
+ function restartLive(){
+  if(!user||!selectedMember())return;
+  stopLive();
+  startLive();queueReload();
+ }
+ window.addEventListener("online",restartLive);
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&user&&selectedMember())queueReload();
+ });
+
  async function loadMemberships(){
   const response=await client.from("nv_memberships").select("salon_id,role,display_name,is_active").eq("user_id",user.id).eq("is_active",true);
   if(fail(response.error,"Personel yetkileri okunamadı."))return false;
@@ -130,17 +187,22 @@
  function selectedMember(){return memberships.find(m=>m.salon_id===$("cloudSalon").value);}
  async function loadAppointments(){
   const member=selectedMember();if(!member)return;
+  const expectedSalon=member.salon_id;
   const room=await client.from("nv_salons").select("id,name,chair_count").eq("id",member.salon_id).single();
   if(fail(room.error,"Salon kaydı okunamadı."))return;
+  if(selectedMember()?.salon_id!==expectedSalon)return;
   salon=room.data;
   const response=await client.from("nv_appointments")
    .select("id,chair_no,barber_id,service_name,starts_at,ends_at,status,planned_price")
    .eq("salon_id",salon.id).gte("starts_at",new Date(Date.now()-86400000).toISOString())
    .order("starts_at",{ascending:true}).limit(150);
   if(fail(response.error,"Randevular okunamadı."))return;
+  if(selectedMember()?.salon_id!==expectedSalon)return;
   $("cloudRole").textContent="Salon: "+salon.name+" · Rol: "+member.role+" · Koltuk: "+salon.chair_count;
   await loadReception();
   const rows=response.data||[];
+  const last=$("cloudLastUpdate");
+  if(last)last.textContent="Son okuma: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
   $("cloudCount").textContent=rows.length+" kayıt";
   const list=$("cloudAppointments");list.replaceChildren();
   if(!rows.length){list.append(make("p","Son 24 saat ve sonrasında size görünür randevu yok.","muted"));return;}
@@ -217,12 +279,14 @@
   }
   $("cloudIdentity").textContent=user.email||"Personel";
   show("cloudAuth",false);show("cloudWorkspace",true);
-  await loadAppointments();
+  await safeRefresh();
+  startLive();
  }
  async function signOut(){
   if(!client)return;
   const result=await client.auth.signOut();
   if(fail(result.error,"Çıkış yapılamadı."))return;
+  stopLive();syncState("Oturum kapalı.","waiting");
   user=null;memberships=[];salon=null;activeBarbers=[];cloudServices=[];editing=null;editingService=null;show("cloudServiceAdmin",false);show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
@@ -327,8 +391,8 @@
   if(fail(res.error,"Randevu taşınamadı. Koltuk/usta çakışmasını kontrol edin."))return;
   $("cloudReschedule").close();editing=null;status("Randevu yeni saatine taşındı.");await loadAppointments();
  };
- $("cloudRefresh").onclick=()=>loadAppointments();
- $("cloudSalon").onchange=()=>loadAppointments();
+ $("cloudRefresh").onclick=()=>safeRefresh();
+ $("cloudSalon").onchange=()=>{stopLive();safeRefresh().then(()=>{if(user&&selectedMember())startLive();});};
  $("cloudLogout").onclick=signOut;
  init();
 })();
