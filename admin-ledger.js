@@ -25,6 +25,12 @@
  '<p>Manuel bir fiş silinmez; gerekirse ters fiş oluşturulur. Tarayıcı verisi kullanıcı tarafından değiştirilebilir.</p></div>'+
  '<div class="acct-panel"><div class="ledger-heading"><h3>Hesap planı / Mizan</h3><button id="ledgerTrialCsv" type="button">Mizan CSV</button></div>'+
  '<div class="ledger-scroll"><table class="ledger-table"><thead><tr><th>Hesap</th><th>Borç</th><th>Alacak</th><th>Borç bakiye</th><th>Alacak bakiye</th></tr></thead><tbody id="ledgerTrial"></tbody></table></div></div></div>'+
+ '<div class="acct-panel acct-spaced"><div class="ledger-heading"><h3>Muavin Defteri · Hesap Ekstresi</h3><button type="button" id="ledgerStatementCsv">Muavin CSV</button></div>'+
+ '<div class="ledger-controls"><label for="ledgerAccount">Hesap<select id="ledgerAccount"></select></label>'+
+ '<label for="ledgerFrom">Başlangıç<input id="ledgerFrom" type="date"></label>'+
+ '<label for="ledgerTo">Bitiş<input id="ledgerTo" type="date"></label></div>'+
+ '<p id="ledgerStatementStatus" class="muted"></p>'+
+ '<div class="ledger-scroll"><table class="ledger-table"><thead><tr><th>Tarih / Fiş</th><th>Açıklama</th><th>Borç</th><th>Alacak</th><th>Bakiye (+ borç)</th></tr></thead><tbody id="ledgerStatement"></tbody></table></div></div>'+
  '<div class="acct-panel acct-spaced"><div class="ledger-heading"><h3>Yevmiye fişleri</h3><button type="button" id="ledgerJournalCsv">Yevmiye CSV</button></div>'+
  '<div class="ledger-controls"><label for="ledgerSearch">Ara<input id="ledgerSearch" type="search" placeholder="Hesap, fiş, açıklama"></label>'+
  '<label for="ledgerLimit">Göster<select id="ledgerLimit"><option value="50">50 fiş</option><option value="150">150 fiş</option><option value="500">500 fiş</option></select></label></div>'+
@@ -36,6 +42,11 @@
   const option=mk("option",code+" · "+info.name);option.value=code;$(id).append(option);
  }
  $("ledgerDr").value="770";$("ledgerCr").value="100";$("ledgerDate").value=today();
+ for(const [code,info] of Object.entries(acct)){
+  const opt=mk("option",code+" · "+info.name);opt.value=code;$("ledgerAccount").append(opt);
+ }
+ $("ledgerAccount").value="100";
+
  const notice=t=>$("ledgerNotice").textContent=t;
  function sources(){
   const old=[];
@@ -101,6 +112,30 @@
     tr.append(mk("td",typeof item==="number"?money(item):item));
    trial.append(tr);
   }
+  const accountCode=$("ledgerAccount").value;
+  const statement=core.accountStatement(p,accountCode);
+  const from=$("ledgerFrom").value,to=$("ledgerTo").value;
+  const opening=statement.rows.filter(x=>from&&x.date<from).reduce((n,x)=>n+x.debit-x.credit,0);
+  const filtered=statement.rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+  let running=opening;
+  const statementBody=$("ledgerStatement");statementBody.replaceChildren();
+  if(from){
+   const openingRow=document.createElement("tr");
+   for(const value of ["Dönem başı","Taşınan bakiye",money(0),money(0),money(opening)])
+    openingRow.append(mk("td",value));
+   statementBody.append(openingRow);
+  }
+  for(const line of filtered.slice(-500)){
+   running+=line.debit-line.credit;
+   const tr=document.createElement("tr");
+   for(const value of [line.date+" · "+line.reference,line.description,money(line.debit),money(line.credit),money(running)])
+    tr.append(mk("td",value));
+   statementBody.append(tr);
+  }
+  if(!filtered.length)statementBody.append(mk("tr",null));
+  $("ledgerStatementStatus").textContent=accountCode+" · "+statement.name+
+   " · "+filtered.length+" hareket · Dönem toplam bakiye "+money(filtered.reduce((n,x)=>n+x.debit-x.credit,opening))+
+   (filtered.length>500?" · Görünüm son 500 hareketle sınırlı, CSV tam dökümdür.":"");
   const list=$("ledgerEntries");list.replaceChildren();
   const term=$("ledgerSearch").value.toLocaleLowerCase("tr-TR").trim();
   const matched=p.journals.slice().reverse().filter(j=>!term||
@@ -136,6 +171,17 @@
  };
  document.querySelectorAll("#accounting [data-pane]").forEach(b=>b.addEventListener("click",()=>{tab.classList.remove("active");tab.setAttribute("aria-pressed","false");}));
  $("ledgerSearch").oninput=draw;$("ledgerLimit").onchange=draw;
+ for(const id of ["ledgerAccount","ledgerFrom","ledgerTo"])$(id).onchange=draw;
+ $("ledgerStatementCsv").onclick=()=>{
+  const p=project(),info=core.accountStatement(p,$("ledgerAccount").value);
+  const from=$("ledgerFrom").value,to=$("ledgerTo").value;
+  const lines=info.rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+  csv("nevista-muavin-"+info.code+"-"+today()+".csv",[
+   ["Tarih","Fiş","Açıklama","Hesap","Borç","Alacak","Bakiye (+ borç)"],
+   ...lines.map(x=>[x.date,x.reference,x.description,info.code,x.debit/100,x.credit/100,x.balance/100])
+  ]);
+ };
+
  $("ledgerTrialCsv").onclick=()=>{const p=project();csv("nevista-mizan-"+today()+".csv",[
   ["Kod","Hesap","Borç","Alacak","Borç bakiye","Alacak bakiye"],
   ...p.trial.map(x=>[x.code,x.name,x.debit/100,x.credit/100,x.debitBalance/100,x.creditBalance/100])]);};
