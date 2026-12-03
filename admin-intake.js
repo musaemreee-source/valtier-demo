@@ -7,6 +7,7 @@
  const escaped=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const names={"ocak":1,"şubat":2,"mart":3,"nisan":4,"mayıs":5,"haziran":6,"temmuz":7,"ağustos":8,"eylül":9,"ekim":10,"kasım":11,"aralık":12};
  const two=n=>String(n).padStart(2,"0");
+ const istanbulNow=()=>{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const p=Object.fromEntries(parts.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));return {day:p.year+"-"+p.month+"-"+p.day,minute:Number(p.hour)*60+Number(p.minute)};};
  const safeDate=(y,m,d)=>{const x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()+1===m&&x.getUTCDate()===d?y+"-"+two(m)+"-"+two(d):"";};
  function parseDate(raw){
   const text=readLine(raw,"Tarih"),match=text.match(/^(\d{1,2})\s+([a-zçğıöşü]+)\s+(\d{4})/i);
@@ -69,6 +70,8 @@
   if(name.length<2)return feedback("Müşteri adı en az 2 karakter olmalı.");
   if(!serviceId||!staffId)return feedback("Hizmet ve usta seçin.");
   if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(date))return feedback("Geçerli tarih ve saat seçin.");
+  const clock=istanbulNow(),dateOnly=date.slice(0,10),minute=Number(date.slice(11,13))*60+Number(date.slice(14,16));
+  if(dateOnly<clock.day||(dateOnly===clock.day&&minute<clock.minute+30))return feedback("Bugünden önceye veya 30 dakikadan yakın saate randevu oluşturulamaz.");
   const service=Number(serviceId),staff=Number(staffId),svc=db.services[service];
   if(!svc?.active||!db.staff[staff]?.active)return feedback("Hizmet veya usta artık aktif değil.");
   if(count>1&&!confirm("Birden fazla hizmet var. Sadece "+svc.name+" kaydedilsin mi?"))return;
