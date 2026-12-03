@@ -34,3 +34,44 @@ jobs:
           node --check admin-backup.js
       - name: Run automated NEVISTA tests
         run: node --test tests/*.test.cjs
+
+  postgres-smoke:
+    name: Real PostgreSQL migrations & role smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: nevista_ci_only
+          POSTGRES_DB: nevista_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nevista_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: nevista_ci
+      PGPASSWORD: nevista_ci_only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+      - name: Bootstrap CI-only Auth and Supabase publication
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/postgres/bootstrap.sql
+      - name: Apply migrations in real PostgreSQL, in order
+        run: |
+          set -euo pipefail
+          for file in backend/supabase/migrations/[0-9][0-9][0-9]_*.sql; do
+            echo "Applying $file"
+            psql -X -v ON_ERROR_STOP=1 -f "$file"
+          done
+      - name: Test roles, pricing, chair exclusion, bookings and payment
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/postgres/smoke.sql
