@@ -16,3 +16,18 @@ dialog .actions{justify-content:flex-end;margin-top:15px}
 dialog button.primary{margin:0}
 @media(max-width:800px){.reception-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.reception-grid form{padding:15px}dialog{padding:16px}dialog .actions button{flex:1}}
+
+/* NEVISTA onayli fiyat katalogu */
+.service-price{background:#263729;border-left:3px solid #cdb27d;padding:12px 14px;color:#e8d7b6!important;font-size:12px!important;margin:11px 0 15px}
+.catalog-service{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid #43533c}
+.catalog-service:last-child{border-bottom:none}
+.catalog-service strong{font-size:13px;color:#f1ddba}
+.catalog-service p{margin:6px 0 0;color:#b8c6ad;font-size:11px}
+.catalog-service button{flex:none}
+.service-history{margin-top:25px;border-top:1px solid #45573e;padding-top:19px}
+.service-history summary{cursor:pointer;color:#dbc38f;font-size:13px;padding:8px 0}
+.catalog-history{padding:11px 0;border-bottom:1px solid #3b4c35}
+.catalog-history strong{font-size:12px;color:#e7d6b5}
+.catalog-history p{font-size:11px;color:#bfcdb7;margin:7px 0}
+.catalog-history small{font-size:10px;color:#ccb98e}
+@media(max-width:650px){.catalog-service{align-items:start;flex-direction:column}.catalog-service button{width:100%}}
