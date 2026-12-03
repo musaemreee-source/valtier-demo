@@ -10,6 +10,7 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 - `supabase/migrations/002_operations_payment.sql`: resepsiyon için randevu taşıma, owner/kasa için tahsilat ve tam iade RPC'leri. İkinci ödeme veya iade engeli, olay kaydı.
 - `supabase/migrations/003_reception_barber_directory.sql`: sadece sahibi ve resepsiyonun aktif ustaları görebilmesi için sınırlı SQL fonksiyonu.
 - `supabase/migrations/004_service_catalog.sql`: işletme sahibi için hizmet/fiyat/süre kataloğu, değişiklik geçmişi ve fiyatı sunucuda belirlenen yeni randevu RPC'si.
+- `supabase/migrations/005_realtime_publication.sql`: test projesinin `supabase_realtime` yayınında yalnız `nv_appointments` ve `nv_services` tabloları için RLS'ye bağlı değişiklik bildirimlerini etkinleştirir.
 - `INTEGRATION-TEST-PLAN.md`: gerçek PostgreSQL/Supabase test ortamı için kullanıcı rolleri, eşzamanlı randevu, ödeme ve iade senaryoları.
 - `SECURITY-CHECKLIST.md`: kurulum ve yayına alma kontrolleri.
 
@@ -31,6 +32,15 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 
 **Kurulum yoksa:** Ekran "Bağlantı henüz kurulmadı" mesajını gösterir; sahte bir oturum oluşturmaz.
 
+## Canlı randevu güncellemeleri (005)
+
+- `cloud.html` üzerinde bağlantı göstergesi ve son sunucu okuma zamanı görünür.
+- Kullanıcı giriş yaptıktan sonra yalnızca **seçili salonun** randevuları ve hizmetleri için Supabase Realtime dinleyicisi açılır. Veriler doğrudan bildirim içeriğinden işlenmez; RLS kapsamındaki randevular sunucudan tekrar sorgulanır.
+- Salon seçimi veya çıkışta eski kanallar ve zamanlayıcılar kaldırılır.
+- Realtime yoksa/bağlantı kesilirse, **sayfa görünürken 60 saniyelik otomatik yenileme** sürer. Yenile düğmesi kullanılabilir. Bu, garantili anlık senkronizasyon veya çevrimdışı kayıt birleştirmesi değildir.
+- Üretim öncesinde Realtime proje kotaları, RLS politikaları, iki ayrı oturumla güncelleme gecikmesi, yetki iptalinde kanalın davranışı ve kopma/yeniden bağlanma test edilmeli.
+- `cloud-config.js` hâlâ **boş**; test projesi tanımlanıp SQL migrasyonu uygulanmadığı için canlı bağlantı kurulmuş değildir.
+
 ## Öngörülen işleyiş
 
 1. **İşletme sahibi** personele uygun yetki verir.
@@ -43,7 +53,7 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 ## Kurulum sırası (canlıya almak için)
 
 1. Ayrı bir Supabase **test projesi** oluşturun.
-2. `001_salon_core.sql`, ardından `002_operations_payment.sql`, `003_reception_barber_directory.sql` ve son olarak `004_service_catalog.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
+2. `001_salon_core.sql`, ardından `002_operations_payment.sql`, `003_reception_barber_directory.sql`, `004_service_catalog.sql` ve son olarak `005_realtime_publication.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
 3. Supabase Auth üzerinden çalışanların hesaplarını açın. Güçlü parola/MFA politikalarını uygulayın.
 4. Sunucu tarafında **service_role** yetkisiyle salon kaydı ve rol üyeliklerini oluşturun. Bu anahtarı **asla** GitHub'a, `admin.html` veya tarayıcı koduna koymayın.
 5. İki ayrı oturumdan aynı koltuğa çakışan randevu göndererek test edin: **yalnız biri kabul edilmelidir**.
