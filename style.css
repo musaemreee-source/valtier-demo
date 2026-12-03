@@ -412,3 +412,34 @@ body.menu-open{overflow:hidden}
 .favorite-return-copy p{font-size:.78rem;color:#b8c9b5;margin:0;line-height:1.6}
 .favorite-return-shell .btn{white-space:nowrap}
 @media(max-width:680px){.favorite-toolbar{align-items:stretch}.favorite-toolbar-heading{flex:0 0 100%}.favorite-actions{width:100%}.favorite-actions button{flex:1}.favorite-return-shell .btn{width:100%;justify-content:center}}
+
+/* NEVISTA customer service atelier — multi-service selection */
+.service-guide{display:flex;align-items:center;gap:14px;margin:12px 0 20px;padding:14px 18px;border:1px solid #89764f8a;border-radius:9px;background:linear-gradient(100deg,#253c2b,#13271c)}
+.service-guide>span{font:normal 1.5rem Georgia,serif;color:#d7b978}
+.service-guide p{margin:0;color:#becbb8;line-height:1.65;font-size:.79rem}
+.site-home .service-add{padding:8px 10px;border:1px solid #766d50;border-radius:6px;background:#1e3224;color:#e7d0a6;font-size:.7rem;white-space:nowrap;cursor:pointer;min-height:36px}
+.site-home .service-add.is-selected,.site-home .featured-add.is-selected{border-color:#e0c08b;background:#ccae75;color:#142418}
+.site-home .service-add:hover{border-color:#cfb079}
+.site-home .featured-add{border:1px solid #a88c60;border-radius:7px;background:#30432e;color:#edd7ab;cursor:pointer;padding:11px 13px;min-height:40px;font-weight:600;margin:0 0 10px}
+.service-plan{margin:25px 0 22px;border:1px solid #9d85578c;border-radius:13px;padding:clamp(17px,3vw,30px);background:linear-gradient(145deg,#273e2e,#14281d 73%);box-shadow:0 16px 40px #0310083b}
+.service-plan-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.service-plan-head h3{font:normal clamp(1.75rem,3vw,2.25rem) Georgia,serif;color:#f0dcba;margin:8px 0 0}
+.service-plan-count{color:#ebd7ae;font-size:.73rem;border:1px solid #947c53;border-radius:24px;padding:7px 12px}
+.service-plan-items{display:flex;flex-wrap:wrap;gap:8px;min-height:45px;margin:15px 0 20px}
+.service-plan-empty{font-size:.82rem;color:#b8c4b1;margin:0;align-self:center}
+.service-plan-item{display:flex;align-items:center;gap:10px;border:1px solid #697453;background:#182b1f;border-radius:8px;padding:8px 10px}
+.service-plan-item>span{color:#f1e4ca;font-size:.77rem}
+.service-plan-item small{color:#b3bfaa;font-size:.68rem}
+.service-plan-remove{min-height:28px;border:1px solid #745c44;background:transparent;color:#e2c8a2;border-radius:5px;cursor:pointer;font-size:.67rem;padding:3px 7px}
+.service-plan-bottom{border-top:1px solid #7c80564e;padding-top:19px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.service-plan-totals{display:flex;gap:23px;flex-wrap:wrap}
+.service-plan-totals span{font-size:.68rem;color:#aebfaf;display:flex;flex-direction:column;gap:7px}
+.service-plan-totals strong{color:#ebd7aa;font:normal 1.35rem Georgia,serif}
+.service-plan-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.service-plan-actions button{background:transparent;border:1px solid #746c50;border-radius:6px;color:#c5c9b8;padding:12px;min-height:43px;cursor:pointer;font-size:.7rem}
+.service-plan-actions button:disabled{opacity:.42;cursor:not-allowed}
+.service-plan-actions .btn{min-height:43px}
+.service-plan-actions .is-empty{pointer-events:none;opacity:.48}
+.service-plan-notice{font-size:.69rem;line-height:1.6;color:#a7bbaa;margin:16px 0 0}
+@media(max-width:720px){.site-home .service-line{display:flex;flex-wrap:wrap}.site-home .service-line-main{flex:1 1 55%;min-width:150px}.site-home .service-add{margin-left:auto}.service-plan-bottom{align-items:stretch;flex-direction:column}.service-plan-actions{width:100%}.service-plan-actions .btn{flex:1;justify-content:center}.service-guide{padding:11px 13px}.service-plan-totals{gap:25px}}
+@media(max-width:450px){.site-home .service-line .price{margin-left:0}.site-home .service-select{margin-left:0}.site-home .service-add{margin-left:auto}.service-plan-actions{flex-direction:column;align-items:stretch}.service-plan-actions>*{width:100%;text-align:center}}
