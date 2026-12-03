@@ -97,6 +97,27 @@ Content-Type: application/json
 
 **Yayın engeli:** Resepsiyon pilotunda planlanan hizmet ücreti hâlâ istemci girdisidir. Gerçek işletmeye geçmeden önce sunucuda yetkili hizmet/fiyat kataloğu uygulanmalı.
 
+## 5. Merkezi hizmet ve fiyat kataloğu (004 migrasyonu)
+
+| Test | İşlem | Beklenen |
+| --- | --- | --- |
+| E1 | Salon A sahibi, hizmet / ücret / süre ekler | Hizmet ve ilk fiyat geçmişi oluşur |
+| E2 | Resepsiyon, `nv_add_service` çağırır | Reddedilir |
+| E3 | Başka salon sahibi, Salon A hizmetini değiştirir | Reddedilir |
+| E4 | Salon A sahibi hizmet fiyatını değiştirir, neden belirtir | Önceki ve yeni fiyat geçmişe eklenir, sürüm artar |
+| E5 | Fiyatı neden belirtmeden değiştirme | Reddedilir |
+| E6 | Resepsiyon aktif hizmetle `nv_book_service` çağırır | Randevu fiyatı ve süresi hizmet kaydından alınır |
+| E7 | İstemci `nv_book_service` çağrısına sahte fiyat alanı ekler | Bu RPC fiyat parametresi kabul etmez |
+| E8 | `authenticated` kullanıcısı eski `nv_create_appointment` çağırır | EXECUTE izni yok |
+| E9 | Pasif hizmetle `nv_book_service` çağırır | Reddedilir |
+| E10 | Katalog fiyatı değiştikten sonra mevcut randevu incelenir | Randevunun önceden kaydedilmiş fiyatı değişmez |
+| E11 | Eşzamanlı fiyat güncellemesi ve rezervasyon | Hizmet satır kilidi sonucu tutarlı fiyat kullanılır |
+| E12 | Başka salonun hizmet kimliğiyle rezervasyon | Reddedilir |
+| E13 | Usta veya kasa tüm hizmet geçmişini SELECT ile okur | RLS engeller |
+| E14 | İki ayrı resepsiyon aynı koltuğu aynı saatte rezerve eder | Yalnız biri kabul edilir |
+
+**Önemli:** Bunlar henüz otomatik olarak çalıştırılmış testler değil; test ortamında gerçek PostgreSQL ve kullanıcı JWT'leriyle doğrulanmalıdır.
+
 ## Yayın öncesi engeller
 
 - Bu testleri **gerçek PostgreSQL üzerinde çalıştırıp** sonuçlarını belgeleyin.
