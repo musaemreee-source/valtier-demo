@@ -11,6 +11,7 @@ const example={domain:"nevista.example",title:"NEVISTA | Erkek Bakım Atölyesi"
 test("SEO domain validator requires origin-only HTTPS and rejects injection",()=>{
  assert.equal(parseDomain("nevista.com"),"https://nevista.com");
  assert.equal(parseDomain("https://www.nevista.com"),"https://www.nevista.com");
+ assert.equal(parseDomain("https://www.nevista.com/"),"https://www.nevista.com");
  for(const candidate of ["http://nevista.com","https://nevista.com/path","https://nevista.com?abc=1",
  "https://x@nevista.com","https://nevista.com:8443","https://nevista.com/#hash",
  "javascript:alert(1)","invalid","https://ne vista.com",""]){
@@ -30,7 +31,7 @@ test("Robots links to canonical sitemap and does not prevent noindex meta inspec
  const p=plan(example);
  assert.match(p.robots,/Sitemap: https:\/\/nevista\.example\/sitemap\.xml/);
  assert.doesNotMatch(p.robots,/Disallow: \/admin\.html/);
- for(const file of ["admin.html","cloud.html"]){
+ for(const file of ["admin.html","cloud.html","passport.html","archive.html"]){
   assert.match(read(file),/name="robots" content="noindex,nofollow"/);
  }
 });
