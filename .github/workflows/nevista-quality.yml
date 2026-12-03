@@ -75,3 +75,5 @@ jobs:
           done
       - name: Test roles, pricing, chair exclusion, bookings and payment
         run: psql -X -v ON_ERROR_STOP=1 -f tests/postgres/smoke.sql
+      - name: Test simultaneous bookings from separate database connections
+        run: bash tests/postgres/concurrent-bookings.sh
