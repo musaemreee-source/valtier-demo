@@ -82,6 +82,35 @@
    box.append(article);
   }
  }
+ const weekdayNames=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+ async function loadSchedules(){
+  const member=selectedMember(),owner=member?.role==="owner";
+  show("cloudScheduleAdmin",Boolean(owner));
+  if(!owner||!salon||salon.id!==member.salon_id)return;
+  const options=activeBarbers.map(b=>({value:b.user_id,label:b.display_name}));
+  setOptions($("scheduleBarber"),options,"Usta seçin");
+  setOptions($("timeOffBarber"),options,"Usta seçin");
+  const [shifts,leave]=await Promise.all([
+   client.from("nv_barber_shifts").select("barber_id,weekday,start_time,end_time").eq("salon_id",member.salon_id).order("weekday").limit(150),
+   client.from("nv_barber_time_off").select("barber_id,off_from,off_through,reason").eq("salon_id",member.salon_id).order("off_from",{ascending:false}).limit(100)
+  ]);
+  if(selectedMember()?.salon_id!==member.salon_id)return;
+  if(fail(shifts.error,"Mesai kayıtları okunamadı. 007 migrasyonunu kontrol edin."))return;
+  if(fail(leave.error,"İzin kayıtları okunamadı. 007 migrasyonunu kontrol edin."))return;
+  const names=new Map(activeBarbers.map(b=>[b.user_id,b.display_name]));
+  const draw=(id,rows,toLabel)=>{
+   const wrap=$(id);wrap.replaceChildren();
+   if(!rows.length){wrap.append(make("p","Henüz kayıt bulunmuyor.","muted"));return;}
+   for(const value of rows){
+    const el=make("div",null,"schedule-entry");
+    el.append(make("strong",names.get(value.barber_id)||"Usta"),
+      make("span",toLabel(value)));
+    wrap.append(el);
+   }
+  };
+  draw("scheduleShifts",shifts.data||[],v=>weekdayNames[v.weekday]+" · "+v.start_time.slice(0,5)+"–"+v.end_time.slice(0,5));
+  draw("scheduleTimeOff",leave.data||[],v=>v.off_from+" – "+v.off_through+" · "+v.reason);
+ }
  async function loadReception(){
   const member=selectedMember(),allowed=canManage(member);
   show("cloudReception",Boolean(allowed));
@@ -100,6 +129,8 @@
   setOptions($("cloudBarber"),barbersOptions,"Usta seçin");
   setOptions($("cloudEditBarber"),barbersOptions,"Usta seçin");
   await loadCatalog();
+  if(selectedMember()?.salon_id!==expectedSalon)return;
+  await loadSchedules();
   if(selectedMember()?.salon_id!==expectedSalon)return;
   const chairs=Array.from({length:salon.chair_count},(_,i)=>({value:String(i+1),label:"Koltuk "+(i+1)}));
   setOptions($("cloudChair"),chairs,"Koltuk seçin");
@@ -445,6 +476,7 @@
   const result=await client.auth.signOut();
   if(fail(result.error,"Çıkış yapılamadı."))return;
   stopLive();syncState("Oturum kapalı.","waiting");
+  show("cloudScheduleAdmin",false);
   show("cloudHealth",false);
   $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
   appointmentRows=[];appointmentSalonId=null;
@@ -553,6 +585,44 @@
   $("cloudReschedule").close();editing=null;status("Randevu yeni saatine taşındı.");await loadAppointments();
  };
  $("healthRun").onclick=runHealth;
+ $("scheduleShiftForm").onsubmit=async e=>{
+  e.preventDefault();
+  const member=selectedMember();
+  if(member?.role!=="owner"||salon?.id!==member.salon_id)return status("Mesai düzenleme yetkiniz yok.");
+  const barber=$("scheduleBarber").value,weekday=Number($("scheduleWeekday").value);
+  const enabled=$("scheduleEnabled").value==="true",start=$("scheduleStart").value,end=$("scheduleEnd").value;
+  if(!barber||!Number.isInteger(weekday)||weekday<0||weekday>6
+    ||enabled&&(!/^\d{2}:\d{2}$/.test(start)||!/^\d{2}:\d{2}$/.test(end)||end<=start))
+   return status("Mesai günü ve saatleri geçersiz.");
+  const button=$("scheduleShiftSave");busy(button,true);
+  try{
+   const res=await client.rpc("nv_set_barber_shift",{
+    p_salon:member.salon_id,p_barber:barber,p_weekday:weekday,
+    p_start:enabled?start:null,p_end:enabled?end:null,p_enabled:enabled
+   });
+   if(fail(res.error,"Mesai kaydedilemedi. Mevcut gelecek randevuları kontrol edin."))return;
+   status("Usta mesaisi güncellendi.");await loadSchedules();
+  }finally{busy(button,false);}
+ };
+ $("scheduleTimeOffForm").onsubmit=async e=>{
+  e.preventDefault();
+  const member=selectedMember();
+  if(member?.role!=="owner"||salon?.id!==member.salon_id)return status("İzin düzenleme yetkiniz yok.");
+  const barber=$("timeOffBarber").value,from=$("timeOffFrom").value,through=$("timeOffThrough").value,
+   reason=$("timeOffReason").value.trim();
+  if(!barber||!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(through)
+    ||through<from||reason.length<2||reason.length>240)return status("İzin bilgilerini kontrol edin.");
+  if(!confirm("Ustanın izin günleri kaydedilsin mi? Gelecek randevular varsa sunucu işlemi reddeder."))return;
+  const button=$("scheduleTimeOffSave");busy(button,true);
+  try{
+   const res=await client.rpc("nv_add_barber_time_off",{
+    p_salon:member.salon_id,p_barber:barber,p_from:from,p_through:through,p_reason:reason
+   });
+   if(fail(res.error,"İzin kaydedilemedi. Tarihleri ve gelecek randevuları kontrol edin."))return;
+   $("scheduleTimeOffForm").reset();
+   status("Usta izin kaydı oluşturuldu.");await loadSchedules();
+  }finally{busy(button,false);}
+ };
  $("appointmentSearch").oninput=()=>renderAppointmentView(appointmentRows,selectedMember());
  $("appointmentFilter").onchange=()=>renderAppointmentView(appointmentRows,selectedMember());
  $("cloudRefresh").onclick=()=>safeRefresh();
