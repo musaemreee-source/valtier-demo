@@ -180,3 +180,17 @@ test("Owner-only staff shifts and leave editor are wired to server RPCs",()=>{
  assert.match(sql,/mesai degisikligini yalniz sahip/i);
  assert.match(sql,/Usta izinli/i);
 });
+
+test("Premium weekly schedule and breaks are visible and checked by SQL",()=>{
+ const html=read("cloud.html"),js=read("cloud.js"),sql=read("backend/supabase/migrations/008_barber_breaks.sql");
+ for(const id of ["weeklyScheduleGrid","scheduleBreakForm","breakBarber","breakWeekday","breakEnabled","breakStart","breakEnd","breakSave"]){
+  assert.ok(html.includes('id="'+id+'"'),"Missing weekly planner control: "+id);
+  assert.ok(js.includes('"'+id+'"'),"Missing weekly planner JS wire: "+id);
+ }
+ assert.match(js,/rpc\("nv_set_barber_break"/);
+ assert.match(js,/from\("nv_barber_breaks"\)/);
+ assert.match(sql,/create table if not exists public\.nv_barber_breaks/);
+ assert.match(sql,/create or replace function public\.nv_assert_barber_available/);
+ assert.match(sql,/Usta mola saatinde/);
+ assert.match(sql,/pg_catalog/);
+});
