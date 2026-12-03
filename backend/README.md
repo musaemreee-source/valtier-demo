@@ -53,6 +53,15 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Cari alt hesaplar ve kısmi tahsilat (Mikro benzeri pilot)
+
+- `admin-accounting.js` > **Alacak & Borç** ekranında artık kısmi tahsilat/ödeme desteklenir. Tutar kalan bakiyeyi aşamaz; her ödeme ayrı hareket ve `dueId` ilişkisiyle kaydedilir, cari yalnız son taksit ödendiğinde kapanır.
+- `admin-ledger-core.js` içindeki `dueSettlement` kuruş bazında kalan tutarı hesaplar. Fazla ödeme, yanlış işlem türü ve eski kapatılmış ancak ödeme tarihi eksik kayıtlar uyarı olarak işaretlenir. Bu kayıtlar otomatik düzeltilmez.
+- `admin-cari-ekstre.js` mevcut **Cari Hesaplar** ekranına tarih filtreli müşteri / tedarikçi ekstresi, hareket sonrası bakiye ve CSV dışa aktarma ekler. **Pozitif bakiye alacak, negatif bakiye borç** gösterir.
+- Kısmi ödeme sonucu oluşan gelir/gider hareketleri yevmiye projeksiyonunda **120 Alıcılar** veya **320 Satıcılar** hesabını kapatır; tahakkukta yazılan gelir/gider ikinci kez yazılmaz.
+- Mevcut `db.accounting` ve `valtier_demo_v2` anahtarı korunur; eski kayıtlar silinmez. Tarayıcı depolaması sunucu temelli, yetkili finans kaydı değildir; gerçek finans verileriyle kullanılmamalıdır.
+- `009_financial_ledger.sql` sunucu tarafında dengeli fiş, ters fiş, salon kapsamlı hesap planı ve mizan RPC altyapısını içerir. `tests/postgres/smoke.sql` şimdi bu fonksiyonları **gerçek PostgreSQL üzerinde çağırıp** kontrol eder. Bu, gerçek Supabase bağlantısı ve güvenlik/entegrasyon testi yerine geçmez.
+
 ## Yerel Demo: Yevmiye ve Mizan (Mikro tarzı finans takibi)
 
 - `admin-ledger-core.js`: diğer verileri değiştirmeyen, kuruş bazında çift taraflı yevmiye hesaplama motoru. 100 Kasa, 102 Banka, 108 POS, 120 Alıcılar, 320 Satıcılar, 600 Gelir, 610 İadeler, 770 Gider ve 799 Geçici Kontrol hesabını kullanır.
