@@ -19,12 +19,16 @@
   if(!Number.isInteger(qty)||qty<1||qty>100000)throw Error("Miktar 1–100000 arasında tam sayı olmalı");
   const unit=moneyCents(line.unitPrice);
   if(unit<1)throw Error("Birim fiyat sıfır olamaz");
+  const kind=line.kind==="stock"?"stock":"service";
+  const sku=String(line.sku||"").trim().toUpperCase();
+  if(kind==="stock"&&!/^[A-Z0-9._-]{2,32}$/.test(sku))
+    throw Error("Stok ürünü için 2–32 karakter stok kodu zorunlu");
   const rate=Number(line.vatRate);
   if(!rates.includes(rate))throw Error("Geçersiz örnek KDV oranı");
   const net=unit*qty;
   if(!Number.isSafeInteger(net)||net>100000000000)throw Error("Kalem toplamı sınırı aşıldı");
   const vat=Math.round(net*rate/100);
-  return {name,quantity:qty,unit,rate,net,vat,gross:net+vat,kind:line.kind==="stock"?"stock":"service"};
+  return {name,quantity:qty,unit,rate,net,vat,gross:net+vat,kind,sku:kind==="stock"?sku:""};
  }
  function calculate(document){
   if(!["sale","purchase"].includes(document.type))throw Error("Belge türü geçersiz");
