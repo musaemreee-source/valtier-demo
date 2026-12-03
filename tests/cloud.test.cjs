@@ -105,3 +105,24 @@ test("Critical Cloud operations call role-gated server RPCs",()=>{
  }
  assert.doesNotMatch(js,/from\("nv_appointments"\)\.insert\(/);
 });
+
+test("Premium operations UI remains connected to real appointment state",()=>{
+ const html=read("cloud.html"),js=read("cloud.js");
+ for(const id of ["metricToday","metricWaiting","metricActive","metricCompleted","operationDate",
+  "appointmentSearch","appointmentFilter","appointmentFilterInfo","cloudAppointments"]){
+  assert.ok(html.includes('id="'+id+'"'),"Dashboard missing "+id);
+  assert.ok(js.includes('"'+id+'"'),"Dashboard script missing "+id);
+ }
+ assert.match(js,/const today=rows\.filter/);
+ assert.match(js,/renderAppointmentView\(rows,member\)/);
+ assert.match(js,/toLocaleLowerCase\("tr-TR"\)/);
+ assert.doesNotMatch(js,/Math\.random\(\)/);
+});
+test("Unconfigured cloud remains a truthful setup screen",()=>{
+ const html=read("cloud.html"),config=read("cloud-config.js");
+ assert.match(html,/id="cloudSetup"/);
+ assert.match(html,/Supabase test projesi henüz bağlanmadı/);
+ assert.match(html,/BEKLİYOR/);
+ assert.match(config,/supabaseUrl:""/);
+ assert.match(config,/publishableKey:""/);
+});
