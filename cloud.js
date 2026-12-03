@@ -178,10 +178,11 @@
   const response=await client.from("nv_memberships").select("salon_id,role,display_name,is_active").eq("user_id",user.id).eq("is_active",true);
   if(fail(response.error,"Personel yetkileri okunamadı."))return false;
   memberships=(response.data||[]).filter(x=>validRoles.has(x.role));
-  const list=$("cloudSalon");list.replaceChildren();
+  const list=$("cloudSalon"),oldSalon=list.value;list.replaceChildren();
   for(const m of memberships){
    const opt=make("option",m.display_name+" · "+m.role);opt.value=m.salon_id;list.append(opt);
   }
+  if(memberships.some(x=>x.salon_id===oldSalon))list.value=oldSalon;
   return true;
  }
  function selectedMember(){return memberships.find(m=>m.salon_id===$("cloudSalon").value);}
@@ -200,6 +201,7 @@
   if(selectedMember()?.salon_id!==expectedSalon)return;
   $("cloudRole").textContent="Salon: "+salon.name+" · Rol: "+member.role+" · Koltuk: "+salon.chair_count;
   await loadReception();
+  if(selectedMember()?.salon_id!==expectedSalon)return;
   const rows=response.data||[];
   const last=$("cloudLastUpdate");
   if(last)last.textContent="Son okuma: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
