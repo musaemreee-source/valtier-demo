@@ -16,6 +16,29 @@
   for(const key of ["movements","expenses"])if(x[key]!=null&&!Array.isArray(x[key]))throw Error("Geçersiz tablo: "+key);
   if(x.waitlist!=null&&!Array.isArray(x.waitlist))throw Error("Geçersiz bekleme listesi.");
   if(x.auditLog!=null&&!Array.isArray(x.auditLog))throw Error("Geçersiz işlem geçmişi.");
+  if(x.accounting!=null){
+   const a=x.accounting;
+   if(!isObject(a)||a.version!==1||!Array.isArray(a.transactions)||!Array.isArray(a.contacts)||!Array.isArray(a.dues))throw Error("Geçersiz muhasebe verisi.");
+   if(a.transactions.length>30000||a.contacts.length>500||a.dues.length>30000)throw Error("Muhasebe kayıt sınırı aşıldı.");
+   const refs=new Set();
+   for(const c of a.contacts){
+    if(!isObject(c)||typeof c.id!=="string"||refs.has(c.id)||typeof c.name!=="string"||c.name.length>100||!["customer","supplier","other"].includes(c.type))throw Error("Muhasebe cari kartları geçersiz.");
+    refs.add(c.id);
+   }
+   const ids=new Set();
+   for(const t of a.transactions){
+    if(!isObject(t)||typeof t.id!=="string"||ids.has(t.id)||!["income","expense","transfer"].includes(t.type)||typeof t.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(t.date)||!safeNumber(t.amount)||t.amount===0||typeof t.note!=="string"||t.note.length>160)throw Error("Muhasebe hareketleri geçersiz.");
+    if(t.type==="transfer"&&(!["cash","card","bank"].includes(t.from)||!["cash","card","bank"].includes(t.to)||t.from===t.to))throw Error("Geçersiz transfer.");
+    if(t.type!=="transfer"&&!["cash","card","bank"].includes(t.account))throw Error("Geçersiz finans hesabı.");
+    ids.add(t.id);
+   }
+   const dueIds=new Set();
+   for(const d of a.dues){
+    if(!isObject(d)||typeof d.id!=="string"||dueIds.has(d.id)||!refs.has(d.contactId)||!["receivable","payable"].includes(d.type)||!["open","closed"].includes(d.status)||!safeNumber(d.amount)||d.amount===0||typeof d.note!=="string"||typeof d.dueDate!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d.dueDate))throw Error("Muhasebe alacak/borç kayıtları geçersiz.");
+    dueIds.add(d.id);
+   }
+  }
+  
   if(x.auditLog?.length>2000)throw Error("İşlem geçmişi sınırı aşıyor.");
   for(const event of x.auditLog||[])if(!isObject(event)||typeof event.at!=="string"||!Number.isFinite(Date.parse(event.at))||typeof event.action!=="string"||typeof event.details!=="string"||event.details.length>300)throw Error("İşlem geçmişinde geçersiz kayıt var.");
   if(x.waitlist?.length>500)throw Error("Bekleme listesi sınırı aşıyor.");
