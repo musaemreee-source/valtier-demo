@@ -10,7 +10,9 @@
   "102":{name:"Bankalar",kind:"asset"},
   "108":{name:"Kart / POS Takas",kind:"asset"},
   "120":{name:"Alıcılar",kind:"asset"},
+  "191":{name:"İndirilecek KDV (taslak)",kind:"asset"},
   "320":{name:"Satıcılar",kind:"liability"},
+  "391":{name:"Hesaplanan KDV (taslak)",kind:"liability"},
   "600":{name:"Hizmet / Satış Gelirleri",kind:"revenue"},
   "610":{name:"İadeler / Satıştan İadeler",kind:"contra-revenue"},
   "770":{name:"Genel Yönetim Giderleri",kind:"expense"},
@@ -27,7 +29,19 @@
  };
  const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)
   &&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x;
- function project({transactions=[],dues=[],legacy=[],manual=[]}={}){
+ function windowUnusedInvoiceTotals(invoice){
+  // Validate a stored invoice snapshot without trusting a mutable total field.
+  const items=invoice.lines;
+  if(!Array.isArray(items)||!items.length)throw Error("Belge kalemleri eksik");
+  let net=0,vat=0;
+  for(const line of items){
+   if(!Number.isSafeInteger(line.net)||!Number.isSafeInteger(line.vat)||line.net<0||line.vat<0)
+    throw Error("Belge kuruş değerleri geçersiz");
+   net+=line.net;vat+=line.vat;
+  }
+  return {net,vat,gross:net+vat};
+ }
+ function project({transactions=[],dues=[],legacy=[],manual=[],invoices=[]}={}){
   const journals=[],warnings=[];
   const warn=(id,reason)=>warnings.push({id:String(id||"—"),reason});
   function entry(ref,date,description,lines){
@@ -40,13 +54,23 @@
    journals.push({id:String(ref),date,description:String(description||"İşlem"),lines:normalized});
   }
   const asset=id=>cashMap[id]||null;
+  const invoiceMap=new Map(invoices.filter(i=>i.status==="posted").map(i=>[i.id,i]));
   for(const due of dues){
    if(!["receivable","payable"].includes(due.type)){warn(due.id,"Cari kayıt türü geçersiz");continue;}
    try{
     const value=cents(due.amount),isReceive=due.type==="receivable";
     const date=validDate(due.issueDate)?due.issueDate:
       validDate(due.createdAt?.slice(0,10))?due.createdAt.slice(0,10):null;
-    entry("D-"+due.id,date,"Cari tahakkuk · "+(due.note||""),
+    const invoice=invoiceMap.get(due.invoiceId);
+    if(invoice){
+     const totals=windowUnusedInvoiceTotals(invoice);
+     if((invoice.type==="sale")!==isReceive || totals.gross!==value)
+       {warn(due.id,"Fatura/tahakkuk toplamı veya türü uyuşmuyor");continue;}
+     const lines=isReceive
+      ?[["120",value,0],["600",0,totals.net],["391",0,totals.vat]]
+      :[["770",totals.net,0],["191",totals.vat,0],["320",0,value]];
+     entry("D-"+due.id,date,"Cari belge tahakkuku · "+(invoice.number||due.id),lines);
+    }else entry("D-"+due.id,date,"Cari tahakkuk · "+(due.note||""),
       isReceive?[["120",value,0],["600",0,value]]:[["770",value,0],["320",0,value]]);
    }catch(e){warn(due.id,e.message);}
   }
