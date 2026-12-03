@@ -118,6 +118,25 @@ Content-Type: application/json
 
 **Önemli:** Bunlar henüz otomatik olarak çalıştırılmış testler değil; test ortamında gerçek PostgreSQL ve kullanıcı JWT'leriyle doğrulanmalıdır.
 
+## 6. Canlı randevu eşitlemesi (005 migrasyonu)
+
+| Test | İşlem | Beklenen |
+| --- | --- | --- |
+| F1 | Test projesinde 005 migrasyonu çalıştırılır | İlgili iki tablo `supabase_realtime` yayınında görünür |
+| F2 | Aynı salonun iki yetkili tarayıcısı açılır | Randevu eklenince ikinci ekran veri çekerek güncellenir |
+| F3 | Usta A ve Usta B farklı kullanıcılarla giriş yapar | Usta A, başka ustanın randevusunu sorgulayarak göremez |
+| F4 | Salon A ve Salon B aynı anda kullanılır | Bildirimler yalnız seçili salon kanalına aittir |
+| F5 | Salon seçimi değişir | Eski salonun Realtime kanalı kapanır; yeni salon verisi okunur |
+| F6 | Kullanıcı çıkış yapar | Kanal, bekleyen güncelleme ve 60 saniyelik zamanlayıcı temizlenir |
+| F7 | Realtime bağlantısı kopar | Uyarı görünür; sayfa aktifken 60 saniyelik yeniden okuma sürer |
+| F8 | Ağ kesilip geri gelir | Yeniden bağlantı denenir ve sunucu verisi yenilenir |
+| F9 | Sekme arka plandan öne alınır | Görünen sayfada sunucu verisi yeniden okunur |
+| F10 | Kullanıcının salon üyeliği devre dışı bırakılır | RLS veriyi göstermemeli; yetkiler tekrar kontrol edilmeli |
+| F11 | Randevu için eşzamanlı iki istek gönderilir | 001 veritabanı kısıtları aynı koltuğa iki kayıt eklemez |
+| F12 | Proje Realtime yayını etkin değil | Hata bağlantı göstergesinde anlaşılır, manuel Yenile çalışır |
+
+**Önemli:** Olay bildirimleri güvenlik sınırı değildir; RLS ve RPC yetkileri zorunludur. Testler henüz canlı Supabase test projesinde yürütülmedi.
+
 ## Yayın öncesi engeller
 
 - Bu testleri **gerçek PostgreSQL üzerinde çalıştırıp** sonuçlarını belgeleyin.
