@@ -11,6 +11,7 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 - `supabase/migrations/003_reception_barber_directory.sql`: sadece sahibi ve resepsiyonun aktif ustaları görebilmesi için sınırlı SQL fonksiyonu.
 - `supabase/migrations/004_service_catalog.sql`: işletme sahibi için hizmet/fiyat/süre kataloğu, değişiklik geçmişi ve fiyatı sunucuda belirlenen yeni randevu RPC'si.
 - `supabase/migrations/005_realtime_publication.sql`: test projesinin `supabase_realtime` yayınında yalnız `nv_appointments` ve `nv_services` tabloları için RLS'ye bağlı değişiklik bildirimlerini etkinleştirir.
+- `supabase/migrations/006_staging_health.sql`: yalnız işletme sahibinin çalıştırabildiği, salt okunur yapılandırma denetim RPC'si (salon, koltuk, aktif ustalar/hizmetler, RLS ve Realtime yayını).
 - `INTEGRATION-TEST-PLAN.md`: gerçek PostgreSQL/Supabase test ortamı için kullanıcı rolleri, eşzamanlı randevu, ödeme ve iade senaryoları.
 - `SECURITY-CHECKLIST.md`: kurulum ve yayına alma kontrolleri.
 
@@ -41,6 +42,17 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 - Üretim öncesinde Realtime proje kotaları, RLS politikaları, iki ayrı oturumla güncelleme gecikmesi, yetki iptalinde kanalın davranışı ve kopma/yeniden bağlanma test edilmeli.
 - `cloud-config.js` hâlâ **boş**; test projesi tanımlanıp SQL migrasyonu uygulanmadığı için canlı bağlantı kurulmuş değildir.
 
+## Sistem Sağlığı Merkezi (006)
+
+Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli vardır. `Bağlantıyı denetle` düğmesi `nv_staging_health` RPC'sini çağırır.
+
+- Kullanıcı oturumu doğrulanır; salon rolü RPC içinde **yeniden** kontrol edilir.
+- Salon koltuk sayısı, aktif usta/hizmet sayısı, iki tabloda RLS etkinliği ve Realtime yayın üyeliği **gerçek SQL yanıtından** gösterilir.
+- Diğer rollerin çalıştırması `42501` yetki hatasıyla reddedilir; bu kontrol anonim ziyaretçiye açık değildir.
+- Başarılı yapısal sonuç **üretime hazır** veya güvenli olduğu anlamına gelmez. Testlerin tamamı `INTEGRATION-TEST-PLAN.md` içinde ayrıca ele alınır.
+- `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
+- RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
+
 ## Öngörülen işleyiş
 
 1. **İşletme sahibi** personele uygun yetki verir.
@@ -53,7 +65,7 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 ## Kurulum sırası (canlıya almak için)
 
 1. Ayrı bir Supabase **test projesi** oluşturun.
-2. `001_salon_core.sql`, ardından `002_operations_payment.sql`, `003_reception_barber_directory.sql`, `004_service_catalog.sql` ve son olarak `005_realtime_publication.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
+2. `001_salon_core.sql`, ardından `002_operations_payment.sql`, `003_reception_barber_directory.sql`, `004_service_catalog.sql`, `005_realtime_publication.sql` ve son olarak `006_staging_health.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
 3. Supabase Auth üzerinden çalışanların hesaplarını açın. Güçlü parola/MFA politikalarını uygulayın.
 4. Sunucu tarafında **service_role** yetkisiyle salon kaydı ve rol üyeliklerini oluşturun. Bu anahtarı **asla** GitHub'a, `admin.html` veya tarayıcı koduna koymayın.
 5. İki ayrı oturumdan aynı koltuğa çakışan randevu göndererek test edin: **yalnız biri kabul edilmelidir**.
