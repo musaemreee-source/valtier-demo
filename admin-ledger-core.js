@@ -126,6 +126,46 @@
    overpaid:settled>total,invalid,
    inconsistentClosed:due.status==="closed"&&settled!==total};
  }
+ function contactStatement(contactId,dues=[],transactions=[]){
+  const rows=[],warnings=[];
+  const seen=new Set();
+  for(const due of dues){
+   if(due.contactId!==contactId)continue;
+   const id=String(due.id||"");
+   if(!id||seen.has(id)){warnings.push("Tekrarlı / boş cari tahakkuk kimliği");continue;}
+   seen.add(id);
+   let total;
+   try{total=cents(due.amount);}catch(e){warnings.push(id+": "+e.message);continue;}
+   const day=validDate(due.issueDate)?due.issueDate:
+    validDate(due.createdAt?.slice(0,10))?due.createdAt.slice(0,10):null;
+   if(!day){warnings.push(id+": Tahakkuk tarihi yok");continue;}
+   rows.push({id:"D-"+id,date:day,note:due.note||"Cari tahakkuk",type:due.type,
+    amount:total,kind:"accrual",dueId:id});
+   let settled=0;
+   for(const txn of transactions.filter(t=>t.dueId===id)){
+    if((due.type==="receivable"&&txn.type!=="income")||
+       (due.type==="payable"&&txn.type!=="expense")||
+       !validDate(txn.date)){warnings.push(id+": Geçersiz tahsilat/ödeme hareketi");continue;}
+    try{
+     const value=cents(txn.amount);settled+=value;
+     rows.push({id:"T-"+txn.id,date:txn.date,note:txn.note||"Ödeme",
+      type:due.type,amount:value,kind:"settlement",dueId:id});
+    }catch(e){warnings.push(id+": "+e.message);}
+   }
+   if(settled>total)warnings.push(id+": Fazla ödeme/tahsilat var");
+   if(due.status==="closed"&&settled!==total)warnings.push(id+": Kapatılmış eski kaydın hareketleri eksik");
+  }
+  rows.sort((a,b)=>a.date.localeCompare(b.date)||
+   (a.kind==="accrual"?-1:1)-(b.kind==="accrual"?-1:1)||a.id.localeCompare(b.id));
+  let balance=0;
+  const statement=rows.map(row=>{
+   const change=row.type==="receivable"?(row.kind==="accrual"?row.amount:-row.amount):
+    (row.kind==="accrual"?-row.amount:row.amount);
+   balance+=change;
+   return {...row,change,balance};
+  });
+  return {rows:statement,balance,warnings};
+ }
  function accountStatement(projection,code){
   if(!accounts[code])throw Error("Hesap kodu geçersiz");
   let running=0;
@@ -140,7 +180,7 @@
   }
   return {code,name:accounts[code].name,rows,balance:running};
  }
- const api=Object.freeze({accounts,project,accountStatement,dueSettlement});
+ const api=Object.freeze({accounts,project,accountStatement,dueSettlement,contactStatement});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  if(root)root.NEVISTA_LEDGER=api;
 })(typeof window!=="undefined"?window:null);
