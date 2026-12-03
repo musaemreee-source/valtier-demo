@@ -89,14 +89,14 @@ begin
  begin
   perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
    '20000000-0000-0000-0000-000000000001',
-   '00000000-0000-0000-0000-000000000003',3::smallint,svc,'2030-01-12 12:45+03'::timestamptz);
+   '00000000-0000-0000-0000-000000000003',3::smallint,svc,'2030-01-19 12:45+03'::timestamptz);
   raise exception 'Overlapping lunch-break booking unexpectedly succeeded';
  exception when check_violation then null;
  end;
  -- A non-overlapping appointment exactly at break end is allowed.
  perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
    '20000000-0000-0000-0000-000000000001',
-   '00000000-0000-0000-0000-000000000003',3::smallint,svc,'2030-01-12 14:00+03'::timestamptz);
+   '00000000-0000-0000-0000-000000000003',3::smallint,svc,'2030-01-19 14:00+03'::timestamptz);
  begin
   perform public.nv_set_barber_break('10000000-0000-0000-0000-000000000001',
    '00000000-0000-0000-0000-000000000003',wd,'14:00'::time,'14:30'::time,true);
