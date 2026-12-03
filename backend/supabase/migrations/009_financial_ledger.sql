@@ -133,9 +133,10 @@ begin
  values(p_salon,p_date,trim(p_description),auth.uid()) returning id into v_id;
  insert into public.nv_fin_lines
  (salon_id,entry_id,line_no,account_code,debit,credit)
- select p_salon,v_id,x.seq::smallint,x.code,coalesce(x.debit,0),coalesce(x.credit,0)
- from pg_catalog.jsonb_to_recordset(p_lines) with ordinality
- as x(code text,debit numeric,credit numeric,seq bigint);
+ select p_salon,v_id,x.seq::smallint,(x.obj->>'code')::text,
+  coalesce((x.obj->>'debit')::numeric,0),
+  coalesce((x.obj->>'credit')::numeric,0)
+ from pg_catalog.jsonb_array_elements(p_lines) with ordinality as x(obj,seq);
  return v_id;
 end;$$;
 
