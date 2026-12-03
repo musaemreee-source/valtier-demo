@@ -198,6 +198,13 @@ test("Cari detail interface is loaded and preserves existing accounting navigati
  assert.match(ui,/Cari Hesap Ekstresi/);
  assert.match(ui,/cariDownload/);
 });
+test("Ledger audit exposes overpayments and inconsistent historical closures",()=>{
+ const due={id:"d-over",type:"receivable",amount:100,createdAt:d+"T10:00:00Z",status:"closed"};
+ const p=project({dues:[due],transactions:[tx("over","income",125,"cash",{dueId:"d-over"})]});
+ assert.equal(p.balanced,true);
+ assert.ok(p.warnings.some(w=>/aşıyor/.test(w.reason)));
+ assert.ok(p.warnings.some(w=>/mutabık değil/.test(w.reason)));
+});
 test("Ledger scripts are syntax valid, loaded in order and do not overwrite existing localStorage key",()=>{
  const repo=path.join(__dirname,"..");
  const html=fs.readFileSync(path.join(repo,"admin.html"),"utf8");
