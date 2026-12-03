@@ -51,3 +51,29 @@ test("Customer-facing scripts parse without syntax errors",()=>{
  assert.doesNotThrow(()=>new Function(read("site.js")));
  assert.doesNotThrow(()=>new Function(read("booking-v2.js")));
 });
+
+test("Real barbers appear as editorial cards with direct prefilling into booking",()=>{
+ const config=read("config.js"),site=read("site.js"),booking=read("booking-v2.js"),html=read("index.html");
+ assert.match(config,/showTeam:true/);
+ assert.match(config,/Hakan Çalışır/);
+ assert.match(config,/Özkan Çalışır/);
+ assert.match(site,/master-card--editorial/);
+ assert.match(site,/master-booking/);
+ assert.match(site,/encodeURIComponent\(m.name\)/);
+ assert.match(booking,/new URLSearchParams\(location.search\).get\("usta"\)/);
+ assert.match(html,/id="ustalar"/);
+ assert.match(html,/href="#ustalar" hidden/);
+});
+test("Customer FAQ and mobile call-to-action preserve honest booking semantics",()=>{
+ const html=read("index.html"),css=read("style.css");
+ for(const id of ["faqTitle","sorular"]){
+  assert.match(html,new RegExp('id="'+id+'"'));
+ }
+ assert.match(html,/class="customer-mobile-cta"/);
+ assert.match(html,/salon teyit ettiğinde randevu kesinleşir/i);
+ assert.match(html,/tutarlar tanıtım amaçlı örnektir/i);
+ assert.match(css,/\.customer-mobile-cta/);
+ assert.match(css,/safe-area-inset-bottom/);
+ assert.match(css,/\.master-card--editorial/);
+ assert.match(css,/\.faq-items details/);
+});
