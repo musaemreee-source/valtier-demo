@@ -443,3 +443,71 @@ body.menu-open{overflow:hidden}
 .service-plan-notice{font-size:.69rem;line-height:1.6;color:#a7bbaa;margin:16px 0 0}
 @media(max-width:720px){.site-home .service-line{display:flex;flex-wrap:wrap}.site-home .service-line-main{flex:1 1 55%;min-width:150px}.site-home .service-add{margin-left:auto}.service-plan-bottom{align-items:stretch;flex-direction:column}.service-plan-actions{width:100%}.service-plan-actions .btn{flex:1;justify-content:center}.service-guide{padding:11px 13px}.service-plan-totals{gap:25px}}
 @media(max-width:450px){.site-home .service-line .price{margin-left:0}.site-home .service-select{margin-left:0}.site-home .service-add{margin-left:auto}.service-plan-actions{flex-direction:column;align-items:stretch}.service-plan-actions>*{width:100%;text-align:center}}
+
+/* NEVISTA desktop storefront reflow: a usable first screen, not an empty billboard */
+@media(min-width:1024px){
+ .site-home .container{width:min(1360px,calc(100% - 88px))}
+ .site-home .nav-shell{width:min(1360px,calc(100% - 88px))}
+ .site-home .hero-luxe{min-height:610px;max-height:none}
+ .site-home .hero-luxe .hero-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,390px);column-gap:clamp(28px,5vw,88px);align-items:center;padding:65px 0 55px}
+ .site-home .hero-luxe .hero-content>.eyebrow,
+ .site-home .hero-luxe .hero-content>h1,
+ .site-home .hero-luxe .hero-content>.hero-slogan,
+ .site-home .hero-luxe .hero-content>.hero-description,
+ .site-home .hero-luxe .hero-content>.button-row,
+ .site-home .hero-luxe .hero-content>.hero-bottom{grid-column:1}
+ .site-home .hero-luxe .hero-content>.hero-quick{grid-column:2;grid-row:1/7}
+ .site-home .hero-luxe h1{font-size:clamp(4.9rem,7.5vw,8.5rem);margin:4px 0;line-height:1.02}
+ .site-home .hero-luxe .hero-slogan{margin:8px 0}
+ .site-home .hero-luxe .hero-description{margin:12px 0 0}
+ .site-home .hero-luxe .button-row{margin:24px 0}
+ .site-home .hero-luxe .hero-emblem{opacity:.26;padding-right:10vw}
+ .site-home .section{padding-block:65px}
+ .site-home .section-heading{margin-bottom:24px}
+ .site-home .service-groups{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr);gap:18px}
+ .site-home .service-group:last-child{grid-column:1/-1}
+ .site-home .service-group:last-child .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .site-home .customer-signature{padding:48px 0}
+ .site-home .signature-step{padding:16px 3px}
+ .site-home .masters-section{padding:65px 0}
+ .site-home .customer-faq{padding-block:65px}
+}
+.site-home .hero-quick{position:relative;z-index:3;width:100%;min-width:0;max-width:430px;padding:clamp(19px,2.7vw,29px);border:1px solid #c1a6729f;border-radius:11px;background:linear-gradient(150deg,#26392ce8,#0b1a12f5);box-shadow:0 25px 60px #020a058c;backdrop-filter:blur(8px)}
+.site-home .hero-quick-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:15px;border-bottom:1px solid #947b5066}
+.site-home .hero-quick-top .eyebrow{font-size:.6rem}
+.site-home .hero-quick-mark{font:normal 1.8rem Georgia,serif;color:#d3b477}
+.site-home .hero-quick h2{font:normal clamp(1.85rem,2.8vw,2.45rem)/1.15 Georgia,serif;margin:20px 0 9px;color:#f5e8d0}
+.site-home .hero-quick p{font-size:.78rem;color:#bdc9b9;line-height:1.65;margin:0 0 15px}
+.site-home .hero-quick-form{display:grid;gap:8px}
+.site-home .hero-quick-form label{font-size:.68rem;letter-spacing:.065em;color:#dbc79c;font-weight:600}
+.site-home .hero-quick-form select{width:100%;height:47px;border:1px solid #8b916e;border-radius:6px;background:#18291e;color:#f4e9d3;padding:0 12px;cursor:pointer;font-size:.85rem}
+.site-home .hero-quick-form .btn{margin:7px 0 0;width:100%;min-height:47px}
+.site-home .hero-quick>small{display:block;margin-top:14px;font-size:.65rem;color:#adb9a8;line-height:1.6}
+.site-home .customer-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-block:20px}
+.site-home .customer-tools .passport-promo,
+.site-home .customer-tools .archive-promo{border:1px solid #9c885b73;border-radius:11px;padding:0;min-width:0;overflow:hidden;background:linear-gradient(135deg,#263a2b,#102017)}
+.site-home .customer-tools .passport-promo-inner,
+.site-home .customer-tools .archive-promo-inner{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;padding:clamp(20px,2.7vw,32px)}
+.site-home .customer-tools h2{font-size:clamp(1.7rem,2.7vw,2.5rem);line-height:1.13;margin:12px 0 14px}
+.site-home .customer-tools p{font-size:.84rem;line-height:1.7;margin-bottom:13px}
+.site-home .customer-tools .btn{flex:none}
+.site-home .customer-tools small{font-size:.69rem}
+@media(min-width:1024px) and (max-width:1210px){
+ .site-home .hero-luxe .hero-content{grid-template-columns:minmax(0,1fr) 330px;column-gap:30px}
+ .site-home .hero-luxe h1{font-size:clamp(4.2rem,6.5vw,6.7rem)}
+}
+@media(max-width:1023px){
+ .site-home .hero-luxe .hero-content{display:flex;flex-direction:column;align-items:flex-start;padding:66px 0 55px}
+ .site-home .hero-luxe{min-height:auto}
+ .site-home .hero-quick{margin-top:22px;max-width:560px}
+ .site-home .hero-luxe h1{font-size:clamp(3.1rem,11vw,6rem)}
+ .site-home .hero-emblem{opacity:.2}
+}
+@media(max-width:690px){
+ .site-home .hero-luxe .hero-content{padding:52px 0 50px}
+ .site-home .hero-quick{max-width:none}
+ .site-home .customer-tools{grid-template-columns:1fr;gap:12px}
+ .site-home .customer-tools .passport-promo-inner,
+ .site-home .customer-tools .archive-promo-inner{padding:20px}
+ .site-home .customer-tools h2{font-size:1.9rem}
+}
