@@ -32,6 +32,11 @@ Bu liste canlıya geçişten önce uygulanması gereken testleri açıklar. İş
 - [ ] Resepsiyonun müşteri oluşturma, randevu açma ve taşıma formları iPhone/Safari üzerinde test edildi.
 - [ ] İstemciden gönderilen hizmet fiyatı sunucu kontrollü fiyat kataloğuyla doğrulanıyor (henüz yok).
 - [ ] `INTEGRATION-TEST-PLAN.md` D1–D12 resepsiyon testleri tamamlandı.
+- [ ] `005_realtime_publication.sql` yalnız test Supabase projesinde uygulandı.
+- [ ] İki cihaz aynı salonun randevularını yalnız yetkileri dahilinde senkronize ediyor.
+- [ ] Salon değiştirme, çıkış, yeniden giriş ve bağlantı kopması durumlarında eski kanallar kapanıyor.
+- [ ] Eşitleme arızasında manuel Yenile ve otomatik tekrar okuma çalışıyor.
+- [ ] `INTEGRATION-TEST-PLAN.md` F1–F12 senaryoları gerçek cihazlarda uygulandı.
 
 ## Operasyon / uyumluluk
 
