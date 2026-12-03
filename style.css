@@ -390,3 +390,25 @@ body.menu-open{overflow:hidden}
  .site-home .floating-wa{bottom:calc(95px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.site-home .master-card--editorial{transition:none}}
+
+/* NEVISTA returning customer: explicit preference, not tracking */
+.favorite-toolbar{border:1px solid #957c508f;background:linear-gradient(125deg,#263b2b,#17291d);padding:clamp(13px,2.2vw,20px);border-radius:10px;margin-bottom:21px;display:flex;flex-wrap:wrap;align-items:center;gap:11px 19px}
+.favorite-toolbar-heading{display:flex;align-items:center;gap:13px;flex:1;min-width:175px}
+.favorite-star{color:#d5b575;font:normal 1.65rem Georgia,serif}
+.favorite-toolbar-heading div{display:flex;flex-direction:column;gap:5px}
+.favorite-toolbar-heading strong{color:#f0ddba;font:normal 1.13rem Georgia,serif}
+.favorite-toolbar-heading small{color:#b2c2af;font-size:.69rem;line-height:1.4}
+.favorite-actions{display:flex;flex-wrap:wrap;gap:7px}
+.favorite-actions button{border:1px solid #b49b67;border-radius:6px;background:#233727;color:#efdab4;padding:9px 11px;min-height:42px;font-size:.73rem;cursor:pointer}
+.favorite-actions button:nth-child(2){background:#d1b477;color:#152518;font-weight:700}
+.favorite-actions button:last-child{border-color:#68745d;color:#bfc4b4}
+.favorite-actions button:disabled{opacity:.4;cursor:not-allowed}
+#favoriteInfo{flex:0 0 100%;margin:3px 0 0;font-size:.73rem;line-height:1.5;color:#b8c8ae}
+.customer-favorite{padding:16px 0;background:#1b3022;border-bottom:1px solid #967f5475}
+.favorite-return-shell{display:flex;align-items:center;gap:19px;flex-wrap:wrap}
+.favorite-return-icon{font:normal 2.3rem Georgia,serif;color:#d6b779}
+.favorite-return-copy{flex:1;min-width:200px}
+.favorite-return-copy h2{font:normal clamp(1.25rem,2vw,1.75rem) Georgia,serif;color:#f2dfbd;margin:6px 0}
+.favorite-return-copy p{font-size:.78rem;color:#b8c9b5;margin:0;line-height:1.6}
+.favorite-return-shell .btn{white-space:nowrap}
+@media(max-width:680px){.favorite-toolbar{align-items:stretch}.favorite-toolbar-heading{flex:0 0 100%}.favorite-actions{width:100%}.favorite-actions button{flex:1}.favorite-return-shell .btn{width:100%;justify-content:center}}
