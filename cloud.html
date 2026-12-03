@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEVISTA · Bulut Yönetimi Hazırlık</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="./cloud.css?v=3">
+<link rel="stylesheet" href="./cloud.css?v=4">
 </head>
 <body>
 <header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
@@ -19,6 +19,7 @@
 <section id="cloudWorkspace" hidden>
 <div class="workspace-title"><div><div class="eyebrow">GÜVENLİ OTURUM / TEST</div><h2>Operasyon Masası</h2><p id="cloudIdentity"></p></div><div class="actions"><button id="cloudRefresh" type="button">Yenile</button><button id="cloudLogout" type="button">Çıkış yap</button></div></div>
 <div class="panel select-panel"><label for="cloudSalon">Çalışma salonu</label><select id="cloudSalon"></select><p id="cloudRole"></p></div>
+<div class="cloud-syncbar" role="status" aria-live="polite"><span id="cloudSyncDot" class="cloud-syncdot" aria-hidden="true"></span><span id="cloudSyncStatus">Eşitleme bağlantısı başlatılmadı.</span><span id="cloudLastUpdate"></span></div>
 <section id="cloudReception" class="panel" hidden>
  <div class="row-head"><h3>Resepsiyon · Yeni randevu</h3><span>YETKİLİ TEST İŞLEMİ</span></div>
  <p class="muted">Önce mevcut test müşterisini seçin veya yeni müşteri oluşturun. Tarih ve saat İstanbul saatine göre girilir; koltuk ve usta çakışması sunucuda kontrol edilir.</p>
@@ -60,7 +61,7 @@
   <label for="csEditReason">Değişiklik nedeni</label><input id="csEditReason" maxlength="240" minlength="2" required>
   <div class="actions"><button type="button" id="csEditCancel">Vazgeç</button><button type="submit" id="csEditSave" class="primary">Değişiklikleri kaydet</button></div>
  </form></dialog>
- <div class="panel"><div class="row-head"><h3>Randevular</h3><span id="cloudCount"></span></div><p class="muted">Liste, sunucu yetkileriyle filtrelenir. Usta yalnızca kendi randevularını görebilir. Henüz anlık bildirim yoktur; Yenile düğmesini kullanın.</p><div id="cloudAppointments" aria-live="polite"></div></div>
+ <div class="panel"><div class="row-head"><h3>Randevular</h3><span id="cloudCount"></span></div><p class="muted">Liste, sunucu yetkileriyle filtrelenir. Usta yalnızca kendi randevularını görebilir. Realtime bağlantısı kurulduğunda randevular yeniden yüklenir. Ağ kesilirse belirli aralıklarla denetim ve Yenile düğmesi kullanılabilir.</p><div id="cloudAppointments" aria-live="polite"></div></div>
 </section>
 <dialog id="cloudReschedule" aria-labelledby="cloudRescheduleTitle"><form id="cloudRescheduleForm" method="dialog">
 <h3 id="cloudRescheduleTitle">Randevu düzenle</h3>
@@ -75,5 +76,5 @@
 </main>
 <script defer src="./cloud-config.js?v=1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script defer src="./cloud.js?v=3"></script>
+<script defer src="./cloud.js?v=4"></script>
 </body></html>
