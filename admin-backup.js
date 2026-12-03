@@ -15,6 +15,9 @@
   for(const key of required)if(!Array.isArray(x[key]))throw Error("Eksik veya geçersiz tablo: "+key);
   for(const key of ["movements","expenses"])if(x[key]!=null&&!Array.isArray(x[key]))throw Error("Geçersiz tablo: "+key);
   if(x.waitlist!=null&&!Array.isArray(x.waitlist))throw Error("Geçersiz bekleme listesi.");
+  if(x.auditLog!=null&&!Array.isArray(x.auditLog))throw Error("Geçersiz işlem geçmişi.");
+  if(x.auditLog?.length>2000)throw Error("İşlem geçmişi sınırı aşıyor.");
+  for(const event of x.auditLog||[])if(!isObject(event)||typeof event.at!=="string"||!Number.isFinite(Date.parse(event.at))||typeof event.action!=="string"||typeof event.details!=="string"||event.details.length>300)throw Error("İşlem geçmişinde geçersiz kayıt var.");
   if(x.waitlist?.length>500)throw Error("Bekleme listesi sınırı aşıyor.");
   for(const item of x.waitlist||[])if(!isObject(item)||typeof item.id!=="string"||typeof item.name!=="string"||typeof item.phone!=="string"||!["waiting","booked","cancelled"].includes(item.status)||typeof item.fromDate!=="string")throw Error("Bekleme listesinde geçersiz kayıt var.");
   if(!Number.isSafeInteger(x.next)||x.next<1)throw Error("Sonraki kayıt numarası geçersiz.");
