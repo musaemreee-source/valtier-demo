@@ -1,0 +1,97 @@
+"use strict";
+/* NEVISTA demo double-entry projection. Never a statutory accounting journal.
+ * Deterministic and side-effect-free; does not modify legacy financial data.
+ * Balances must equal to the kuruş. Historical legacy payments without paidAt
+ * are excluded until verifiable timestamps exist.
+ */
+(function(root){
+ const accounts=Object.freeze({
+  "100":{name:"Kasa (Nakit)",kind:"asset"},
+  "102":{name:"Bankalar",kind:"asset"},
+  "108":{name:"Kart / POS Takas",kind:"asset"},
+  "120":{name:"Alıcılar",kind:"asset"},
+  "320":{name:"Satıcılar",kind:"liability"},
+  "600":{name:"Hizmet / Satış Gelirleri",kind:"revenue"},
+  "610":{name:"İadeler / Satıştan İadeler",kind:"contra-revenue"},
+  "770":{name:"Genel Yönetim Giderleri",kind:"expense"},
+  "799":{name:"Kaynağı Belirsiz Hareket Karşılığı",kind:"clearing"}
+ });
+ const cashMap={cash:"100",bank:"102",card:"108"};
+ const cents=n=>{
+  if(!Number.isFinite(Number(n))||Number(n)<=0||Number(n)>1e9)
+   throw Error("Tutar pozitif ve geçerli olmalı.");
+  return Math.round(Number(n)*100);
+ };
+ const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)
+  &&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x;
+ function project({transactions=[],dues=[],legacy=[]}={}){
+  const journals=[],warnings=[];
+  const warn=(id,reason)=>warnings.push({id:String(id||"—"),reason});
+  function entry(ref,date,description,lines){
+   if(!validDate(date))return warn(ref,"Geçerli işlem tarihi yok");
+   const normalized=lines.map(line=>({code:line[0],debit:line[1]||0,credit:line[2]||0}));
+   if(normalized.some(x=>!accounts[x.code]||!Number.isSafeInteger(x.debit)||!Number.isSafeInteger(x.credit)||x.debit<0||x.credit<0))
+    return warn(ref,"Hesap planı veya kuruş tutarı geçersiz");
+   const debits=normalized.reduce((n,x)=>n+x.debit,0),credits=normalized.reduce((n,x)=>n+x.credit,0);
+   if(!debits||debits!==credits)return warn(ref,"Borç ve alacak eşit değil");
+   journals.push({id:String(ref),date,description:String(description||"İşlem"),lines:normalized});
+  }
+  const asset=id=>cashMap[id]||null;
+  for(const due of dues){
+   if(!["receivable","payable"].includes(due.type)){warn(due.id,"Cari kayıt türü geçersiz");continue;}
+   try{
+    const value=cents(due.amount),isReceive=due.type==="receivable";
+    const date=validDate(due.issueDate)?due.issueDate:
+      validDate(due.createdAt?.slice(0,10))?due.createdAt.slice(0,10):null;
+    entry("D-"+due.id,date,"Cari tahakkuk · "+(due.note||""),
+      isReceive?[["120",value,0],["600",0,value]]:[["770",value,0],["320",0,value]]);
+   }catch(e){warn(due.id,e.message);}
+  }
+  const dueMap=new Map(dues.map(d=>[d.id,d]));
+  const all=[...legacy,...transactions];
+  const seen=new Set();
+  for(const t of all){
+   const id=String(t.id||"");if(!id||seen.has(id)){warn(id,"Tekrarlanan veya boş hareket kimliği");continue;}
+   seen.add(id);
+   try{
+    const value=cents(t.amount),account=asset(t.account),date=t.date;
+    if(t.dueId){
+     const due=dueMap.get(t.dueId);
+     if(!due){warn(id,"Bağlı cari tahakkuk bulunamadı");continue;}
+     if(due.type==="receivable"&&t.type==="income"&&account)
+      entry("T-"+id,date,t.note,[ [account,value,0],["120",0,value] ]);
+     else if(due.type==="payable"&&t.type==="expense"&&account)
+      entry("T-"+id,date,t.note,[["320",value,0],[account,0,value]]);
+     else warn(id,"Cari kapama türü veya hesap tutarsız");
+    }else if(t.type==="transfer"){
+     const from=asset(t.from),to=asset(t.to);
+     if(!from||!to||from===to){warn(id,"Geçersiz virman hesapları");continue;}
+     entry("T-"+id,date,t.note,[[to,value,0],[from,0,value]]);
+    }else if(t.type==="income"){
+     if(!account){warn(id,"Gelirin tahsilat hesabı bilinmiyor");continue;}
+     entry("T-"+id,date,t.note,[[account,value,0],["600",0,value]]);
+    }else if(t.type==="expense"){
+     const debit=t.source==="Otomatik iade"?"610":"770";
+     if(account)entry("T-"+id,date,t.note,[[debit,value,0],[account,0,value]]);
+     else entry("T-"+id,date,t.note,[[debit,value,0],["799",0,value]]);
+    }else warn(id,"Desteklenmeyen hareket türü");
+   }catch(e){warn(id,e.message);}
+  }
+  journals.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  const sums=new Map(Object.keys(accounts).map(code=>[code,{debit:0,credit:0}]));
+  for(const j of journals)for(const line of j.lines){
+   const sum=sums.get(line.code);sum.debit+=line.debit;sum.credit+=line.credit;
+  }
+  const trial=[...sums].map(([code,total])=>({
+   code,name:accounts[code].name,kind:accounts[code].kind,
+   debit:total.debit,credit:total.credit,
+   debitBalance:Math.max(0,total.debit-total.credit),
+   creditBalance:Math.max(0,total.credit-total.debit)
+  }));
+  const totalDebit=trial.reduce((n,x)=>n+x.debit,0),totalCredit=trial.reduce((n,x)=>n+x.credit,0);
+  return {journals,warnings,trial,totalDebit,totalCredit,balanced:totalDebit===totalCredit};
+ }
+ const api=Object.freeze({accounts,project});
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;
+ if(root)root.NEVISTA_LEDGER=api;
+})(typeof window!=="undefined"?window:null);
