@@ -24,7 +24,7 @@
  };
  const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)
   &&new Date(x+"T00:00:00Z").toISOString().slice(0,10)===x;
- function project({transactions=[],dues=[],legacy=[]}={}){
+ function project({transactions=[],dues=[],legacy=[],manual=[]}={}){
   const journals=[],warnings=[];
   const warn=(id,reason)=>warnings.push({id:String(id||"—"),reason});
   function entry(ref,date,description,lines){
@@ -75,6 +75,21 @@
      if(account)entry("T-"+id,date,t.note,[[debit,value,0],[account,0,value]]);
      else entry("T-"+id,date,t.note,[[debit,value,0],["799",0,value]]);
     }else warn(id,"Desteklenmeyen hareket türü");
+   }catch(e){warn(id,e.message);}
+  }
+  for(const journal of manual){
+   const id=String(journal.id||"");
+   if(!id||seen.has("manual-"+id)){warn(id,"Yevmiye kimliği tekrarlı veya boş");continue;}
+   seen.add("manual-"+id);
+   try{
+    if(!Array.isArray(journal.lines)||journal.lines.length<2||journal.lines.length>20)
+     throw Error("Yevmiye satırları 2–20 arasında olmalı.");
+    const lines=journal.lines.map(line=>[
+     String(line.code||""),
+     Number(line.debit||0),
+     Number(line.credit||0)
+    ]);
+    entry("M-"+id,journal.date,journal.note,lines);
    }catch(e){warn(id,e.message);}
   }
   journals.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
