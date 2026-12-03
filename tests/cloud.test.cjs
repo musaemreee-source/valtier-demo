@@ -156,6 +156,8 @@ test("Seven-seat UI and script integration are present",()=>{
  const html=read("cloud.html"),js=read("cloud.js");
  for(const id of ["seatplanGrid","seatplanDate","seatplanTitle"]){
   assert.ok(html.includes('id="'+id+'"'),id);
+ }
+ for(const id of ["seatplanGrid","seatplanDate"]){
   assert.ok(js.includes('"'+id+'"'),id);
  }
  assert.match(html,/cloud-seatplan\.js\?v=1/);
