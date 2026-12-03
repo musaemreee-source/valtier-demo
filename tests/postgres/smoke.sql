@@ -53,14 +53,14 @@ begin
  a:=public.nv_book_service(
   '10000000-0000-0000-0000-000000000001',
   '20000000-0000-0000-0000-000000000001',
-  '00000000-0000-0000-0000-000000000003',1,sid,'2030-01-12 14:00+03');
+  '00000000-0000-0000-0000-000000000003',1::smallint,sid,'2030-01-12 14:00+03');
  select planned_price into service_price from public.nv_appointments where id=a;
  if service_price<>500 then raise exception 'Booking price was not from service catalog'; end if;
  begin
   perform public.nv_book_service(
    '10000000-0000-0000-0000-000000000001',
    '20000000-0000-0000-0000-000000000001',
-   '00000000-0000-0000-0000-000000000004',1,sid,'2030-01-12 14:15+03');
+   '00000000-0000-0000-0000-000000000004',1::smallint,sid,'2030-01-12 14:15+03');
   raise exception 'Double chair booking unexpectedly succeeded';
  exception when exclusion_violation then null;
  end;
@@ -68,7 +68,7 @@ begin
   perform public.nv_create_appointment(
    '10000000-0000-0000-0000-000000000001',
    '20000000-0000-0000-0000-000000000001',
-   '00000000-0000-0000-0000-000000000004',2,
+   '00000000-0000-0000-0000-000000000004',2::smallint,
    'Forged Price',1,'2030-01-12 15:00+03','2030-01-12 15:30+03');
   raise exception 'Old manual-price RPC must not be callable';
  exception when insufficient_privilege then null;
