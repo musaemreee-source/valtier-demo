@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEVISTA · Bulut Yönetimi Hazırlık</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="./cloud.css?v=2">
+<link rel="stylesheet" href="./cloud.css?v=3">
 </head>
 <body>
 <header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
@@ -30,13 +30,36 @@
   <h4>Randevu oluştur</h4><label for="cloudCustomer">Müşteri</label><select id="cloudCustomer" required></select>
   <label for="cloudBarber">Usta</label><select id="cloudBarber" required></select>
   <label for="cloudChair">Koltuk</label><select id="cloudChair" required></select>
-  <label for="cloudService">Hizmet adı</label><input id="cloudService" maxlength="120" required>
-  <label for="cloudPrice">Planlanan ücret (₺)</label><input id="cloudPrice" type="number" min="0" max="9999999999" step=".01" required>
+  <label for="cloudService">Onaylı hizmet</label><select id="cloudService" required></select>
+  <p id="cloudServiceDetails" class="service-price">Hizmet seçildiğinde ücret ve süre görüntülenir.</p>
   <label for="cloudStart">Başlangıç</label><input id="cloudStart" type="datetime-local" required>
-  <label for="cloudDuration">Süre (dakika)</label><input id="cloudDuration" type="number" min="10" max="480" step="5" value="30" required>
+  
   <button id="cloudBookingSave" type="submit" class="primary">Randevuyu kaydet</button>
- </form></div><p class="muted">Planlanan ücret resepsiyon tarafından giriliyor; bu henüz merkezi fiyat kataloğuna bağlı değil. Gerçek kullanım için sunucu kontrollü fiyatlandırma gereklidir.</p>
+ </form></div><p class="muted">Hizmet ücreti ve süre onaylı katalogdan alınır. Randevu kaydedildiğinde fiyat sunucuda tekrar doğrulanır; eski randevunun kayıtlı fiyatı korunur.</p>
  </section>
+ <section id="cloudServiceAdmin" class="panel" hidden>
+  <div class="row-head"><h3>Onaylı Hizmet ve Fiyatlar</h3><span>SADECE İŞLETME SAHİBİ</span></div>
+  <p class="muted">Fiyatları yalnız işletme sahibi düzenleyebilir. Değişiklik nedeni ve önceki fiyat kaydı veritabanında saklanır.</p>
+  <div class="reception-grid">
+  <form id="cloudServiceAddForm"><h4>Yeni hizmet ekle</h4>
+   <label for="csNewName">Hizmet adı</label><input id="csNewName" maxlength="120" required>
+   <label for="csNewPrice">Satış fiyatı (₺)</label><input id="csNewPrice" type="number" min=".01" max="9999999999" step=".01" required>
+   <label for="csNewDuration">Süre (dakika)</label><input id="csNewDuration" type="number" min="10" max="480" step="5" value="30" required>
+   <button type="submit" id="csAddButton" class="primary">Hizmeti ekle</button>
+  </form>
+  <div><h4>Hizmet kataloğu</h4><div id="csList"></div></div>
+  </div>
+  <details class="service-history"><summary>Fiyat değişiklik geçmişi</summary><div id="csHistory"></div></details>
+ </section>
+ <dialog id="csEditDialog" aria-labelledby="csEditTitle"><form id="csEditForm" method="dialog">
+  <h3 id="csEditTitle">Hizmeti güncelle</h3>
+  <label for="csEditName">Hizmet</label><input id="csEditName" maxlength="120" required>
+  <label for="csEditPrice">Ücret (₺)</label><input id="csEditPrice" type="number" min=".01" max="9999999999" step=".01" required>
+  <label for="csEditDuration">Süre (dakika)</label><input id="csEditDuration" type="number" min="10" max="480" step="5" required>
+  <label for="csEditActive">Durum</label><select id="csEditActive"><option value="true">Aktif</option><option value="false">Pasif</option></select>
+  <label for="csEditReason">Değişiklik nedeni</label><input id="csEditReason" maxlength="240" minlength="2" required>
+  <div class="actions"><button type="button" id="csEditCancel">Vazgeç</button><button type="submit" id="csEditSave" class="primary">Değişiklikleri kaydet</button></div>
+ </form></dialog>
  <div class="panel"><div class="row-head"><h3>Randevular</h3><span id="cloudCount"></span></div><p class="muted">Liste, sunucu yetkileriyle filtrelenir. Usta yalnızca kendi randevularını görebilir. Henüz anlık bildirim yoktur; Yenile düğmesini kullanın.</p><div id="cloudAppointments" aria-live="polite"></div></div>
 </section>
 <dialog id="cloudReschedule" aria-labelledby="cloudRescheduleTitle"><form id="cloudRescheduleForm" method="dialog">
@@ -52,5 +75,5 @@
 </main>
 <script defer src="./cloud-config.js?v=1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script defer src="./cloud.js?v=2"></script>
+<script defer src="./cloud.js?v=3"></script>
 </body></html>
