@@ -66,7 +66,7 @@
   return old;
  }
  const project=()=>core.project({transactions:state().transactions||[],dues:state().dues||[],
-  legacy:sources(),manual:state().manualJournals||[]});
+  legacy:sources(),manual:state().manualJournals||[],invoices:state().invoiceDrafts||[]});
  function persist(lines,note,stamp,reverseOf){
   if(simulation||loadError)return notice("Simülasyon veya kayıt hatası nedeniyle fiş kaydedilemez."),false;
   const before=state().manualJournals||[];
