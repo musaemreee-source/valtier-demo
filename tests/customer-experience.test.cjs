@@ -1,0 +1,53 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+test("Customer home retains booking flow and introduces signature journey",()=>{
+ const html=read("index.html");
+ for(const id of ["heroTitle","serviceGroups","stil-danismani","hizmetler","signatureTitle"]){
+  assert.match(html,new RegExp('id="'+id+'"'));
+ }
+ assert.match(html,/class="customer-signature"/);
+ assert.match(html,/class="signature-ribbon"/);
+ assert.match(html,/class="hero-emblem"/);
+ assert.match(html,/Randevu Al/);
+ assert.match(html,/Randevu talep et|Randevu Talep Et|Randevu Al/i);
+ assert.match(html,/salonun teyidini al/i);
+ assert.ok(!html.includes("5 yıldız müşteri yorumu"));
+});
+test("Guest booking retains all four steps and clearly labels request as unconfirmed",()=>{
+ const html=read("booking.html"),js=read("booking-v2.js");
+ for(const id of ["bookingForm","categoryTabs","serviceChoices","dateStrip","timeGrid",
+  "barberSelect","guestName","guestPhone","review","summaryTotal","successBox"]){
+  assert.match(html,new RegExp('id="'+id+'"'));
+ }
+ assert.equal((html.match(/class="form-step"/g)||[]).length,4);
+ assert.match(html,/class="booking-trust"/);
+ assert.match(html,/class="summary-monogram"/);
+ assert.match(html,/salonun onayıyla kesinleşecektir/i);
+ assert.match(js,/new URLSearchParams\(location.search\)\.get\("hizmet"\)/);
+ assert.match(js,/encodeURIComponent\(message\(\)\)/);
+});
+test("Every regular service links to booking with requested service ID",()=>{
+ const site=read("site.js"),booking=read("booking-v2.js");
+ assert.match(site,/class=\\"service-select\\"|class="service-select"/);
+ assert.match(site,/booking\.html\?hizmet=/);
+ assert.match(site,/encodeURIComponent\(s.id\)/);
+ assert.match(booking,/state\.services\.add\(id\)/);
+ assert.match(booking,/available\.length\)state\.category/);
+});
+test("Luxury styles include mobile breakpoints and motion preferences",()=>{
+ const css=read("style.css");
+ for(const selector of [".customer-signature",".signature-shell",".signature-step",
+  ".booking-trust",".booking-panel-top",".summary-monogram",".site-home .service-select"]){
+  assert.ok(css.includes(selector),"Missing selector "+selector);
+ }
+ assert.match(css,/@media\(max-width:680px\)/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+});
+test("Customer-facing scripts parse without syntax errors",()=>{
+ assert.doesNotThrow(()=>new Function(read("site.js")));
+ assert.doesNotThrow(()=>new Function(read("booking-v2.js")));
+});
