@@ -22,7 +22,10 @@
  '<p id="invFeedback" role="status" aria-live="polite"></p></div>'+
  '<div class="acct-panel"><div class="ledger-heading"><h3>Belge kayıtları</h3><span id="invCount"></span></div>'+
  '<div class="invoice-filters"><label for="invFilter">Durum<select id="invFilter"><option value="all">Tümü</option><option value="draft">Taslak</option><option value="posted">Cariye işlendi</option></select></label></div>'+
- '<div id="invRegister" aria-live="polite"></div></div></div>';
+ '<div id="invRegister" aria-live="polite"></div></div></div>'+
+ '<div class="acct-panel acct-spaced"><div class="ledger-heading"><h3>Belge Bazlı Stok Hareketleri</h3><span>FİZİKİ STOK DEĞİL</span></div>'+
+ '<p class="muted">Sadece cariye işlenmiş stok kalemlerinin alış ve satış miktarları. Açılış stoku, sayım, maliyet ve depolar dahil değildir.</p>'+
+ '<div id="invStockReport"></div></div>';
  $("accounting").insertBefore(pane,$("acctFeedback"));
  const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined&&text!==null)x.textContent=String(text);if(cls)x.className=cls;return x;};
  const fmt=c=>(c/100).toLocaleString("tr-TR",{style:"currency",currency:"TRY",minimumFractionDigits:2,maximumFractionDigits:2});
@@ -33,12 +36,14 @@
   const line=el("div",null,"invoice-line");
   line.innerHTML='<label>Kalem adı<input class="inv-name" maxlength="160" required placeholder="Saç kesimi / Ürün"></label>'+
    '<label>Tür<select class="inv-kind"><option value="service">Hizmet</option><option value="stock">Stok ürünü (kayıt amaçlı)</option></select></label>'+
+   '<label>Stok kodu<input class="inv-sku" maxlength="32" placeholder="ÜRÜN-001"></label>'+
    '<label>Miktar<input class="inv-qty" type="number" min="1" max="100000" step="1" required value="1"></label>'+
    '<label>Birim fiyat ₺<input class="inv-unit" type="number" min=".01" max="999999999" step=".01" required></label>'+
    '<label>Örnek KDV<select class="inv-vat"><option value="20">%20</option><option value="10">%10</option><option value="1">%1</option><option value="0">%0</option></select></label>'+
    '<button type="button" class="inv-remove" aria-label="Kalemi kaldır">×</button>';
   line.querySelector(".inv-name").value=defaults.name||"";
   line.querySelector(".inv-kind").value=defaults.kind||"service";
+  line.querySelector(".inv-sku").value=defaults.sku||"";
   line.querySelector(".inv-qty").value=defaults.quantity||1;
   line.querySelector(".inv-unit").value=defaults.unitPrice||"";
   line.querySelector(".inv-vat").value=defaults.vatRate??20;
@@ -49,6 +54,7 @@
  function snapshot(){
   const lines=[...$("invLines").querySelectorAll(".invoice-line")].map(row=>({
    name:row.querySelector(".inv-name").value,kind:row.querySelector(".inv-kind").value,
+   sku:row.querySelector(".inv-sku").value,
    quantity:row.querySelector(".inv-qty").value,unitPrice:row.querySelector(".inv-unit").value,
    vatRate:row.querySelector(".inv-vat").value
   }));
@@ -89,6 +95,19 @@
   }
   if([...dropdown.options].some(x=>x.value===selected))dropdown.value=selected;
   const invoices=account().invoiceDrafts||[];
+  const stock=window.NEVISTA_INVOICE_STOCK.stockMovement(invoices);
+  const stockBox=$("invStockReport");stockBox.replaceChildren();
+  if(!stock.rows.length)stockBox.append(el("p","İşlenmiş stok ürünü hareketi yok.","muted"));
+  for(const item of stock.rows){
+   const row=el("div",null,"invoice-stock-row");
+   row.append(el("strong",item.sku+" · "+item.name),
+    el("span","Alış "+item.purchased+" / Satış "+item.sold+" / Net hareket "+item.net));
+   stockBox.append(row);
+  }
+  if(stock.negative.length||stock.warnings.length)
+   stockBox.append(el("p","Kontrol gerektiriyor: "+[
+    ...stock.negative.map(x=>"Negatif net hareket "+x),...stock.warnings
+   ].slice(0,8).join("; "),"invoice-stock-warning"));
   const filtered=invoices.filter(x=>$("invFilter").value==="all"||x.status===$("invFilter").value);
   $("invCount").textContent=filtered.length+" / "+invoices.length;
   const list=$("invRegister");list.replaceChildren();
@@ -145,7 +164,7 @@
    account().invoiceDrafts.push({
     ...doc,id,createdAt:now,number:"NV-IC-"+String(next).padStart(6,"0"),
     status:"draft",lines:result.lines.map(x=>({
-     name:x.name,kind:x.kind,quantity:x.quantity,unitPrice:(x.unit/100).toFixed(2),
+     name:x.name,kind:x.kind,sku:x.sku,quantity:x.quantity,unitPrice:(x.unit/100).toFixed(2),
      vatRate:x.rate,net:x.net,vat:x.vat,gross:x.gross
     })),net:result.net,vat:result.vat,gross:result.gross
    });
