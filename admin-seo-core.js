@@ -11,7 +11,7 @@
  ]);
  function parseDomain(value){
   const raw=String(value||"").trim();
-  if(!raw||/[/?#\s]/.test(raw.replace(/^https?:\/\//,"")))return null;
+  if(!raw||/\s/.test(raw))return null;
   let url;
   try{url=new URL(raw.includes("://")?raw:"https://"+raw);}
   catch{return null;}
