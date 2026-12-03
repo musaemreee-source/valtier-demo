@@ -110,7 +110,21 @@
   const totalDebit=trial.reduce((n,x)=>n+x.debit,0),totalCredit=trial.reduce((n,x)=>n+x.credit,0);
   return {journals,warnings,trial,totalDebit,totalCredit,balanced:totalDebit===totalCredit};
  }
- const api=Object.freeze({accounts,project});
+ function accountStatement(projection,code){
+  if(!accounts[code])throw Error("Hesap kodu geçersiz");
+  let running=0;
+  const rows=[];
+  for(const journal of projection.journals){
+   for(const line of journal.lines){
+    if(line.code!==code)continue;
+    running+=line.debit-line.credit;
+    rows.push({date:journal.date,reference:journal.id,
+     description:journal.description,debit:line.debit,credit:line.credit,balance:running});
+   }
+  }
+  return {code,name:accounts[code].name,rows,balance:running};
+ }
+ const api=Object.freeze({accounts,project,accountStatement});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
  if(root)root.NEVISTA_LEDGER=api;
 })(typeof window!=="undefined"?window:null);
