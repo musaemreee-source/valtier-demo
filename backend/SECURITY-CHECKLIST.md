@@ -28,6 +28,10 @@ Bu liste canlıya geçişten önce uygulanması gereken testleri açıklar. İş
 - [ ] İkinci tahsilat ve ikinci tam iade, eşzamanlı isteklerde dahi engelleniyor.
 - [ ] Gerçek ödeme yapılmadan veritabanına demo tahsilat girildiği kullanıcı arayüzünde açıkça belirtiliyor.
 - [ ] `INTEGRATION-TEST-PLAN.md` içindeki A/B/C senaryoları gerçek PostgreSQL üzerinde çalıştırıldı ve sonuçlar belgelendi.
+- [ ] `003_reception_barber_directory.sql` uygulandı; aktif personel listesi farklı salonlara sızmıyor.
+- [ ] Resepsiyonun müşteri oluşturma, randevu açma ve taşıma formları iPhone/Safari üzerinde test edildi.
+- [ ] İstemciden gönderilen hizmet fiyatı sunucu kontrollü fiyat kataloğuyla doğrulanıyor (henüz yok).
+- [ ] `INTEGRATION-TEST-PLAN.md` D1–D12 resepsiyon testleri tamamlandı.
 
 ## Operasyon / uyumluluk
 
