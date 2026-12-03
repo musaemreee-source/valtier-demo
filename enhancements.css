@@ -483,3 +483,38 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 @media(max-width:1180px){.radar-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.radar-seats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:850px){.radar-columns{grid-template-columns:1fr}.radar-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-seats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:500px){.radar-hero{min-height:190px}.radar-monogram{font-size:100px;opacity:.18;position:absolute;right:12px;top:20px}.radar-monogram span{font-size:14px;top:25px;left:26px}.radar-metrics{gap:8px}.radar-metric{padding:13px}.radar-seats{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-alert{align-items:flex-start;flex-direction:column}.radar-alert button{width:100%}}
+
+/* NEVISTA PERFORMANS ANALIZI — kural tabanli, yerel kayitlardan analitik gorunum */
+.insights-head{display:flex;align-items:start;justify-content:space-between;gap:16px;margin:16px 0 22px}
+.insights-head h2{font:400 clamp(2rem,4vw,2.85rem) Georgia,serif;color:#eadabd;margin:9px 0}
+.insights-head p,.insights-disclaimer{font-size:11px;line-height:1.8;color:#b6c1af}
+.insights-tag{font-size:10px;letter-spacing:.8px;border:1px solid #82714d;padding:9px 12px;color:#e2c88f;border-radius:6px;white-space:nowrap}
+.insights-disclaimer{background:#292e22;border-left:2px solid #cdb17e;padding:13px 15px;margin:14px 0 22px}
+.insights-filter{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:18px 0}
+.insights-filter label{display:block;font-size:10px;color:#d6bc88;margin-bottom:6px}
+.insights-filter input{min-height:43px;width:175px;margin:0}
+.insights-filter button{min-height:43px;border:1px solid #8b774d;background:#2a3525;color:#e6d1a7}
+.insights-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:19px 0}
+.insights-stat{border:1px solid #485641;background:#1a251c;border-radius:8px;padding:15px;min-width:0}
+.insights-stat span{font-size:10px;color:#afbeaa;display:block}
+.insights-stat strong{font:400 clamp(1.2rem,2.1vw,1.75rem) Georgia,serif;color:#edd7a8;display:block;margin:11px 0 5px;overflow-wrap:anywhere}
+.insights-stat small{font-size:9px;color:#acb8a6}
+.insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:15px 0}
+.insights-card{border:1px solid #45563e;border-radius:9px;background:#19241b;padding:clamp(16px,2vw,23px);min-width:0}
+.insights-title{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.insights-card h3{font:400 1.4rem Georgia,serif;color:#e8d7b3;margin:0 0 16px}
+.insights-title small{font-size:9px;color:#a9baa3}
+.insights-bar-row{display:grid;grid-template-columns:minmax(75px,120px) minmax(0,1fr) 35px;gap:9px;align-items:center;margin:13px 0}
+.insights-bar-label{font-size:10px;color:#cbd6c2;overflow-wrap:anywhere}
+.insights-track{height:10px;background:#344133;overflow:hidden;border-radius:7px}
+.insights-fill{height:100%;background:linear-gradient(90deg,#8a976b,#d7b77e);border-radius:7px}
+.insights-bar-row strong{color:#ebd4a4;font:400 1rem Georgia,serif;text-align:right}
+.insights-spaced{margin-top:16px}
+.insights-note{border-top:1px solid #3c4a37;padding:14px 0}
+.insights-note strong{color:#e8d5ac;font-size:12px}
+.insights-note p{font-size:11px;line-height:1.7;color:#b9c6b1;margin:6px 0}
+.insights-empty{padding:14px 0;color:#aab9a6;font-size:11px}
+#insightsFeedback:not(:empty){padding:12px;border-left:2px solid #cdb17d;color:#e7d4ac;background:#293124;margin:15px 0}
+@media(max-width:1120px){.insights-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.insights-grid{grid-template-columns:1fr}.insights-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.insights-head{flex-direction:column}.insights-filter>div,.insights-filter input{width:100%}.insights-filter button{flex:1}.insights-card{padding:15px}.insights-bar-row{grid-template-columns:minmax(65px,100px) minmax(0,1fr) 25px;gap:6px}}
