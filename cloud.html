@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEVISTA · Bulut Yönetimi Hazırlık</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="./cloud.css?v=9">
+<link rel="stylesheet" href="./cloud.css?v=10">
 </head>
 <body>
 <header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
@@ -77,7 +77,23 @@
    <button id="scheduleTimeOffSave" class="primary" type="submit">İzni kaydet</button>
   </form>
  </div>
- <div class="schedule-results"><div><h4>Tanımlı mesailer</h4><div id="scheduleShifts"></div></div>
+ <div class="weekly-planner">
+ <div class="weekly-heading"><div><div class="eyebrow">HAFTALIK ÇALIŞMA PLANI</div><h4>Usta Takvimi</h4></div><p>Mesai · mola · kapalı gün</p></div>
+ <div id="weeklyScheduleGrid" class="weekly-grid" aria-live="polite"><p class="muted">Personel planı sunucudan okunacak.</p></div>
+ <p class="muted">Takvim mesai ve mola kayıtlarını gösterir. İzinler tarih bazında ayrı listelenir.</p>
+</div>
+<form id="scheduleBreakForm" class="break-editor">
+ <div><div class="eyebrow">MOLA YÖNETİMİ</div><h4>Günlük Usta Molası</h4><p class="muted">Her usta ve gün için tek mola aralığı tanımlanabilir.</p></div>
+ <div class="break-fields">
+  <label for="breakBarber">Usta<select id="breakBarber" required></select></label>
+  <label for="breakWeekday">Gün<select id="breakWeekday" required><option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option><option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option></select></label>
+  <label for="breakEnabled">Mola<select id="breakEnabled"><option value="true">Mola tanımla</option><option value="false">Molayı kaldır</option></select></label>
+  <label for="breakStart">Başlangıç<input id="breakStart" type="time" value="13:00" required></label>
+  <label for="breakEnd">Bitiş<input id="breakEnd" type="time" value="14:00" required></label>
+ </div>
+ <button id="breakSave" type="submit" class="primary">Mola planını kaydet</button>
+</form>
+<div class="schedule-results"><div><h4>Tanımlı mesailer</h4><div id="scheduleShifts"></div></div>
  <div><h4>İzin kayıtları</h4><div id="scheduleTimeOff"></div></div></div>
  <p class="muted">Bu panel yalnızca test ortamı içindir. Mesai ve izin bilgileri oluşturulmadan yeni bulut randevuları kabul edilmez.</p>
 </section>
@@ -145,5 +161,5 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="./cloud-domain.js?v=1"></script>
 <script defer src="./cloud-seatplan.js?v=1"></script>
-<script defer src="./cloud.js?v=10"></script>
+<script defer src="./cloud.js?v=11"></script>
 </body></html>
