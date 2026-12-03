@@ -600,3 +600,14 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 .cari-balance{font:normal 15px/1.65 Georgia,serif;color:#e9d6ad;padding:13px 16px;border:1px solid #627454;background:#293c2b;border-radius:8px}
 #cariWarnings:not(:empty){font-size:11px;color:#ecc1a2;line-height:1.6;margin-top:15px;border-left:2px solid #b98b69;padding:11px;background:#35291f}
 @media(max-width:670px){.cari-controls{grid-template-columns:1fr}.acct-partial-input{flex:1!important;max-width:none!important}}
+
+/* NEVISTA Mikro-style read-only bank reconciliation */
+#acct-reconciliation .acct-panel{background:linear-gradient(145deg,#1f3528,#14271b)}
+#acct-reconciliation .acct-panel h3{color:#ebd8b6}
+#acct-reconciliation input[type=file],#acct-reconciliation select{width:100%;min-height:44px;padding:10px;border-radius:8px;border:1px solid #697e62;background:#15281c;color:#f1e7d0;margin:8px 0 12px}
+#acct-reconciliation label{font-size:11px;color:#e0cda1}
+#acct-reconciliation .recon-list{max-height:440px;overflow:auto}
+#acct-reconciliation .recon-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #426042;padding:12px 4px;color:#bac9b4;font-size:11px;line-height:1.5}
+#acct-reconciliation .recon-row strong{font-weight:500;color:#eedcbb;overflow-wrap:anywhere}
+#reconFeedback:not(:empty){padding:11px;border-left:2px solid #bba274;background:#26352b;color:#ebd4a8;font-size:11px;line-height:1.6}
+@media(max-width:620px){#acct-reconciliation .recon-row{align-items:flex-start;flex-direction:column}}
