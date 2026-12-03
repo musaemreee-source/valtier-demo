@@ -109,6 +109,20 @@ test("Sub-kurus amounts cannot be silently rounded into financial journals",()=>
  assert.equal(p.warnings.length,1);
  assert.match(p.warnings[0].reason,/ondalık/);
 });
+test("Muavin lists chronological debit-credit movements with cumulative balances",()=>{
+ const {accountStatement}=require("../admin-ledger-core.js");
+ const p=project({transactions:[
+  tx("1","income",600,"cash"),tx("2","expense",90,"cash"),
+  tx("3","transfer",100,"cash",{from:"cash",to:"bank"})
+ ]});
+ const acc=accountStatement(p,"100");
+ assert.equal(acc.rows.length,3);
+ assert.equal(acc.rows[0].balance,60000);
+ assert.equal(acc.rows[1].balance,51000);
+ assert.equal(acc.rows[2].balance,41000);
+ assert.equal(acc.balance,41000);
+ assert.throws(()=>accountStatement(p,"987"),/geçersiz/);
+});
 test("Ledger scripts are syntax valid, loaded in order and do not overwrite existing localStorage key",()=>{
  const repo=path.join(__dirname,"..");
  const html=fs.readFileSync(path.join(repo,"admin.html"),"utf8");
@@ -125,4 +139,6 @@ test("Ledger scripts are syntax valid, loaded in order and do not overwrite exis
  assert.match(ui,/Yevmiye & Mizan/);
  assert.match(ui,/ledgerTrialCsv/);
  assert.match(ui,/ledgerJournalCsv/);
+ assert.match(ui,/ledgerStatementCsv/);
+ assert.match(ui,/accountStatement/);
 });
