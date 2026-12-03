@@ -30,9 +30,9 @@
  const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);if(cls)el.className=cls;return el;};
  const contactName=id=>state().contacts.find(x=>x.id===id)?.name||"Bilinmeyen cari";
  const sources=()=>{
-  const jobs=db.jobs.filter(j=>["paid","refunded"].includes(j.status)&&j.paidAt).map(j=>({id:"paid-"+j.id,date:localDay(j.paidAt),type:"income",amount:Number(j.total??j.price??0),account:j.method==="Nakit"?"cash":j.method==="Havale"?"bank":"card",note:(j.serviceName||"Hizmet")+" · #"+j.id,source:"Otomatik tahsilat"}));
-  const refunds=db.jobs.filter(j=>j.status==="refunded"&&j.refundedAt).map(j=>({id:"refund-"+j.id,date:localDay(j.refundedAt),type:"expense",amount:Number(j.total??j.price??0),account:j.method==="Nakit"?"cash":j.method==="Havale"?"bank":"card",note:"İade · #"+j.id,source:"Otomatik iade"}));
-  const oldExpenses=(db.expenses||[]).filter(e=>e.at).map(e=>({id:"expense-"+e.id,date:localDay(e.at),type:"expense",amount:Number(e.amount||0),account:"cash",note:e.name||"Eski gider",source:"Eski gider (hesap bilinmiyor)"}));
+  const jobs=db.jobs.filter(j=>["paid","refunded"].includes(j.status)&&j.paidAt).map(j=>({id:"paid-"+j.id,date:localDay(j.paidAt),type:"income",amount:Number(j.total??j.price??0),account:j.method==="Nakit"?"cash":j.method==="Havale"?"bank":j.method==="Kart"?"card":"unknown",note:(j.serviceName||"Hizmet")+" · #"+j.id,source:"Otomatik tahsilat"}));
+  const refunds=db.jobs.filter(j=>j.status==="refunded"&&j.refundedAt).map(j=>({id:"refund-"+j.id,date:localDay(j.refundedAt),type:"expense",amount:Number(j.total??j.price??0),account:j.method==="Nakit"?"cash":j.method==="Havale"?"bank":j.method==="Kart"?"card":"unknown",note:"İade · #"+j.id,source:"Otomatik iade"}));
+  const oldExpenses=(db.expenses||[]).filter(e=>e.at).map(e=>({id:"expense-"+e.id,date:localDay(e.at),type:"expense",amount:Number(e.amount||0),account:"unknown",note:e.name||"Eski gider",source:"Eski gider (hesap bilinmiyor)"}));
   return [...jobs,...refunds,...oldExpenses].filter(x=>x.date&&Number.isFinite(x.amount));
  };
  const movements=()=>[...sources(),...state().transactions];
@@ -72,7 +72,7 @@
  };
  function txnRow(t){
   const a=create("article",undefined,"acct-entry"),title=t.type==="transfer"?"Transfer":t.type==="income"?"Gelir":"Gider";
-  a.append(create("strong",title+" · "+fmt(t.amount)),create("p",t.date+" · "+t.note),create("small",t.type==="transfer"?channels[t.from]+" → "+channels[t.to]:(channels[t.account]||"Hesap")+" · "+(t.source||t.category||"Manuel")));
+  a.append(create("strong",title+" · "+fmt(t.amount)),create("p",t.date+" · "+t.note),create("small",t.type==="transfer"?channels[t.from]+" → "+channels[t.to]:(channels[t.account]||"Hesap belirtilmemiş")+" · "+(t.source||t.category||"Manuel")));
   if(!t.source&&!t.dueId){
    const del=create("button","Sil","acct-delete");del.type="button";
    del.onclick=()=>{if(confirm("Bu finans hareketi silinsin mi?"))persist(()=>{const idx=state().transactions.findIndex(x=>x.id===t.id);if(idx>=0)state().transactions.splice(idx,1);});};
@@ -104,7 +104,7 @@
   const dueNext=open.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
   list($("acctNextDues"),dueNext,d=>{const e=create("article",undefined,"acct-entry");e.append(create("b",contactName(d.contactId)),create("p",d.dueDate+" · "+fmt(d.amount)));return e;},"Yaklaşan vade bulunmuyor.");
   const balance={cash:0,card:0,bank:0};
-  rows.forEach(t=>{if(t.type==="transfer"){balance[t.from]-=t.amount;balance[t.to]+=t.amount;}else balance[t.account]+=(t.type==="income"?1:-1)*t.amount;});
+  rows.forEach(t=>{if(t.type==="transfer"){balance[t.from]-=t.amount;balance[t.to]+=t.amount;}else if(Object.hasOwn(balance,t.account))balance[t.account]+=(t.type==="income"?1:-1)*t.amount;});
   const accounts=$("acctAccounts");accounts.replaceChildren();
   Object.entries(channels).forEach(([key,label])=>{const row=create("div",undefined,"acct-balance");row.append(create("span",label),create("strong",fmt(balance[key])));accounts.append(row);});
   const filter=$("amFilter").value;
