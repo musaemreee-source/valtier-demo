@@ -47,7 +47,7 @@ $("mastersGrid").innerHTML=cfg.masters.map(m=>{
  const initial=(m.name||"").trim().charAt(0).toLocaleUpperCase("tr-TR");
  const portrait=m.photo?photo(m.photo,m.name):'<div class="master-monogram" aria-label="'+esc(m.name)+'">'+esc(initial)+'</div>';
  const details=[m.experience,m.expertise].filter(x=>typeof x==="string"&&x.trim()).join(" · ");
- return '<article class="master-card"><div class="master-photo">'+portrait+'</div><h3>'+esc(m.name)+'</h3>'+(details?'<small>'+esc(details)+'</small>':"")+'</article>';
+ return '<article class="master-card master-card--editorial"><div class="master-photo">'+portrait+'<span class="master-photo-label">NEVISTA / USTA PROFİLİ</span></div><div class="master-card-body"><span class="eyebrow">USTALIK & ÖZEN</span><h3>'+esc(m.name)+'</h3>'+(details?'<p class="master-specialty">'+esc(details)+'</p>':'')+'<a class="master-booking" href="./booking.html?usta='+encodeURIComponent(m.name)+'" aria-label="'+esc(m.name)+' için randevu talep et">Bu ustayı seç <span aria-hidden="true">↗</span></a></div></article>';
 }).join("");
 $("galleryGrid").innerHTML=cfg.gallery.map(g=>'<article class="gallery-card"><div class="gallery-images"><div class="gallery-image">'+(g.before?photo(g.before,"Önceki kesim"):"")+'<span>ÖNCE</span></div><div class="gallery-image">'+(g.after?photo(g.after,"Sonraki kesim"):"")+'<span>SONRA</span></div></div><p>'+esc(g.title)+'</p></article>').join("");
 const reviews=cfg.reviews.filter(r=>r.consent===true);
