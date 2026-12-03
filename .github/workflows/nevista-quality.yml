@@ -35,6 +35,7 @@ jobs:
           node --check admin-reconciliation-core.js
           node --check admin-reconciliation.js
           node --check admin-invoice-core.js
+          node --check admin-invoice-stock.js
           node --check admin-invoices.js
           node --check admin-seo-core.js
           node --check admin-seo.js
