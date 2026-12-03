@@ -53,3 +53,28 @@ test("Planner explicitly labels estimates and keeps phone/person data out of loc
  assert.match(css,/\.service-plan/);
  assert.match(css,/@media\(max-width:720px\)/);
 });
+
+test("Turkish locale catalog filtering searches service names, descriptions and category",()=>{
+ const services=[
+  {id:"sac",name:"Saç Kesimi",description:"Klasik",category:"Saç & Sakal"},
+  {id:"cilt",name:"Cilt Bakımı",description:"Yüz bakımı",category:"Bakım"},
+  {id:"vip",name:"VIP Bakım",description:"Özel gün",category:"Özel Günler"}
+ ];
+ assert.deepEqual(planner.filterCatalog(services,{query:"SAÇ"}).map(x=>x.id),["sac"]);
+ assert.deepEqual(planner.filterCatalog(services,{query:"yüz"}).map(x=>x.id),["cilt"]);
+ assert.deepEqual(planner.filterCatalog(services,{category:"Bakım"}).map(x=>x.id),["cilt"]);
+ assert.deepEqual(planner.filterCatalog(services,{category:"Bakım",query:"vip"}),[]);
+ assert.equal(planner.filterCatalog(services).length,3);
+});
+test("Desktop catalog has real search/filter controls and sticky active plan",()=>{
+ const html=read("index.html"),ui=read("customer-service-plan-ui.js"),css=read("style.css");
+ for(const id of ["serviceSearch","serviceFilters","serviceSearchStatus","serviceGroups","servicePlan"])
+  assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/class="service-workspace"/);
+ assert.match(html,/data-service-category="Saç & Sakal"/);
+ assert.match(ui,/api\.filterCatalog/);
+ assert.match(ui,/function updateServiceCatalog\(/);
+ assert.match(ui,/group\.hidden=groupVisible===0/);
+ assert.match(css,/\.service-workspace \.service-plan\{position:sticky/);
+ assert.match(css,/@media\(max-width:480px\)/);
+});
