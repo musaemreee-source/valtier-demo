@@ -77,6 +77,34 @@ begin
  end;
 end $$;
 
+-- Weekly lunch breaks block overlapping bookings, including partial overlaps.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $
+declare svc uuid; wd smallint;
+begin
+ select id into svc from public.nv_services where salon_id='10000000-0000-0000-0000-000000000001' limit 1;
+ wd:=extract(dow from '2030-01-12 13:00+03'::timestamptz at time zone 'Europe/Istanbul')::smallint;
+ perform public.nv_set_barber_break('10000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000003',wd,'13:00'::time,'14:00'::time,true);
+ begin
+  perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
+   '20000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000003',3::smallint,svc,'2030-01-12 12:45+03'::timestamptz);
+  raise exception 'Overlapping lunch-break booking unexpectedly succeeded';
+ exception when check_violation then null;
+ end;
+ -- A non-overlapping appointment exactly at break end is allowed.
+ perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
+   '20000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000003',3::smallint,svc,'2030-01-12 14:00+03'::timestamptz);
+ begin
+  perform public.nv_set_barber_break('10000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000003',wd,'14:00'::time,'14:30'::time,true);
+  raise exception 'Conflicting lunch-break edit unexpectedly succeeded';
+ exception when check_violation then null;
+ end;
+end $;
+
 -- Reception A may book approved service with SERVER price, not arbitrary client price.
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
 do $$
