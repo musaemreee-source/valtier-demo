@@ -16,11 +16,13 @@
   const waiting=new Map((db.waitlist||[]).map(w=>[String(w.id),{status:w.status,jobId:w.jobId}]));
   return {jobs,waiting,expenses:(db.expenses||[]).length};
  };
- let prior=snapshot();
+ let prior=snapshot(),previousDb=db;
  const add=(events,action,details,recordId="",customer="")=>events.push({id:(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),at:new Date().toISOString(),action,details:String(details).slice(0,300),recordId:String(recordId),customer:String(customer).slice(0,100),source:"Bu cihaz"});
  const originalSave=save;
  save=function(){
   if(loadError)return originalSave();
+  if(db!==previousDb){previousDb=db;prior=snapshot();}
+  if(simulation){prior=snapshot();return originalSave();}
   const current=snapshot(),events=[];
   for(const job of db.jobs){
    const old=prior.jobs.get(String(job.id));
