@@ -284,3 +284,24 @@ main{margin:0;padding:0 17px 24px;max-width:none}
  body.sc-printing .sc-metrics{grid-template-columns:repeat(4,1fr)}
  body.sc-printing .sc-event{break-inside:avoid}
 }
+
+/* NEVISTA Resepsiyon Talep Karşılama */
+.intake-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:14px 0 24px}
+.intake-heading h2{font:400 clamp(2rem,4vw,2.7rem) Georgia,serif;color:#eddec1;margin:10px 0}
+.intake-heading p,.intake-disclaimer{font-size:11px;color:#abb7a4;line-height:1.75}
+.intake-label{border:1px solid #827047;border-radius:5px;color:#dec58b;padding:10px 13px;font-size:10px;white-space:nowrap}
+.intake-disclaimer{border-left:2px solid #cfb581;background:#28291e;padding:14px;margin:16px 0 24px}
+.intake-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.intake-panel{min-width:0;border:1px solid #3a4935;border-radius:9px;background:#181f18;padding:22px}
+.intake-panel h3{font:400 1.4rem Georgia,serif;color:#e3d0a8;margin:0 0 20px}
+.intake-panel label{display:block;font-size:11px;color:#cfbd90;margin:14px 0 6px}
+.intake-panel textarea,.intake-panel input,.intake-panel select{width:100%;max-width:100%;margin:0;background:#111911;color:#e8ecdf;border:1px solid #505d43;border-radius:6px;padding:12px}
+.intake-panel textarea{font:12px/1.7 ui-monospace,Consolas,monospace;resize:vertical;min-height:200px}
+.intake-panel button[type=submit]{width:100%;margin-top:20px}
+.intake-buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.intake-buttons button{border:1px solid #736445;background:#272d22;color:#ead9b3}
+.intake-buttons button.primary{background:#cfb581;color:#20241a}
+.intake-warning{padding:12px 14px;border:1px solid #c79b64;background:#433525;color:#f3d5ad;font-size:11px;line-height:1.6}
+#intakeFeedback:not(:empty){padding:14px;border-left:2px solid #ceb27d;background:#262f22;color:#ead9b5;margin:20px 0}
+@media(max-width:800px){.intake-columns{grid-template-columns:1fr}}
+@media(max-width:500px){.intake-heading{flex-direction:column}.intake-panel{padding:16px}.intake-buttons button{flex:1}}
