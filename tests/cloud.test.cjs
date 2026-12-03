@@ -192,5 +192,5 @@ test("Premium weekly schedule and breaks are visible and checked by SQL",()=>{
  assert.match(sql,/create table if not exists public\.nv_barber_breaks/);
  assert.match(sql,/create or replace function public\.nv_assert_barber_available/);
  assert.match(sql,/Usta mola saatinde/);
- assert.match(sql,/pg_catalog/);
+ assert.match(sql,/public\.nv_barber_schedule_lock/);
 });
