@@ -44,8 +44,9 @@
    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
    publicPages.map(p=>'  <url><loc>'+base+(p.path==="/"?"/":p.path)+'</loc></url>').join("\n")+
    '\n</urlset>\n';
-  const robots=['User-agent: *','Allow: /','Disallow: /admin.html','Disallow: /cloud.html','Disallow: /archive.html',
-   'Disallow: /passport.html','','Sitemap: '+base+'/sitemap.xml',''].join("\n");
+  // Sensitive/private pages use noindex HTML meta; robots must not block crawlers
+  // from reading those meta tags. Authorization is separate from SEO directives.
+  const robots=['User-agent: *','Allow: /','','Sitemap: '+base+'/sitemap.xml',''].join("\n");
   const canonical=publicPages.map(p=>({
    path:p.path,canonical:base+(p.path==="/"?"/":p.path)
   }));
