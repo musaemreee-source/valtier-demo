@@ -11,6 +11,21 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 - `INTEGRATION-TEST-PLAN.md`: gerçek PostgreSQL/Supabase test ortamı için kullanıcı rolleri, eşzamanlı randevu, ödeme ve iade senaryoları.
 - `SECURITY-CHECKLIST.md`: kurulum ve yayına alma kontrolleri.
 
+## Bulut pilot arayüzü (bağımsız)
+
+Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.js` eklendi. Mevcut `admin.html` yerel demosu değiştirilmedi.
+
+- Pilot bağlantı: `https://musaemreee-source.github.io/valtier-demo/cloud.html`
+- `cloud-config.js` içindeki `supabaseUrl` ile `publishableKey` sadece **test projesinin herkese açık** değerleriyle doldurulabilir.
+- `service_role`, `sb_secret_...`, veritabanı bağlantı parolası, kullanıcı şifresi veya JWT **asla** GitHub'a ya da tarayıcı dosyasına yazılmamalı.
+- Önce migrasyonlar test Supabase projesinde uygulanmalı; Auth kullanıcıları ve `nv_memberships` kayıtları sunucu tarafından oluşturulmalı.
+- Test rollerinin doğrulamasından önce gerçek müşteri kaydı kullanmayın.
+- Bulut pilot, usta/rol izinli randevuları Supabase RLS üzerinden okur; rolüne göre durum değiştirmeyi, kasa için **demo** tahsilat/tam iade kaydını sunucudaki RPC'lerle dener.
+- Henüz müşteri oluşturma, yeni randevu oluşturma, yeniden planlama arayüzü, gerçek ödeme, canlı anlık abonelik veya mevcut localStorage kayıtlarını aktarma yok.
+- Supabase JS v2 tarayıcı UMD paketi yüklenemezse giriş yerine bağlantı uyarısı görülür. Üretim öncesi bağımlılık sürümü sabitlenmeli, saldırı/CSP ve gerçek tarayıcı testleri tamamlanmalıdır.
+
+**Kurulum yoksa:** Ekran "Bağlantı henüz kurulmadı" mesajını gösterir; sahte bir oturum oluşturmaz.
+
 ## Öngörülen işleyiş
 
 1. **İşletme sahibi** personele uygun yetki verir.
