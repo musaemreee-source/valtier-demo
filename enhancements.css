@@ -518,3 +518,39 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 @media(max-width:1120px){.insights-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.insights-grid{grid-template-columns:1fr}.insights-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.insights-head{flex-direction:column}.insights-filter>div,.insights-filter input{width:100%}.insights-filter button{flex:1}.insights-card{padding:15px}.insights-bar-row{grid-template-columns:minmax(65px,100px) minmax(0,1fr) 25px;gap:6px}}
+
+/* NEVISTA Muhasebe Merkezi: premium çift taraflı yevmiye ve mizan */
+.ledger-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:30px;border:1px solid #8e78548f;background:linear-gradient(130deg,#26372b,#14251a 72%);border-radius:14px;margin-bottom:18px;box-shadow:0 16px 42px #080e093b}
+.ledger-hero h3{font:normal clamp(1.65rem,3.1vw,2.5rem)/1.23 Georgia,serif;color:#eee0c1;margin:11px 0}
+.ledger-hero p{font-size:12px;line-height:1.7;color:#b9cbb5;margin:0}
+.ledger-hero>span{font-size:9px;letter-spacing:.65px;color:#e3d0a4;border:1px solid #937b4c;border-radius:24px;padding:9px 12px;white-space:nowrap}
+.ledger-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.ledger-metric{display:flex;flex-direction:column;gap:9px;background:#1e3023;border:1px solid #53664f;border-radius:10px;padding:18px 15px;min-height:122px;min-width:0}
+.ledger-metric small{font-size:10px;color:#b9c9ae}
+.ledger-metric strong{font:normal clamp(1.25rem,2.3vw,1.7rem) Georgia,serif;color:#ecd6a6;overflow-wrap:anywhere}
+.ledger-metric span{font-size:9px;color:#aebda7}
+.ledger-caution{font-size:11px;line-height:1.8;padding:15px 18px;background:#302f22;border-left:2px solid #bea576;color:#d9d3b8;margin:0 0 18px}
+.ledger-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.ledger-heading h3{margin:0}
+.ledger-heading button{min-height:36px;border:1px solid #bba374;background:#2b3a2c;color:#f1ddb6;border-radius:7px;padding:8px 11px;font-size:11px}
+.ledger-scroll{max-height:490px;overflow:auto;border:1px solid #42563e;border-radius:9px;scrollbar-color:#a28d64 #1a2e21}
+.ledger-table{width:100%;border-collapse:collapse;min-width:585px;font-size:10px;text-align:left}
+.ledger-table thead{position:sticky;top:0;background:#304532;z-index:1}
+.ledger-table th{white-space:nowrap;font-weight:600;color:#efdaaf;padding:11px 9px;border-bottom:1px solid #586c54}
+.ledger-table td{color:#bfd0b7;padding:10px 9px;border-bottom:1px solid #304632;font-variant-numeric:tabular-nums}
+.ledger-table td:first-child{color:#e9d7b3;min-width:140px}
+.ledger-table tr:last-child td{border:0}
+.ledger-controls{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 15px}
+.ledger-controls label{flex:1;min-width:165px}
+.ledger-controls input,.ledger-controls select{margin-top:7px}
+.ledger-voucher{padding:16px 14px;margin:10px 0;background:#223528;border:1px solid #456346;border-radius:9px}
+.ledger-voucher>strong{display:block;color:#e8d2a6;font-size:11px;overflow-wrap:anywhere}
+.ledger-voucher p{font-size:12px;color:#d2dcc6;margin:9px 0}
+.ledger-voucher small{display:block;padding:5px 0;font-size:10px;color:#b7cbaa;overflow-wrap:anywhere}
+.ledger-reverse{margin-top:10px;border:1px solid #987a55;border-radius:6px;background:#393a29;color:#e9d3a5;font-size:11px;padding:10px 12px}
+.ledger-issues{margin:18px 0;border:1px solid #63533d;background:#27291f;border-radius:9px;padding:11px 17px}
+.ledger-issues summary{font-size:12px;color:#ecd5aa}
+.ledger-issue{padding:9px 0;border-top:1px solid #4f4735;color:#e5cbb6;font-size:11px}
+#ledgerNotice:not(:empty){border-left:2px solid #ddbc7e;background:#293323;padding:13px;color:#eedbb6;font-size:12px}
+@media(max-width:1150px){.ledger-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.ledger-hero{flex-direction:column;padding:20px}.ledger-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ledger-metric{padding:12px;min-height:110px}}
