@@ -73,7 +73,8 @@
     }else if(t.type==="expense"){
      const debit=t.source==="Otomatik iade"?"610":"770";
      if(account)entry("T-"+id,date,t.note,[[debit,value,0],[account,0,value]]);
-     else entry("T-"+id,date,t.note,[[debit,value,0],["799",0,value]]);
+     else {entry("T-"+id,date,t.note,[[debit,value,0],["799",0,value]]);
+      warn(id,"Ödeme kanalı bilinmiyor: 799 kontrol hesabına alındı, banka/kasa ataması yapılmadı");}
     }else warn(id,"Desteklenmeyen hareket türü");
    }catch(e){warn(id,e.message);}
   }
