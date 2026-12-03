@@ -51,6 +51,15 @@
    }catch(e){warn(due.id,e.message);}
   }
   const dueMap=new Map(dues.map(d=>[d.id,d]));
+  for(const due of dues){
+   try{
+    const info=dueSettlement(due,transactions);
+    if(info.overpaid)warn(due.id,"Cari tahsilat / ödeme toplamı tahakkuku aşıyor");
+    if(info.invalid.length)warn(due.id,"Cari ödeme türü veya tutarı geçersiz");
+    if(info.inconsistentClosed)warn(due.id,"Eski cari kapatma kaydı ile ödeme hareketleri mutabık değil");
+   }catch(e){warn(due.id,"Cari bakiye denetimi yapılamadı: "+e.message);}
+  }
+
   const all=[...legacy,...transactions];
   const seen=new Set();
   for(const t of all){
