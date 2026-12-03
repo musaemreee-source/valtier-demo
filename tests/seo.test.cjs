@@ -57,5 +57,5 @@ test("Admin SEO scripts load in order and do not claim live Search Console data"
  assert.doesNotThrow(()=>new Function(ui));
  assert.match(ui,/SEO Operasyon Merkezi/);
  assert.match(ui,/YAYIN HAZIRLIĞI/);
- assert.match(ui,/siteye otomatik uygulanmaz/i);
+ assert.match(ui,/web sitesine otomatik uygulanmaz/i);
 });
