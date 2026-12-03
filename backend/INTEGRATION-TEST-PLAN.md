@@ -78,6 +78,25 @@ Content-Type: application/json
 {"p_appointment":"<UUID>","p_new_barber":"<BARBER_UUID>","p_new_chair":2,"p_new_start":"2027-01-13T14:00:00+03:00","p_new_end":"2027-01-13T14:30:00+03:00"}
 ```
 
+## 4. Bulut resepsiyon pilotu (003 migrasyonu)
+
+| Test | İşlem | Beklenen |
+| --- | --- | --- |
+| D1 | Resepsiyon `nv_list_active_barbers` çağırır | Yalnız kendi salonundaki aktif ustalar döner |
+| D2 | Kasa veya usta `nv_list_active_barbers` çağırır | Boş liste |
+| D3 | Başka salondaki resepsiyon Salon A usta listesini ister | Boş liste |
+| D4 | Resepsiyon RLS üzerinden aynı salona test müşterisi ekler | Kayıt kabul |
+| D5 | Usta veya kasa müşteri oluşturmaya çalışır | RLS engeller |
+| D6 | Resepsiyon yetkili müşteri / usta / saat / koltukla randevu açar | Sunucu onaylar; kayıt görünür |
+| D7 | İki farklı tarayıcı aynı koltuğa aynı anda kayıt açar | Veritabanı yalnız birini kabul eder |
+| D8 | Resepsiyon dolu koltuğa randevu taşır | PostgreSQL çakışma hatası; eski saat korunur |
+| D9 | Başka salondan müşteri kimliği kullanır | RPC reddeder |
+| D10 | Resepsiyon yerel cihaz saat dilimi İstanbul dışında iken randevu açar | Tarih/saat İstanbul saati olarak doğru kaydedilir |
+| D11 | Bulut yapılandırması boş | Giriş açılmaz; kurulum uyarısı çıkar |
+| D12 | Eski `admin.html` ekranına dönülür | Önceki `localStorage` demo kayıtları değişmemiştir |
+
+**Yayın engeli:** Resepsiyon pilotunda planlanan hizmet ücreti hâlâ istemci girdisidir. Gerçek işletmeye geçmeden önce sunucuda yetkili hizmet/fiyat kataloğu uygulanmalı.
+
 ## Yayın öncesi engeller
 
 - Bu testleri **gerçek PostgreSQL üzerinde çalıştırıp** sonuçlarını belgeleyin.
