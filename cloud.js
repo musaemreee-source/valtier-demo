@@ -276,6 +276,36 @@
     actions.append(move);
    }
    if(canManage(member)&&["booked","arrived"].includes(job.status)){
+    const cancel=make("button","İptal et");
+    cancel.type="button";
+    cancel.onclick=async()=>{
+     const reason=prompt("İptal nedeni (en az 2 karakter):");
+     if(reason===null)return;
+     const clean=reason.trim();
+     if(clean.length<2||clean.length>500)return status("İptal nedeni 2–500 karakter olmalı.");
+     if(!confirm("Bu randevu iptal edilsin mi? İşlem geçmişe kaydedilir."))return;
+     busy(cancel,true);
+     try{
+      const res=await client.rpc("nv_set_appointment_status",{p_appointment:job.id,p_status:"cancelled",p_reason:clean});
+      if(!fail(res.error,"Randevu iptal edilemedi.")){status("Randevu iptal edildi.");await safeRefresh();}
+     }finally{busy(cancel,false);}
+    };
+    actions.append(cancel);
+   }
+   if(canManage(member)&&job.status==="booked"){
+    const noShow=make("button","Gelmedi");
+    noShow.type="button";
+    noShow.onclick=async()=>{
+     if(!confirm("Müşteri GELMEDİ olarak işaretlensin mi?"))return;
+     busy(noShow,true);
+     try{
+      const res=await client.rpc("nv_set_appointment_status",{p_appointment:job.id,p_status:"noshow",p_reason:null});
+      if(!fail(res.error,"Gelmedi işlemi kaydedilemedi.")){status("Randevu gelmedi olarak kaydedildi.");await safeRefresh();}
+     }finally{busy(noShow,false);}
+    };
+    actions.append(noShow);
+   }
+   if(canManage(member)&&["booked","arrived"].includes(job.status)){
     const edit=make("button","Saat / koltuk değiştir");
     edit.onclick=()=>{
      editing=job;const start=new Date(job.starts_at),end=new Date(job.ends_at);
