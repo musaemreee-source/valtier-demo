@@ -258,6 +258,47 @@
   if(last)last.textContent="Son okuma: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());
   renderAppointmentView(rows,member);
  }
+ function renderSeatPlan(rows,member){
+  const grid=$("seatplanGrid");if(!grid||!salon||!member||salon.id!==member.salon_id)return;
+  grid.replaceChildren();
+  const seats=window.NEVISTA_SEATPLAN.seatPlan(rows,salon.chair_count,Date.now());
+  const chairTotal=Number(salon.chair_count);
+  $("seatplanDate").textContent=String(chairTotal)+" koltuk · İstanbul saati "+
+    new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(new Date());
+  if(!seats.length){grid.append(make("p","Salon koltuk bilgisi bulunamadı.","muted"));return;}
+  const hour=value=>new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
+  for(const seat of seats){
+   const card=make("button",null,"seat-card "+seat.state);
+   card.type="button";
+   card.setAttribute("aria-label","Koltuk "+seat.chair+"; "+(seat.active?"Planlı randevu saati içinde":seat.next?"Sırada randevu var":"Görünür randevu yok")+". Randevuları göster.");
+   const top=make("div",null,"seat-top");
+   top.append(make("span","KOLTUK "+String(seat.chair).padStart(2,"0"),"seat-index"),
+    make("span",seat.active?"SAATİ İÇİNDE":seat.next?"SIRADA":"KAYIT YOK","seat-state"));
+   const visual=make("div",null,"seat-visual");
+   const chairSymbol=make("span","✂","seat-symbol");chairSymbol.setAttribute("aria-hidden","true");
+   visual.append(chairSymbol);
+   const info=make("div",null,"seat-info");
+   const current=seat.active||seat.next;
+   info.append(make("strong",current?current.service_name:"Görünür randevu yok"));
+   info.append(make("p",seat.active?
+    hour(seat.active.starts_at)+"–"+hour(seat.active.ends_at)+" · "+(statuses[seat.active.status]||seat.active.status):
+    seat.next?"Sıradaki: "+hour(seat.next.starts_at):"Uygunluk teyidi gerekli"));
+   if(seat.active&&seat.next){
+    info.append(make("small","Sonraki: "+hour(seat.next.starts_at)+" · "+seat.next.service_name));
+   }
+   const foot=make("div",null,"seat-foot");
+   foot.append(make("span",current?"Randevu kayıtlarına göre":"Yetkili kayıt görünmüyor"));
+   foot.append(make("span","GÖR →","seat-see"));
+   card.append(top,visual,info,foot);
+   card.onclick=()=>{
+    $("appointmentSearch").value="koltuk "+seat.chair;
+    $("appointmentFilter").value="all";
+    renderAppointmentView(appointmentRows,selectedMember());
+    $("appointmentsTitle").scrollIntoView({behavior:"smooth",block:"start"});
+   };
+   grid.append(card);
+  }
+ }
  function renderAppointmentView(rows,member){
   if(!member||member.salon_id!==appointmentSalonId)return;
   const currentDay=istanbulInput(new Date()).slice(0,10);
@@ -269,6 +310,7 @@
   $("metricActive").textContent=String(today.filter(j=>j.status==="active").length);
   $("metricCompleted").textContent=String(today.filter(j=>completedStatuses.includes(j.status)).length);
   $("operationDate").textContent=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"full"}).format(new Date());
+  renderSeatPlan(rows,member);
   const filter=$("appointmentFilter").value;
   const query=$("appointmentSearch").value.trim().toLocaleLowerCase("tr-TR");
   const view=rows.filter(job=>{
