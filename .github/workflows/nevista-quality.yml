@@ -37,6 +37,8 @@ jobs:
           node --check admin-invoice-core.js
           node --check admin-invoice-stock.js
           node --check admin-invoices.js
+          node --check admin-stock-core.js
+          node --check admin-stock.js
           node --check admin-seo-core.js
           node --check admin-seo.js
           node --check admin-radar.js
