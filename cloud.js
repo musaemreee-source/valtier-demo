@@ -90,13 +90,16 @@
   const options=activeBarbers.map(b=>({value:b.user_id,label:b.display_name}));
   setOptions($("scheduleBarber"),options,"Usta seçin");
   setOptions($("timeOffBarber"),options,"Usta seçin");
-  const [shifts,leave]=await Promise.all([
+  setOptions($("breakBarber"),options,"Usta seçin");
+  const [shifts,leave,breaks]=await Promise.all([
    client.from("nv_barber_shifts").select("barber_id,weekday,start_time,end_time").eq("salon_id",member.salon_id).order("weekday").limit(150),
-   client.from("nv_barber_time_off").select("barber_id,off_from,off_through,reason").eq("salon_id",member.salon_id).order("off_from",{ascending:false}).limit(100)
+   client.from("nv_barber_time_off").select("barber_id,off_from,off_through,reason").eq("salon_id",member.salon_id).order("off_from",{ascending:false}).limit(100),
+   client.from("nv_barber_breaks").select("barber_id,weekday,break_start,break_end").eq("salon_id",member.salon_id).order("weekday").limit(150)
   ]);
   if(selectedMember()?.salon_id!==member.salon_id)return;
   if(fail(shifts.error,"Mesai kayıtları okunamadı. 007 migrasyonunu kontrol edin."))return;
   if(fail(leave.error,"İzin kayıtları okunamadı. 007 migrasyonunu kontrol edin."))return;
+  if(fail(breaks.error,"Mola kayıtları okunamadı. 008 migrasyonunu kontrol edin."))return;
   const names=new Map(activeBarbers.map(b=>[b.user_id,b.display_name]));
   const draw=(id,rows,toLabel)=>{
    const wrap=$(id);wrap.replaceChildren();
@@ -110,6 +113,25 @@
   };
   draw("scheduleShifts",shifts.data||[],v=>weekdayNames[v.weekday]+" · "+v.start_time.slice(0,5)+"–"+v.end_time.slice(0,5));
   draw("scheduleTimeOff",leave.data||[],v=>v.off_from+" – "+v.off_through+" · "+v.reason);
+  const grid=$("weeklyScheduleGrid");grid.replaceChildren();
+  const shiftsByKey=new Map((shifts.data||[]).map(v=>[v.barber_id+"-"+v.weekday,v]));
+  const breaksByKey=new Map((breaks.data||[]).map(v=>[v.barber_id+"-"+v.weekday,v]));
+  for(const b of activeBarbers){
+   const person=make("div",null,"weekly-person");
+   person.append(make("strong",b.display_name),make("small","Haftalık plan"));
+   grid.append(person);
+   for(const day of [1,2,3,4,5,6,0]){
+    const key=b.user_id+"-"+day,shift=shiftsByKey.get(key),pause=breaksByKey.get(key);
+    const cell=make("div",null,"weekly-day "+(shift?"scheduled":"day-off"));
+    cell.append(make("span",weekdayNames[day],"day-title"));
+    if(shift){
+     cell.append(make("strong",shift.start_time.slice(0,5)+"–"+shift.end_time.slice(0,5)));
+     if(pause)cell.append(make("small","Mola "+pause.break_start.slice(0,5)+"–"+pause.break_end.slice(0,5),"break-label"));
+    }else cell.append(make("strong","Kapalı"));
+    grid.append(cell);
+   }
+  }
+  if(!activeBarbers.length)grid.append(make("p","Aktif usta bulunamadı.","muted"));
  }
  async function loadReception(){
   const member=selectedMember(),allowed=canManage(member);
@@ -588,6 +610,25 @@
   $("cloudReschedule").close();editing=null;status("Randevu yeni saatine taşındı.");await loadAppointments();
  };
  $("healthRun").onclick=runHealth;
+ $("scheduleBreakForm").onsubmit=async e=>{
+  e.preventDefault();
+  const member=selectedMember();
+  if(member?.role!=="owner"||salon?.id!==member.salon_id)return status("Mola düzenleme yetkiniz yok.");
+  const barber=$("breakBarber").value,weekday=Number($("breakWeekday").value);
+  const enabled=$("breakEnabled").value==="true",start=$("breakStart").value,end=$("breakEnd").value;
+  if(!barber||!Number.isInteger(weekday)||weekday<0||weekday>6
+   ||enabled&&(!/^\\d{2}:\\d{2}$/.test(start)||!/^\\d{2}:\\d{2}$/.test(end)||end<=start))
+   return status("Mola günü veya saati geçersiz.");
+  const button=$("breakSave");busy(button,true);
+  try{
+   const res=await client.rpc("nv_set_barber_break",{
+    p_salon:member.salon_id,p_barber:barber,p_weekday:weekday,
+    p_start:enabled?start:null,p_end:enabled?end:null,p_enabled:enabled
+   });
+   if(fail(res.error,"Mola kaydedilemedi. Ustanın mesaisini ve mevcut randevuları kontrol edin."))return;
+   status("Usta molası güncellendi.");await loadSchedules();
+  }finally{busy(button,false);}
+ };
  $("scheduleShiftForm").onsubmit=async e=>{
   e.preventDefault();
   const member=selectedMember();
