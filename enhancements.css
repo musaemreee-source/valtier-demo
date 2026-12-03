@@ -305,3 +305,31 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 #intakeFeedback:not(:empty){padding:14px;border-left:2px solid #ceb27d;background:#262f22;color:#ead9b5;margin:20px 0}
 @media(max-width:800px){.intake-columns{grid-template-columns:1fr}}
 @media(max-width:500px){.intake-heading{flex-direction:column}.intake-panel{padding:16px}.intake-buttons button{flex:1}}
+
+/* NEVISTA Güvenli Demo Yedek Kurtarma — mevcut altın/koyu yeşil tema. */
+.br-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:16px 0 25px}
+.br-head h2{font:400 clamp(2rem,4vw,2.8rem) Georgia,serif;color:#e9d9b8;margin:9px 0}
+.br-head p{color:#b3bba9;font-size:11px;line-height:1.8}
+.br-tag{padding:9px 12px;color:#e0c995;border:1px solid #776845;border-radius:5px;white-space:nowrap;font-size:10px}
+.br-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:stretch}
+.br-panel{min-width:0;border:1px solid #425039;border-radius:9px;padding:clamp(16px,3vw,25px);background:#1a231a}
+.br-panel h3{margin:0 0 17px;font:400 1.43rem Georgia,serif;color:#e7d4a9}
+.br-panel p{font-size:11px;line-height:1.8;color:#bdc8b8}
+.br-panel label:not(.br-check){display:block;color:#e0c690;font-size:11px;margin-bottom:8px}
+.br-panel input[type=file]{width:100%;max-width:100%;border:1px solid #667354;border-radius:6px;padding:11px;color:#f2ebdc;background:#111a12}
+.br-panel input::file-selector-button{padding:9px;border:0;border-radius:4px;background:#cdb37d;color:#1b241c;margin-right:10px}
+.br-panel .primary{background:#cfb581;color:#1c241b;border-color:#e1c790}
+.br-summary{margin-top:15px;color:#ebd6ae!important}
+.br-preview{padding:15px;min-height:85px;border:1px dashed #667451;border-radius:7px;background:#111b13;margin-top:16px;color:#d9d5c7;font-size:11px;line-height:1.7}
+.br-preview strong{color:#d8c18d;overflow-wrap:anywhere}
+.br-preview p{margin:8px 0 0}
+.br-confirm{margin-top:15px}
+.br-confirm>p{color:#e2c4aa}
+.br-confirm>p strong{color:#f5c2ad}
+.br-check{display:flex;align-items:flex-start;gap:12px;font-size:12px;line-height:1.7;padding:14px 0;color:#e1ded0;cursor:pointer}
+.br-check input{flex:0 0 20px;width:20px;height:20px;margin:2px 0 0;accent-color:#d1b57f}
+#brRestore{margin:12px 0;max-width:100%}
+#brRestore:disabled{opacity:.36;cursor:not-allowed}
+#brMessage:not(:empty){padding:12px;border-left:2px solid #d3b277;background:#293021;color:#eee0bd}
+@media(max-width:820px){.br-columns{grid-template-columns:1fr}}
+@media(max-width:560px){.br-head{flex-direction:column}.br-panel{padding:17px}#brRestore,#brDownload{width:100%}}
