@@ -268,6 +268,9 @@
  async function loadAppointments(){
   const member=selectedMember();if(!member)return;
   show("cloudHealth",member.role==="owner");
+  show("cloudScheduleAdmin",member.role==="owner");
+  show("cloudServiceAdmin",member.role==="owner");
+  show("cloudReception",canManage(member));
   const expectedSalon=member.salon_id;
   const room=await client.from("nv_salons").select("id,name,chair_count").eq("id",member.salon_id).single();
   if(fail(room.error,"Salon kaydı okunamadı."))return;
