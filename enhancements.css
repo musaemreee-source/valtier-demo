@@ -590,3 +590,13 @@ main{margin:0;padding:0 17px 24px;max-width:none}
 @media(max-width:1050px){.seo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.seo-columns{grid-template-columns:1fr}.seo-hero{flex-direction:column}}
 @media(max-width:540px){.seo-hero{padding:20px 16px}.seo-metrics{gap:8px}.seo-metric{padding:14px 11px}}
+
+/* NEVISTA cari hesap ekstreleri ve kısmi ödeme girişleri */
+.acct-partial-input{width:145px!important;min-width:105px!important;max-width:185px!important;min-height:42px!important;border:1px solid #af9162!important;border-radius:7px!important;padding:8px 11px!important;font-variant-numeric:tabular-nums}
+.cari-extract{background:linear-gradient(152deg,#1d3223,#15271b);border-color:#80724e}
+.cari-controls{display:grid;grid-template-columns:minmax(180px,2fr) repeat(2,minmax(130px,1fr));gap:12px;align-items:end;margin:16px 0}
+.cari-controls label{margin:0;color:#dac8a0;font-size:11px}
+.cari-controls select,.cari-controls input{width:100%;margin-top:9px;border-radius:7px}
+.cari-balance{font:normal 15px/1.65 Georgia,serif;color:#e9d6ad;padding:13px 16px;border:1px solid #627454;background:#293c2b;border-radius:8px}
+#cariWarnings:not(:empty){font-size:11px;color:#ecc1a2;line-height:1.6;margin-top:15px;border-left:2px solid #b98b69;padding:11px;background:#35291f}
+@media(max-width:670px){.cari-controls{grid-template-columns:1fr}.acct-partial-input{flex:1!important;max-width:none!important}}
