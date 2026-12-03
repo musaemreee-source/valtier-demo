@@ -53,6 +53,17 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Usta mesai ve izin takvimi (007)
+
+- `supabase/migrations/007_barber_schedules.sql` haftanın 7 günü için usta bazında mesai aralıklarını ve tarih bazlı izin kayıtlarını oluşturur.
+- **Yeni rezervasyonlar mesai girilmeden reddedilir:** Ustanın haftalık gün/saat kaydı yoksa `nv_book_service` çalışmaz. Aynı kural randevu taşıma işlemi için de tablo tetikleyicisinde uygulanır.
+- İşletme sahibi `cloud.html` içindeki **Usta Mesai ve İzin Yönetimi** bölümünden `nv_set_barber_shift` ile çalışma günlerini, `nv_add_barber_time_off` ile izin tarihlerini yönetir.
+- Mevcut gelecek randevuları geçersiz kılacak mesai değişiklikleri ve izin ekleme girişimleri reddedilir.
+- Randevu kaydı, vardiya değişikliği ve izin ekleme aynı usta için ortak işlem kilidi alır. Bu, eşzamanlı değişiklik yarışını azaltmak için tasarlandı.
+- Bu sürüm **tek sürekli mesai aralığı** destekler; öğle arası, vardiya bölme, otomatik tekrar eden izinler ve mevcut izin kaydını silme ekranı sonraki geliştirmedir.
+- Daha önce kaydedilmiş randevuları kendiliğinden değiştirmez. **Gerçek test Supabase projesinde ilk randevudan önce personel mesaileri tanımlanmalıdır.**
+- `tests/postgres/smoke.sql` örnek haftalık vardiyaları oluşturarak çalışma saatleri dışı ve izinli randevu retlerini PostgreSQL üzerinde sınar.
+
 ## Resepsiyon: İptal / Gelmedi ve eşzamanlı koltuk testi
 
 - `cloud.html` üzerinden owner/reception rolleri `booked` veya `arrived` randevusunu gerekçe girerek **iptal edebilir**. `Gelmedi` işlemi yalnız `booked` durumunda sunulur.
