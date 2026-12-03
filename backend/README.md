@@ -53,6 +53,14 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## PostgreSQL 16 entegrasyon kapısı
+
+- `.github/workflows/nevista-quality.yml` artık iki CI işi çalıştırır: JavaScript sözleşme testleri ve PostgreSQL 16 migrasyon/rol testleri.
+- `tests/postgres/bootstrap.sql` CI ortamında yalnızca taklit `auth.users`, `auth.uid()` ve `supabase_realtime` yayını oluşturur. **Gerçek Supabase projesinde çalıştırılmamalıdır.**
+- `tests/postgres/smoke.sql` sentetik salon/personel kayıtlarıyla onaylı fiyatlı rezervasyon, çakışan koltuk engeli, rol izolasyonu, ödeme ve iade akışlarını dener.
+- CI testi, altı SQL migrasyonunun **gerçek PostgreSQL üzerinde** uygulanabildiğini gösterebilir; Supabase Auth/JWT, Supabase Realtime servis bağlantısı, mobil tarayıcı ve gerçek personel hesaplarının tamamen test edildiği anlamına gelmez.
+- İlk çalıştırma başarısı ve sonraki sonuçlar GitHub Actions sayfasından kontrol edilmelidir. Hata varsa üretim kurulumuna geçmeyin.
+
 ## Otomatik kalite kontrolleri (GitHub Actions)
 
 - `.github/workflows/nevista-quality.yml` her `main` güncellemesinde ve pull request üzerinde çalışır.
