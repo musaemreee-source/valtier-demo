@@ -117,15 +117,18 @@
   const from=$("ledgerFrom").value,to=$("ledgerTo").value;
   const opening=statement.rows.filter(x=>from&&x.date<from).reduce((n,x)=>n+x.debit-x.credit,0);
   const filtered=statement.rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
-  let running=opening;
+  const omitted=Math.max(0,filtered.length-500);
+  const visible=filtered.slice(omitted);
+  const carry=opening+filtered.slice(0,omitted).reduce((n,x)=>n+x.debit-x.credit,0);
+  let running=carry;
   const statementBody=$("ledgerStatement");statementBody.replaceChildren();
-  if(from){
+  if(from||omitted){
    const openingRow=document.createElement("tr");
-   for(const value of ["Dönem başı","Taşınan bakiye",money(0),money(0),money(opening)])
+   for(const value of ["Başlangıç","Taşınan bakiye",money(0),money(0),money(carry)])
     openingRow.append(mk("td",value));
    statementBody.append(openingRow);
   }
-  for(const line of filtered.slice(-500)){
+  for(const line of visible){
    running+=line.debit-line.credit;
    const tr=document.createElement("tr");
    for(const value of [line.date+" · "+line.reference,line.description,money(line.debit),money(line.credit),money(running)])
