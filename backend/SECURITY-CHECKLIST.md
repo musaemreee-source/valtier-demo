@@ -22,6 +22,12 @@ Bu liste canlıya geçişten önce uygulanması gereken testleri açıklar. İş
 - [ ] İstanbul saat diliminde gece yarısı ve yaz saati örnekleri test edildi.
 - [ ] Kapalı günler ve personel izinleri için ek kurallar geliştirilip sınandı.
 - [ ] Dış sistem veya ödeme kaydı olmadan tahsil edilmiş statüsüne geçilemiyor.
+- [ ] `002_operations_payment.sql` migrasyonu test ortamında hatasız uygulandı.
+- [ ] Randevu taşıma sadece sahibi/resepsiyonu kabul ediyor, çift koltuk ve usta çakışması oluşmuyor.
+- [ ] Kasa ve sahip dışındaki roller tahsilat/iade RPC'lerini kullanamıyor.
+- [ ] İkinci tahsilat ve ikinci tam iade, eşzamanlı isteklerde dahi engelleniyor.
+- [ ] Gerçek ödeme yapılmadan veritabanına demo tahsilat girildiği kullanıcı arayüzünde açıkça belirtiliyor.
+- [ ] `INTEGRATION-TEST-PLAN.md` içindeki A/B/C senaryoları gerçek PostgreSQL üzerinde çalıştırıldı ve sonuçlar belgelendi.
 
 ## Operasyon / uyumluluk
 
