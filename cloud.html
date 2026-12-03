@@ -2,14 +2,25 @@
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEVISTA · Bulut Yönetimi Hazırlık</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="./cloud.css?v=6">
+<link rel="stylesheet" href="./cloud.css?v=7">
 </head>
 <body>
 <header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
 <main>
 <section class="hero"><div class="eyebrow">NEVISTA / BULUT YÖNETİMİ</div><h1>Ortak düzen.<br><em>Tek salon.</em></h1><p>Resepsiyon, usta ve kasa için rol kontrollü yeni sistemin hazırlık ekranı.</p><span class="pilot">TEST ALTYAPISI · CANLI DEĞİL</span></section>
 <div id="cloudStatus" role="status" aria-live="polite"></div>
-<section id="cloudSetup" class="panel" hidden><h2>Bağlantı henüz kurulmadı.</h2><p>Bu ekran hazır fakat Supabase test projesi tanımlanmamış. Gerçek müşteri verisi girmeyin. Önce veritabanı migrasyonlarını ve test kullanıcılarını kurun; ardından yalnızca herkese açık proje URL'si ve publishable key bilgisini <code>cloud-config.js</code> dosyasına yazın. Gizli anahtar eklemeyin.</p><a href="https://github.com/musaemreee-source/valtier-demo/tree/main/backend" target="_blank" rel="noopener noreferrer">Kurulum rehberini görüntüle</a></section>
+<section id="cloudSetup" class="panel setup-showcase" hidden>
+ <div class="eyebrow">BAĞLANTI DURUMU / TEST ORTAMI</div>
+ <h2>Altyapı hazırlandı.<br><em>Bağlantı bekleniyor.</em></h2>
+ <p>NEVISTA Bulut Yönetimi arayüzü hazır; fakat Supabase test projesi henüz bağlanmadı. Bu ekranda gerçek randevu veya personel verisi gösterilmiyor.</p>
+ <div class="setup-steps" aria-label="Kurulum adımları">
+  <div class="setup-step"><span class="setup-number">01</span><div><strong>Yazılım ve SQL testleri</strong><small>GitHub'daki hazırlık dosyaları mevcut</small></div><span class="setup-tag">HAZIR</span></div>
+  <div class="setup-step"><span class="setup-number">02</span><div><strong>Supabase test projesi</strong><small>Proje oluşturulup migrasyonlar uygulanacak</small></div><span class="setup-tag pending">BEKLİYOR</span></div>
+  <div class="setup-step"><span class="setup-number">03</span><div><strong>Gerçek cihaz ve personel testi</strong><small>İki cihaz, roller ve canlı eşitleme doğrulanacak</small></div><span class="setup-tag pending">BEKLİYOR</span></div>
+ </div>
+ <p class="setup-security">Gizli anahtar veya müşteri şifresi GitHub'a eklenmemeli. Yapılandırmada yalnızca herkese açık proje URL'si ve publishable key kullanılmalı.</p>
+ <div class="setup-actions"><a class="setup-link" href="https://github.com/musaemreee-source/valtier-demo/tree/main/backend" target="_blank" rel="noopener noreferrer">Kurulum rehberini aç</a><a class="setup-link secondary" href="./admin.html">Yerel demoyu aç</a></div>
+ </section>
 <section id="cloudAuth" class="panel" hidden>
  <h2>Personel girişi</h2><p>Yalnızca Supabase Auth üzerinden oluşturulmuş test personel hesaplarıyla giriş yapın.</p>
  <form id="cloudLogin"><label for="cloudEmail">E-posta</label><input id="cloudEmail" type="email" autocomplete="username" required>
