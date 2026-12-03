@@ -24,7 +24,7 @@ test("Guest booking retains all four steps and clearly labels request as unconfi
   assert.match(html,new RegExp('id="'+id+'"'));
  }
  assert.equal((html.match(/class="form-step"/g)||[]).length,4);
- assert.match(html,/class="booking-trust"/);
+ assert.match(html,/class="container booking-trust"/);
  assert.match(html,/class="summary-monogram"/);
  assert.match(html,/salonun onayıyla kesinleşecektir/i);
  assert.match(js,/new URLSearchParams\(location.search\)\.get\("hizmet"\)/);
