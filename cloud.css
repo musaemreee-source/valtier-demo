@@ -118,3 +118,36 @@ dialog button.primary{margin:0}
 .setup-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border-radius:7px;background:#cfb684;color:#15251a!important;padding:10px 16px;font-weight:650;font-size:12px}
 .setup-link.secondary{background:transparent;border:1px solid #968455;color:#e4d1a5!important}
 @media(max-width:550px){.setup-step{gap:9px;padding:13px 11px}.setup-tag{font-size:8px}.setup-actions{flex-direction:column}.setup-link{width:100%}}
+
+/* NEVISTA salon control: seven-seat operational board */
+.seatplan-panel{padding:clamp(21px,3vw,32px);border:1px solid #7763448c;border-radius:15px;margin:22px 0;background:linear-gradient(155deg,#192b20 0%,#102018 65%,#1b3022 100%);box-shadow:0 20px 50px #0004}
+.seatplan-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:19px;margin-bottom:23px}
+.seatplan-heading h3{font:normal clamp(1.8rem,3vw,2.5rem)/1.12 Georgia,serif;color:#f0e1c4;margin:10px 0}
+.seatplan-heading p{margin:0;font-size:11px}
+.seatplan-legend{display:flex;gap:13px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:380px;padding-top:7px}
+.seatplan-legend span{display:flex;align-items:center;gap:6px;color:#bfcdb4;font-size:10px;white-space:nowrap}
+.seat-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#b9a275}
+.seat-dot.occupied{background:#e0ae70}.seat-dot.upcoming{background:#84b69d}.seat-dot.unknown{background:#91a492}
+.seatplan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.seat-card{position:relative;text-align:left;display:flex;flex-direction:column;gap:13px;min-width:0;padding:16px 14px;border-radius:12px;min-height:241px;background:linear-gradient(152deg,#263a2b,#192c20);border:1px solid #586c51;color:#eee1c6;box-shadow:inset 0 1px #ffffff0b,0 7px 20px #0002}
+.seat-card.occupied{border-color:#b59463;background:linear-gradient(148deg,#37452e,#24372a)}
+.seat-card.upcoming{border-color:#658f76}
+.seat-card:focus-visible{outline:3px solid #ddc28d;outline-offset:3px}
+.seat-top,.seat-foot{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.seat-index{font-weight:650;letter-spacing:1.2px;font-size:10px;color:#decca4}
+.seat-state{font-size:8px;letter-spacing:.7px;white-space:nowrap;border:1px solid #75836380;color:#d4d6b7;border-radius:25px;padding:5px 6px}
+.seat-card.occupied .seat-state{color:#f6c38d;border-color:#b99764}
+.seat-card.upcoming .seat-state{color:#abd7bc;border-color:#729f83}
+.seat-visual{height:58px;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid #5b69514f;background:radial-gradient(ellipse at center,#40533930,transparent 70%)}
+.seat-symbol{font:normal 29px Georgia,serif;color:#cbb27e}
+.seat-info{display:flex;flex-direction:column;gap:7px;flex:1}
+.seat-info strong{color:#f3e4c7;font:normal 16px/1.3 Georgia,serif;overflow-wrap:anywhere}
+.seat-info p{color:#bcccaf;margin:0;font-size:10px;line-height:1.5}
+.seat-info small{color:#d4be92;font-size:9px;line-height:1.5}
+.seat-foot{border-top:1px solid #6a78523b;padding-top:10px;color:#b3c4aa;font-size:9px}
+.seat-see{font-size:9px;font-weight:650;color:#d8bb83;white-space:nowrap}
+.seatplan-footnote{margin:19px 0 0;padding:11px 13px;border-left:2px solid #a38d60;background:#26362b66;color:#acbea7;font-size:10px;line-height:1.7}
+@media(max-width:1000px){.seatplan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:730px){.seatplan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seatplan-heading{flex-direction:column}.seatplan-legend{justify-content:flex-start;max-width:none}}
+@media(max-width:460px){.seatplan-panel{padding:16px 12px}.seatplan-grid{gap:8px}.seat-card{min-height:214px;padding:12px 9px;gap:10px}.seat-index{font-size:9px}.seat-state{font-size:7px}.seat-visual{height:43px}.seat-symbol{font-size:24px}.seat-info strong{font-size:14px}.seat-foot{font-size:8px}.seatplan-legend{gap:8px}}
+@media(prefers-reduced-motion:no-preference){.seat-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.seat-card:hover{transform:translateY(-2px);border-color:#d1b47e;box-shadow:0 12px 28px #0005}}
