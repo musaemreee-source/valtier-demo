@@ -53,6 +53,15 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Kasa / Banka Mutabakatı (yerel demo)
+
+- `admin-reconciliation-core.js` satırlarını `Tarih;Tutar;Açıklama` formatında okuyan, tarih ve kuruş doğrulaması yapan, yalnızca **karşılaştırma** gerçekleştiren modüldür.
+- `admin-reconciliation.js` Muhasebe Merkezi > **Banka Mutabakatı** sekmesine eklendi. Banka, POS ve kasa kanallarındaki mevcut finans hareketleriyle CSV ekstreleri karşılaştırır; eşleşen, bankada olup sistemde olmayan ve sistemde olup bankada olmayan hareketleri ayrı gösterir.
+- Eşleşme **aynı kuruş tutarı, aynı yön (+/-)** ve seçilen tarih toleransına göre yapılır. Aynı tutarda birden çok işlem varsa sistem kendiliğinden birisini seçmez. CSV'deki hareketler otomatik gelir, gider, tahsilat veya muhasebe fişine dönüşmez.
+- Beklenen CSV: `Tarih;Tutar;Açıklama`, ör. `2026-12-03;-125,00;Gider açıklaması`. Birden fazla satırlı gerçek banka dışa aktarımlarının kolonları değişiyorsa önce uygun formatta dönüştürülmelidir.
+- **Bu ekran bankaya veya hesaplarına bağlanmaz.** Resmî banka mutabakatı ya da denetlenmiş muhasebe raporu değildir. Kişisel bankacılık bilgilerini yüklemeyin.
+- `tests/reconciliation.test.cjs` Türkçe tutar ayrıştırma, tekil eşleşme, belirsiz eşleşme ve mevcut kayıtları değiştirmeme sınırlarını test eder.
+
 ## Cari alt hesaplar ve kısmi tahsilat (Mikro benzeri pilot)
 
 - `admin-accounting.js` > **Alacak & Borç** ekranında artık kısmi tahsilat/ödeme desteklenir. Tutar kalan bakiyeyi aşamaz; her ödeme ayrı hareket ve `dueId` ilişkisiyle kaydedilir, cari yalnız son taksit ödendiğinde kapanır.
