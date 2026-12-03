@@ -27,6 +27,7 @@ jobs:
           node --check cloud.js
           node --check cloud-domain.js
           node --check cloud-seatplan.js
+          node --check cloud-timeline.js
           node --check admin-accounting.js
           node --check admin-radar.js
           node --check admin-insights.js
