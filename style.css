@@ -511,3 +511,41 @@ body.menu-open{overflow:hidden}
  .site-home .customer-tools .archive-promo-inner{padding:20px}
  .site-home .customer-tools h2{font-size:1.9rem}
 }
+
+/* NEVISTA live-feeling catalog finder, without availability claims */
+.service-catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,370px);gap:14px 22px;padding:clamp(18px,2.4vw,26px);border:1px solid #87744e96;border-radius:12px;background:linear-gradient(135deg,#283d2c,#14261c);margin:0 0 21px}
+.service-catalog-copy{display:flex;flex-direction:column;gap:8px;align-self:center}
+.service-catalog-copy strong{font:normal clamp(1rem,1.65vw,1.28rem) Georgia,serif;color:#ecd9b7}
+.service-catalog-search{display:flex;align-items:center;gap:8px;border:1px solid #a48e608f;border-radius:8px;padding:0 13px;background:#112218}
+.service-catalog-search>span{font-size:1.55rem;color:#dfc58e}
+.service-catalog-search input{background:transparent;border:0;outline:none!important;box-shadow:none;color:#f0e9d6;width:100%;min-height:48px;min-width:0;font-size:.84rem}
+.service-catalog-search:focus-within{border-color:#e6bf78;outline:2px solid #e1bc8255}
+.service-catalog-search input::placeholder{color:#acb7a4}
+.service-filter-buttons{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.service-filter-buttons button{border:1px solid #63734f;border-radius:30px;background:#1a2f21;color:#d3d8c8;padding:9px 15px;min-height:40px;font-size:.74rem}
+.service-filter-buttons button.active,.service-filter-buttons button[aria-pressed="true"]{background:#d2b678;border-color:#d2b678;color:#152518;font-weight:700}
+#serviceSearchStatus{margin:0;align-self:center;font-size:.72rem;color:#becbb9;text-align:right}
+.service-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.service-workspace .service-plan{margin:0}
+@media(min-width:1120px){
+ .site-home .service-workspace{grid-template-columns:minmax(0,1.6fr) minmax(300px,.8fr);gap:20px}
+ .site-home .service-workspace .service-groups{grid-template-columns:minmax(0,1fr);gap:14px}
+ .site-home .service-workspace .service-group:last-child{grid-column:auto}
+ .site-home .service-workspace .service-group{padding:21px}
+ .site-home .service-workspace .service-group h3{margin-bottom:10px}
+ .site-home .service-workspace .service-line{padding:12px 0}
+ .site-home .service-workspace .service-plan{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-color:#927a51 #18291e}
+ .site-home .service-workspace .service-plan-bottom{align-items:stretch;flex-direction:column}
+ .site-home .service-workspace .service-plan-actions{width:100%;flex-direction:column;align-items:stretch}
+ .site-home .service-workspace .service-plan-actions>*{width:100%;text-align:center}
+ .site-home .service-workspace .service-plan-totals{justify-content:space-between}
+}
+@media(max-width:780px){
+ .service-catalog-tools{grid-template-columns:minmax(0,1fr)}
+ #serviceSearchStatus{text-align:left}
+}
+@media(max-width:480px){
+ .service-catalog-tools{padding:15px 13px}
+ .service-filter-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .service-filter-buttons button{padding:8px 9px}
+}
