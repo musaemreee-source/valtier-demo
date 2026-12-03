@@ -123,6 +123,56 @@
   return false;
  };
  const busy=(button,on)=>{button.disabled=on;button.setAttribute("aria-busy",on?"true":"false");};
+ function healthResult(label,value,kind="neutral"){
+  const row=make("div",null,"health-item "+kind);
+  row.append(make("span",label),make("strong",value));
+  $("healthResults").append(row);
+ }
+ async function runHealth(){
+  const member=selectedMember(),button=$("healthRun"),root=$("healthResults");
+  if(!client||!user||!member||member.role!=="owner"){
+   status("Sistem sağlığı denetimini yalnızca işletme sahibi açabilir.");return;
+  }
+  const checkedSalon=member.salon_id;
+  busy(button,true);root.replaceChildren();healthResult("Denetim","Sunucu yanıtı bekleniyor…");
+  $("healthCheckedAt").textContent="";
+  try{
+   const auth=await client.auth.getUser();
+   if(selectedMember()?.salon_id!==checkedSalon)return;
+   if(auth.error||!auth.data?.user){root.replaceChildren();healthResult("Personel oturumu","Doğrulanamadı","bad");return;}
+   const result=await client.rpc("nv_staging_health",{p_salon:checkedSalon});
+   if(selectedMember()?.salon_id!==checkedSalon)return;
+   root.replaceChildren();
+   healthResult("Supabase Auth","Doğrulandı","ok");
+   if(result.error){
+    healthResult("Veritabanı denetimi","Yanıt alınamadı; 006 migrasyonunu ve yetkinizi kontrol edin","bad");
+    $("healthCheckedAt").textContent="Denetim tamamlanamadı; canlıya hazır sonucu verilemez.";
+    return;
+   }
+   const v=result.data||{};
+   healthResult("Sunucu yanıtı",v.diagnostic_version===1?"Yapısal denetim yanıt verdi":"Beklenmedik yanıt",v.diagnostic_version===1?"ok":"bad");
+   healthResult("Salon",String(v.salon_name||"Tanımlı değil"),v.salon_id===checkedSalon?"ok":"bad");
+   healthResult("Koltuk sayısı",String(v.chair_count??"Bilinmiyor"),Number.isInteger(v.chair_count)&&v.chair_count>=1&&v.chair_count<=7?"ok":"bad");
+   healthResult("Aktif usta",String(v.active_barber_count??"Bilinmiyor"),Number(v.active_barber_count)>0?"ok":"warn");
+   healthResult("Aktif hizmet",String(v.active_service_count??"Bilinmiyor"),Number(v.active_service_count)>0?"ok":"warn");
+   for(const [key,label] of [
+    ["appointments_rls_enabled","Randevu RLS"],
+    ["services_rls_enabled","Hizmet RLS"],
+    ["appointments_in_realtime_publication","Randevu yayını"],
+    ["services_in_realtime_publication","Hizmet yayını"]
+   ])healthResult(label,v[key]===true?"Etkin":"Etkin değil",v[key]===true?"ok":"bad");
+   const essentials=v.diagnostic_version===1&&v.salon_id===checkedSalon&&v.appointments_rls_enabled===true&&
+    v.services_rls_enabled===true&&v.appointments_in_realtime_publication===true&&
+    v.services_in_realtime_publication===true&&Number(v.active_barber_count)>0&&Number(v.active_service_count)>0;
+   healthResult("Yapısal durum",essentials?"Temel kontroller olumlu · üretime hazır değil":"Eksik hazırlık var","warn");
+   $("healthCheckedAt").textContent="Sunucu denetim zamanı: "+(v.observed_at?date(v.observed_at):"Bilinmiyor")+
+    ". Bu sonuç RLS yetki testi, canlı cihaz senkronizasyonu veya rezervasyon çakışma testi değildir.";
+  }catch(e){
+   root.replaceChildren();healthResult("Bağlantı","Sunucu denetimi çalıştırılamadı","bad");
+   $("healthCheckedAt").textContent="İşlem tamamlanamadı. Güvenlik/entegrasyon testleri ayrıca gereklidir.";
+  }finally{busy(button,false);}
+ }
+
  const syncState=(label,tone)=>{
   const el=$("cloudSyncStatus"),dot=$("cloudSyncDot");
   if(el)el.textContent=label;
@@ -192,6 +242,7 @@
  function selectedMember(){return memberships.find(m=>m.salon_id===$("cloudSalon").value);}
  async function loadAppointments(){
   const member=selectedMember();if(!member)return;
+  show("cloudHealth",member.role==="owner");
   const expectedSalon=member.salon_id;
   const room=await client.from("nv_salons").select("id,name,chair_count").eq("id",member.salon_id).single();
   if(fail(room.error,"Salon kaydı okunamadı."))return;
@@ -293,6 +344,8 @@
   const result=await client.auth.signOut();
   if(fail(result.error,"Çıkış yapılamadı."))return;
   stopLive();syncState("Oturum kapalı.","waiting");
+  show("cloudHealth",false);
+  $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
   user=null;memberships=[];salon=null;activeBarbers=[];cloudServices=[];editing=null;editingService=null;show("cloudServiceAdmin",false);show("cloudReception",false);
   $("cloudPassword").value="";
   show("cloudWorkspace",false);show("cloudAuth",true);
@@ -397,8 +450,13 @@
   if(fail(res.error,"Randevu taşınamadı. Koltuk/usta çakışmasını kontrol edin."))return;
   $("cloudReschedule").close();editing=null;status("Randevu yeni saatine taşındı.");await loadAppointments();
  };
+ $("healthRun").onclick=runHealth;
  $("cloudRefresh").onclick=()=>safeRefresh();
- $("cloudSalon").onchange=()=>{stopLive();safeRefresh().then(()=>{if(user&&selectedMember())startLive();});};
+ $("cloudSalon").onchange=()=>{
+  stopLive();show("cloudHealth",selectedMember()?.role==="owner");
+  $("healthResults").replaceChildren();$("healthCheckedAt").textContent="";
+  safeRefresh().then(()=>{if(user&&selectedMember())startLive();});
+ };
  $("cloudLogout").onclick=signOut;
  init();
 })();
