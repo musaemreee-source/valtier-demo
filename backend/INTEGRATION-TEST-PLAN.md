@@ -137,6 +137,25 @@ Content-Type: application/json
 
 **Önemli:** Olay bildirimleri güvenlik sınırı değildir; RLS ve RPC yetkileri zorunludur. Testler henüz canlı Supabase test projesinde yürütülmedi.
 
+## 7. Sistem Sağlığı Merkezi (006 migrasyonu)
+
+| Test | İşlem | Beklenen |
+| --- | --- | --- |
+| G1 | 001–006 migrasyonları test veritabanında uygulanır | `nv_staging_health` RPC bulunur |
+| G2 | Salon A sahibi, kendi salonu için RPC çağırır | Rapor, gerçek salon kimliği ve yapılandırma bilgilerini döndürür |
+| G3 | Resepsiyon, usta veya kasa RPC çağırır | 42501 yetki reddi |
+| G4 | Salon B sahibi, Salon A için RPC çağırır | 42501 yetki reddi |
+| G5 | Anon istemci RPC çağırır | EXECUTE izni yok |
+| G6 | Realtime tablolardan biri yayında değil | İlgili alan false; "üretime hazır" mesajı yok |
+| G7 | RLS devre dışı bırakılmış bir test tablosu | İlgili alan false; durum uyarısı gösterilir |
+| G8 | Aktif hizmet veya usta yok | Sayı 0; eksik hazırlık olarak gösterilir |
+| G9 | Kullanıcı salon değiştirirken RPC yanıtı gecikir | Eski salon raporu yeni salon ekranına yazılmaz |
+| G10 | Supabase bağlantı bilgileri boş | Kurulum uyarısı gösterilir, sahte rapor oluşmaz |
+| G11 | Personel çıkış yapar | Önceki denetim ekranı temizlenir |
+| G12 | Denetim başarılı | Uygulama hâlâ gerçek güvenlik/cihaz/çakışma testlerinin gerekli olduğunu söyler |
+
+**Gerçek testler henüz çalıştırılmadı.** Bu RPC, RLS kurallarının içerik bakımından doğru olduğunu doğrulamaz; yalnız belirli tablolarda etkin olup olmadığını kontrol eder.
+
 ## Yayın öncesi engeller
 
 - Bu testleri **gerçek PostgreSQL üzerinde çalıştırıp** sonuçlarını belgeleyin.
