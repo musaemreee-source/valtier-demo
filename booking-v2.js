@@ -162,7 +162,21 @@ favoriteStatus();
 $("barberSelect").innerHTML='<option value="">Fark etmez</option>'+cfg.masters.map(m=>'<option>'+esc(m.name)+'</option>').join("");
 $("barberSelect").onchange=e=>state.barber=e.target.value;
 $("backButton").onclick=()=>advance(-1);
-$("bookingForm").onsubmit=e=>{e.preventDefault();if(state.step<3)return advance(1);if(!state.day||!state.time||!slotTimes(state.day).some(x=>x.time===state.time&&x.valid))return error("Randevu saati artık uygun değil. Lütfen yeniden seçin.");const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());$("openWaAgain").href=url;window.open(url,"_blank","noopener");$("bookingForm").hidden=true;$("successBox").hidden=false;};
+$("bookingForm").onsubmit=e=>{
+ e.preventDefault();
+ if(state.step<3)return advance(1);
+ if(!state.day||!state.time||!slotTimes(state.day).some(slot=>slot.time===state.time&&slot.valid)){
+  refreshSchedule();
+  state.step=1;
+  paint();
+  return error("Seçtiğiniz saat artık uygun değil. Lütfen yeni bir saat seçin.");
+ }
+ const url="https://wa.me/"+cfg.whatsapp+"?text="+encodeURIComponent(message());
+ $("openWaAgain").href=url;
+ window.open(url,"_blank","noopener");
+ $("bookingForm").hidden=true;
+ $("successBox").hidden=false;
+};
 $("addCalendar").onclick=calendarFile;
 $("floatingWa").href="https://wa.me/"+cfg.whatsapp;
 if(location.search){const u=new URL(location.href);for(const k of [...u.searchParams.keys()])if(k.startsWith("utm_"))u.searchParams.delete(k);history.replaceState({},"",u.pathname+u.search+u.hash);}
@@ -176,7 +190,10 @@ if(requestedService){
  const requestedIds=[...new Set(requestedService.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,10);
  const available=requestedIds.filter(id=>cfg.services.some(s=>s.id===id));
  for(const id of available)state.services.add(id);
- if(available.length)state.category=cfg.services.find(s=>s.id===available[0]).category;
+ if(available.length){
+  state.category=cfg.services.find(s=>s.id===available[0]).category;
+  state.step=1;
+ }
 }
 categoryRender();summary();refreshSchedule();paint();
 window.addEventListener("focus",()=>refreshSchedule(true));
