@@ -192,3 +192,34 @@ dialog button.primary{margin:0}
 .break-editor button{align-self:flex-start}
 @media(max-width:950px){.weekly-grid{grid-template-columns:minmax(92px,1.05fr) repeat(7,minmax(105px,1fr))}.break-editor>.break-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:590px){.weekly-planner{padding:13px 10px}.weekly-heading{align-items:flex-start;flex-direction:column}.weekly-grid{grid-template-columns:minmax(90px,1fr) repeat(7,minmax(100px,1fr))}.break-editor>.break-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.break-editor button{width:100%}}
+
+/* NEVISTA daily hourly 7-chair timetable */
+.timeline-panel{margin:22px 0;padding:clamp(17px,3vw,28px);border:1px solid #806c49a1;border-radius:15px;background:linear-gradient(140deg,#1d3022,#102018 78%,#192a1d);box-shadow:0 18px 45px #040a0542}
+.timeline-head{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.timeline-head h3{font:normal clamp(1.65rem,3.1vw,2.25rem)/1.2 Georgia,serif;color:#f0ddbb;margin:8px 0}
+.timeline-head p{font-size:11px;margin:0}
+.timeline-tools{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.timeline-tools label{display:flex;flex-direction:column;gap:6px;color:#e4c99e;font-size:11px}
+.timeline-tools input{background:#14271c;border:1px solid #778261;border-radius:7px;padding:9px;min-height:44px;color:#f0e2c3}
+.timeline-tools button{min-height:44px;border:1px solid #b59c6b;color:#f1ddbb;background:#273b2b;border-radius:7px;padding:8px 16px}
+.timeline-legend{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0 12px}
+.timeline-legend span{display:flex;align-items:center;gap:6px;color:#c4d3b8;font-size:10px}
+.timeline-key{display:block;width:9px;height:9px;border-radius:3px}
+.timeline-key.busy{background:#c6a66e}.timeline-key.arrived{background:#7bbba1}.timeline-key.completed{background:#84b784}.timeline-key.free{background:#5d7059}
+.timeline-caption{font-size:11px;color:#aebfa9;margin:12px 0}
+.timeline-scroll{overflow:auto;max-width:100%;border-radius:9px;border:1px solid #52634d;background:#102017;scrollbar-color:#a38b5e #15251b}
+.timeline-grid{--time-cols:13;min-width:calc(112px + var(--time-cols)*104px)}
+.timeline-row{display:grid;grid-template-columns:112px repeat(var(--time-cols),minmax(104px,1fr));min-height:65px}
+.timeline-row+.timeline-row{border-top:1px solid #3e5441}
+.timeline-label{position:sticky;left:0;z-index:1;background:#22362a;color:#eadbb7;display:flex;align-items:center;padding:11px 12px;font-size:10px;letter-spacing:.8px;border-right:1px solid #6f7653;font-weight:600}
+.timeline-corner{z-index:2;background:#34482f}
+.timeline-hour{display:flex;justify-content:center;align-items:center;background:#263a2b;color:#ddca9d;font-size:11px;border-right:1px solid #435846;font-variant-numeric:tabular-nums}
+.timeline-cell{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:65px;padding:5px;border-right:1px solid #344c39}
+.timeline-empty{color:#5e735f;font-size:14px;text-align:center}
+.timeline-job{width:100%;display:flex;flex-direction:column;gap:4px;text-align:left;padding:8px 7px;border-radius:6px;min-height:47px;border:1px solid #b49b71;background:#55462c;color:#f5e6bf;overflow:hidden}
+.timeline-job strong{font-size:10px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.timeline-job span{font-size:9px;opacity:.85}
+.timeline-job.in-progress{background:#244b3f;border-color:#7ab8a0;color:#d2fae3}
+.timeline-job.is-done{background:#2c4d31;border-color:#7cab75;color:#d6f3d0}
+.timeline-job:hover{filter:brightness(1.2)}
+@media(max-width:650px){.timeline-head{align-items:flex-start;flex-direction:column}.timeline-tools{width:100%}.timeline-tools label{flex:1}.timeline-tools input{width:100%}.timeline-panel{padding:16px 12px}.timeline-legend{gap:9px}}
