@@ -1,0 +1,36 @@
+# NEVISTA · Güvenlik ve Yayına Alma Kontrol Listesi
+
+Bu liste canlıya geçişten önce uygulanması gereken testleri açıklar. İşaretlenmemiş maddeler **tamamlandı** anlamına gelmez.
+
+## Kimlik / erişim
+
+- [ ] Supabase Auth hesapları tanımlandı; test hesapları gerçek müşteri bilgisi içermiyor.
+- [ ] Sahip, resepsiyon, usta ve kasa rollerinin erişimi ayrı oturumlarla denendi.
+- [ ] Devre dışı personelin erişimi tamamen kesildi.
+- [ ] Başka salonun randevusu/müşterisi/olay geçmişi hiçbir sorgudan görülemiyor.
+- [ ] Ustanın yalnız kendi randevularını görebildiği doğrulandı.
+- [ ] Tarayıcıda service_role anahtarı ve sunucu sırrı yok.
+- [ ] Mevcut demo PIN ekranı üretim yetkilendirmesi olarak kullanılmıyor.
+
+## Veri bütünlüğü
+
+- [ ] Eş zamanlı iki rezervasyonda aynı koltuğa çift kayıt oluşmuyor.
+- [ ] Aynı usta farklı koltuklarda çakışan randevu alamıyor.
+- [ ] İptal / gelmedi randevusu kurallara göre boş zaman aralığını serbest bırakıyor.
+- [ ] Koltuk numarası salonun chair_count değerini aşamıyor.
+- [ ] Başka salondan müşteri veya çalışan kimliği kullanılamıyor.
+- [ ] İstanbul saat diliminde gece yarısı ve yaz saati örnekleri test edildi.
+- [ ] Kapalı günler ve personel izinleri için ek kurallar geliştirilip sınandı.
+- [ ] Dış sistem veya ödeme kaydı olmadan tahsil edilmiş statüsüne geçilemiyor.
+
+## Operasyon / uyumluluk
+
+- [ ] Şifreli günlük yedek ve geri yükleme tatbikatı yapıldı.
+- [ ] Hata, performans ve denetim izleri merkezi ortamda izleniyor.
+- [ ] Kimlik/RLS/RPC için otomatik entegrasyon testleri mevcut.
+- [ ] Müşteri rızası, saklama süresi, veri erişim ve silme talepleri değerlendirildi (KVKK).
+- [ ] Resmî muhasebe, mali fiş ve e-belge gereklilikleri yetkili uzmanla ayrıca doğrulandı.
+- [ ] Gerçek iPhone/Safari, Android ve masaüstü testleri tamamlandı.
+- [ ] Eski yerel demo verileri kontrollü ve geri alınabilir şekilde taşındı.
+
+**Açıklama:** Bu belge hukuki uygunluk veya güvenlik sertifikası değildir.
