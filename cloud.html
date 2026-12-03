@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEVISTA · Bulut Yönetimi Hazırlık</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="./cloud.css?v=8">
+<link rel="stylesheet" href="./cloud.css?v=9">
 </head>
 <body>
 <header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
@@ -55,7 +55,33 @@
   <button id="cloudBookingSave" type="submit" class="primary">Randevuyu kaydet</button>
  </form></div><p class="muted">Hizmet ücreti ve süre onaylı katalogdan alınır. Randevu kaydedildiğinde fiyat sunucuda tekrar doğrulanır; eski randevunun kayıtlı fiyatı korunur.</p>
  </section>
- <section id="cloudServiceAdmin" class="panel" hidden>
+ <section id="cloudScheduleAdmin" class="panel schedule-panel" hidden>
+ <div class="row-head"><div><div class="eyebrow">NEVISTA / PERSONEL PLANI</div><h3>Usta Mesai ve İzin Yönetimi</h3></div><span>SADECE İŞLETME SAHİBİ</span></div>
+ <p class="muted">Bir ustaya randevu açabilmek için ilgili günün mesaisini önceden tanımlayın. İzin eklenirken mevcut gelecek randevular varsa sistem işlemi reddeder.</p>
+ <div class="reception-grid">
+  <form id="scheduleShiftForm"><h4>Haftalık mesai</h4>
+   <label for="scheduleBarber">Usta</label><select id="scheduleBarber" required></select>
+   <label for="scheduleWeekday">Haftanın günü</label><select id="scheduleWeekday" required>
+    <option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option><option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option>
+   </select>
+   <label for="scheduleEnabled">Mesai durumu</label><select id="scheduleEnabled"><option value="true">Çalışıyor</option><option value="false">Tatil / çalışmıyor</option></select>
+   <div class="schedule-time-row"><div><label for="scheduleStart">Başlangıç</label><input id="scheduleStart" type="time" value="10:00" required></div>
+   <div><label for="scheduleEnd">Bitiş</label><input id="scheduleEnd" type="time" value="19:00" required></div></div>
+   <button id="scheduleShiftSave" class="primary" type="submit">Mesaiyi kaydet</button>
+  </form>
+  <form id="scheduleTimeOffForm"><h4>Usta izni</h4>
+   <label for="timeOffBarber">Usta</label><select id="timeOffBarber" required></select>
+   <label for="timeOffFrom">İzin başlangıcı</label><input id="timeOffFrom" type="date" required>
+   <label for="timeOffThrough">İzin bitişi</label><input id="timeOffThrough" type="date" required>
+   <label for="timeOffReason">İzin nedeni</label><input id="timeOffReason" maxlength="240" minlength="2" placeholder="Yıllık izin, haftalık izin..." required>
+   <button id="scheduleTimeOffSave" class="primary" type="submit">İzni kaydet</button>
+  </form>
+ </div>
+ <div class="schedule-results"><div><h4>Tanımlı mesailer</h4><div id="scheduleShifts"></div></div>
+ <div><h4>İzin kayıtları</h4><div id="scheduleTimeOff"></div></div></div>
+ <p class="muted">Bu panel yalnızca test ortamı içindir. Mesai ve izin bilgileri oluşturulmadan yeni bulut randevuları kabul edilmez.</p>
+</section>
+<section id="cloudServiceAdmin" class="panel" hidden>
   <div class="row-head"><h3>Onaylı Hizmet ve Fiyatlar</h3><span>SADECE İŞLETME SAHİBİ</span></div>
   <p class="muted">Fiyatları yalnız işletme sahibi düzenleyebilir. Değişiklik nedeni ve önceki fiyat kaydı veritabanında saklanır.</p>
   <div class="reception-grid">
@@ -119,5 +145,5 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="./cloud-domain.js?v=1"></script>
 <script defer src="./cloud-seatplan.js?v=1"></script>
-<script defer src="./cloud.js?v=9"></script>
+<script defer src="./cloud.js?v=10"></script>
 </body></html>
