@@ -8,6 +8,7 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 
 - `supabase/migrations/001_salon_core.sql`: PostgreSQL veritabanı, 7 koltuk, kimliği doğrulanan personel üyelikleri, salon izolasyonu (RLS), aynı saatte çift rezervasyonu engelleyen veritabanı kısıtları, kayıt ve durum değiştirme fonksiyonları, olay günlüğü.
 - `supabase/migrations/002_operations_payment.sql`: resepsiyon için randevu taşıma, owner/kasa için tahsilat ve tam iade RPC'leri. İkinci ödeme veya iade engeli, olay kaydı.
+- `supabase/migrations/003_reception_barber_directory.sql`: sadece sahibi ve resepsiyonun aktif ustaları görebilmesi için sınırlı SQL fonksiyonu.
 - `INTEGRATION-TEST-PLAN.md`: gerçek PostgreSQL/Supabase test ortamı için kullanıcı rolleri, eşzamanlı randevu, ödeme ve iade senaryoları.
 - `SECURITY-CHECKLIST.md`: kurulum ve yayına alma kontrolleri.
 
@@ -21,7 +22,9 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 - Önce migrasyonlar test Supabase projesinde uygulanmalı; Auth kullanıcıları ve `nv_memberships` kayıtları sunucu tarafından oluşturulmalı.
 - Test rollerinin doğrulamasından önce gerçek müşteri kaydı kullanmayın.
 - Bulut pilot, usta/rol izinli randevuları Supabase RLS üzerinden okur; rolüne göre durum değiştirmeyi, kasa için **demo** tahsilat/tam iade kaydını sunucudaki RPC'lerle dener.
-- Henüz müşteri oluşturma, yeni randevu oluşturma, yeniden planlama arayüzü, gerçek ödeme, canlı anlık abonelik veya mevcut localStorage kayıtlarını aktarma yok.
+- Pilot resepsiyon formu test müşterisi oluşturur (müşteri tablosunun RLS politikasıyla), `nv_list_active_barbers` fonksiyonundan aktif ustaları listeler, `nv_create_appointment` ve `nv_reschedule_appointment` RPC'lerini kullanır. Çakışma kontrolü istemcide değil veritabanında yürütülür.
+- **Şimdilik fiyatlar resepsiyon tarafından giriliyor:** sunucu tarafında merkezi hizmet kataloğu/bağımsız fiyat kontrolü henüz yoktur; bu nedenle üretim kullanımı için uygun değildir.
+- Henüz gerçek ödeme, canlı anlık abonelik, müşteri silme/anonimleştirme veya mevcut localStorage kayıtlarını aktarma yok.
 - Supabase JS v2 tarayıcı UMD paketi yüklenemezse giriş yerine bağlantı uyarısı görülür. Üretim öncesi bağımlılık sürümü sabitlenmeli, saldırı/CSP ve gerçek tarayıcı testleri tamamlanmalıdır.
 
 **Kurulum yoksa:** Ekran "Bağlantı henüz kurulmadı" mesajını gösterir; sahte bir oturum oluşturmaz.
@@ -38,7 +41,7 @@ Proje köküne `cloud.html`, `cloud.css`, `cloud.js` ve **boş** `cloud-config.j
 ## Kurulum sırası (canlıya almak için)
 
 1. Ayrı bir Supabase **test projesi** oluşturun.
-2. `001_salon_core.sql` migrasyonunu, ardından `002_operations_payment.sql` migrasyonunu **yalnızca test veritabanına** uygulayın.
+2. `001_salon_core.sql`, ardından `002_operations_payment.sql` ve en son `003_reception_barber_directory.sql` migrasyonlarını **yalnızca test veritabanına** uygulayın.
 3. Supabase Auth üzerinden çalışanların hesaplarını açın. Güçlü parola/MFA politikalarını uygulayın.
 4. Sunucu tarafında **service_role** yetkisiyle salon kaydı ve rol üyeliklerini oluşturun. Bu anahtarı **asla** GitHub'a, `admin.html` veya tarayıcı koduna koymayın.
 5. İki ayrı oturumdan aynı koltuğa çakışan randevu göndererek test edin: **yalnız biri kabul edilmelidir**.
