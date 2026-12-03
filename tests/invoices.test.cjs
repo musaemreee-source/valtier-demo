@@ -8,7 +8,7 @@ const invoice=(type="sale")=>({
  id:"invoice-1",number:"NV-IC-000001",status:"posted",
  type,contactId:"customer-1",date,dueDate:"2026-12-20",
  lines:[{name:"Saç kesimi",quantity:2,unitPrice:"100.00",vatRate:20,kind:"service"},
-  {name:"Ürün",quantity:1,unitPrice:"50.00",vatRate:10,kind:"stock"}]
+  {name:"Ürün",sku:"URUN-1",quantity:1,unitPrice:"50.00",vatRate:10,kind:"stock"}]
 });
 test("Calculate line VAT in integer kuruş and aggregate across multiple rates",()=>{
  const result=core.calculate(invoice());
@@ -75,6 +75,24 @@ test("Ledger refuses gross mismatch instead of silently booking the wrong tax al
    createdAt:date+"T10:00:00Z"}]});
  assert.ok(p.warnings.some(w=>w.reason.includes("toplamı")));
  assert.equal(p.journals.length,0);
+});
+test("Invoice stock movements are counted only for posted documents and flagged if negative",()=>{
+ const {stockMovement}=require("../admin-invoice-stock.js");
+ const doc=invoice(),calc=core.calculate(doc);
+ const posted={...doc,lines:calc.lines};
+ const report=stockMovement([posted,{...posted,status:"draft",id:"draft"},{
+   ...posted,id:"sale2",type:"sale",lines:[{...calc.lines[1],quantity:3}]
+ }]);
+ assert.equal(report.rows.length,1);
+ assert.equal(report.rows[0].sku,"URUN-1");
+ assert.equal(report.rows[0].purchased,0);
+ assert.equal(report.rows[0].sold,4);
+ assert.deepEqual(report.negative,["URUN-1"]);
+});
+test("Stock-item invoice lines require a valid SKU",()=>{
+ assert.throws(()=>core.calculate({
+  ...invoice(),lines:[{name:"Wax",kind:"stock",unitPrice:"20.00",quantity:1,vatRate:20}]
+ }),/stok kodu/i);
 });
 test("Invoice UI loaded safely after its pure calculator and independent finance screens",()=>{
  const root=path.join(__dirname,".."),html=fs.readFileSync(path.join(root,"admin.html"),"utf8");
