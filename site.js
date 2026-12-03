@@ -38,6 +38,29 @@ $("slogan").textContent=cfg.slogan;$("loyaltyText").textContent=cfg.loyalty;$("y
 for(const id of ["heroWa","footerWa","floatingWa"])$(id).href=wa;
 if(cfg.heroImage&&cfg.heroImage.trim()){document.querySelector(".hero").classList.remove("hero--no-photo");$("heroPhoto").style.backgroundImage='url("'+cfg.heroImage.trim().replace(/["'()]/g,"")+'")';}
 else document.querySelector(".hero").classList.add("hero--no-photo");
+const quickService=$("heroQuickService"),quickBarber=$("heroQuickBarber");
+if(quickService&&quickBarber){
+ for(const service of cfg.services){
+  const option=document.createElement("option");
+  option.value=service.id;option.textContent=service.name+" · "+money(service.price)+" (örnek)";
+  quickService.append(option);
+ }
+ for(const master of cfg.masters){
+  const option=document.createElement("option");
+  option.value=master.name;option.textContent=master.name;
+  quickBarber.append(option);
+ }
+ $("heroQuickForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!cfg.services.some(service=>service.id===quickService.value)){
+   quickService.focus();return;
+  }
+  const params=new URLSearchParams({hizmet:quickService.value});
+  if(cfg.masters.some(master=>master.name===quickBarber.value))
+   params.set("usta",quickBarber.value);
+  location.assign("./booking.html?"+params.toString());
+ });
+}
 $("serviceGroups").innerHTML=["Saç & Sakal","Bakım","Özel Günler"].map(group=>{
  const items=cfg.services.filter(s=>s.category===group);
  const normalItems=group==='Özel Günler'?items.filter(s=>!s.featured):items;
