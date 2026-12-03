@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEVISTA · Bulut Yönetimi Hazırlık</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="./cloud.css?v=7">
+<link rel="stylesheet" href="./cloud.css?v=8">
 </head>
 <body>
 <header class="mast"><div class="mark">N<span>◆</span></div><div class="word"><strong>NEVISTA</strong><span>PERSONEL ÇALIŞMA ALANI</span></div><a href="./admin.html">Yerel demoya dön</a></header>
@@ -87,6 +87,12 @@
   <div class="metric"><span>Tamamlanan</span><strong id="metricCompleted">—</strong><small>İşlem veya tahsil kaydı</small></div>
  </div>
 </section>
+<section class="seatplan-panel" aria-labelledby="seatplanTitle">
+ <div class="seatplan-heading"><div><div class="eyebrow">NEVISTA / SALON KONTROL MERKEZİ</div><h3 id="seatplanTitle">7 Koltuk. Tek Bakış.</h3><p id="seatplanDate" class="muted">Görünür randevuların anlık özeti</p></div>
+ <div class="seatplan-legend"><span><i class="seat-dot occupied"></i>Randevu saati içinde</span><span><i class="seat-dot upcoming"></i>Sırada randevu</span><span><i class="seat-dot unknown"></i>Görünür kayıt yok</span></div></div>
+ <div class="seatplan-grid" id="seatplanGrid" aria-live="polite"><p class="muted">Koltuk planı salon verileri yüklendiğinde görünecek.</p></div>
+ <p class="seatplan-footnote">Koltuk durumu yalnızca erişiminiz olan, yüklenmiş randevulara ve planlanan saatlere göre hesaplanır. “Görünür kayıt yok”, koltuğun kesin boş olduğunu veya ustanın müsait olduğunu garanti etmez.</p>
+</section>
 <section class="panel appointments-panel" aria-labelledby="appointmentsTitle">
  <div class="row-head"><div><div class="eyebrow">RANDEVU AKIŞI</div><h3 id="appointmentsTitle">Randevular</h3></div><span id="cloudCount"></span></div>
  <p class="muted">Liste yalnız sunucunun size gösterdiği kayıtları içerir. Canlı bağlantı yoksa Yenile ile güncelleyebilirsiniz.</p>
@@ -112,5 +118,6 @@
 <script defer src="./cloud-config.js?v=1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="./cloud-domain.js?v=1"></script>
-<script defer src="./cloud.js?v=8"></script>
+<script defer src="./cloud-seatplan.js?v=1"></script>
+<script defer src="./cloud.js?v=9"></script>
 </body></html>
