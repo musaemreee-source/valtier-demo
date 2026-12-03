@@ -7,6 +7,8 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 ## Dosyalar
 
 - `supabase/migrations/001_salon_core.sql`: PostgreSQL veritabanı, 7 koltuk, kimliği doğrulanan personel üyelikleri, salon izolasyonu (RLS), aynı saatte çift rezervasyonu engelleyen veritabanı kısıtları, kayıt ve durum değiştirme fonksiyonları, olay günlüğü.
+- `supabase/migrations/002_operations_payment.sql`: resepsiyon için randevu taşıma, owner/kasa için tahsilat ve tam iade RPC'leri. İkinci ödeme veya iade engeli, olay kaydı.
+- `INTEGRATION-TEST-PLAN.md`: gerçek PostgreSQL/Supabase test ortamı için kullanıcı rolleri, eşzamanlı randevu, ödeme ve iade senaryoları.
 - `SECURITY-CHECKLIST.md`: kurulum ve yayına alma kontrolleri.
 
 ## Öngörülen işleyiş
@@ -15,13 +17,13 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 2. **Resepsiyon**, müşteriyi oluşturur ve mevcut saat/usta/koltuk için randevu isteğini veritabanına gönderir.
 3. PostgreSQL `EXCLUDE` kısıtları, iki telefondan aynı anda gelen çakışan randevu girişlerini de reddeder.
 4. **Usta** yalnız kendisine atanmış randevuları görür; müşteri notlarını veya finans kayıtlarını görmez.
-5. **Kasa** salon randevularının durumunu okuyabilir; tahsilat API'si henüz hazırlanmadığı için `paid` durumuna geçemez.
+5. **Kasa** yalnız tamamlanmış randevular için demo tahsilat/iade RPC'sini kullanabilir; bu fonksiyonlar gerçek ödeme almaz.
 6. Yetkili durum değişiklikleri `nv_events` tablosuna zaman ve kimlik bilgisiyle kaydedilir.
 
 ## Kurulum sırası (canlıya almak için)
 
 1. Ayrı bir Supabase **test projesi** oluşturun.
-2. `001_salon_core.sql` migrasyonunu test veritabanına uygulayın.
+2. `001_salon_core.sql` migrasyonunu, ardından `002_operations_payment.sql` migrasyonunu **yalnızca test veritabanına** uygulayın.
 3. Supabase Auth üzerinden çalışanların hesaplarını açın. Güçlü parola/MFA politikalarını uygulayın.
 4. Sunucu tarafında **service_role** yetkisiyle salon kaydı ve rol üyeliklerini oluşturun. Bu anahtarı **asla** GitHub'a, `admin.html` veya tarayıcı koduna koymayın.
 5. İki ayrı oturumdan aynı koltuğa çakışan randevu göndererek test edin: **yalnız biri kabul edilmelidir**.
@@ -34,7 +36,8 @@ Bu klasör, mevcut **GitHub Pages üzerinde çalışan yerel NEVISTA demosunu de
 - Gerçek sistemin çalıştığı Supabase projesi, kurulu ortam değişkenleri veya Auth kullanıcıları.
 - Personel davet / rol atama arayüzü.
 - Randevu yeniden planlama RPC'si.
-- Tahsilat / iade / muhasebe / stok / mali belge işlemleri.
+- POS ve banka ile gerçek para aktarımı, resmi muhasebe, stok ve mali belge işlemleri. `002` yalnız iç kayıt/tam iade akışı sağlar.
+- Kısmi ödeme, kısmi iade, ücretsiz işlemler, vade, resmi tahsilat fişi veya ödeme sağlayıcısı mutabakatı.
 - WhatsApp gelen kutusu entegrasyonu.
 - Çoklu cihazda **anlık** değişim aboneliği ve çevrimdışı mutabakat.
 - Üretim kalitesinde entegrasyon ve saldırı testleri.
