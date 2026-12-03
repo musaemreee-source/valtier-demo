@@ -98,3 +98,23 @@ dialog button.primary{margin:0}
 @media(max-width:950px){.operations-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.operations-panel{margin:15px 0;padding:18px 15px}.operation-head{flex-direction:column}.operation-note{align-self:start;text-align:left}.operations-grid{gap:9px}.metric{min-height:116px;padding:14px 12px}.metric strong{font-size:2rem;margin:8px 0}.appointments-panel{padding:18px 13px}.appointment-toolbar{flex-direction:column;align-items:stretch}.appointment-toolbar label{width:100%;flex:auto}.appointment-card{padding:15px 12px}.appointment-actions{justify-content:stretch}.appointment-actions button{flex:1 1 140px}.appointment-heading h4{font-size:1.12rem}}
 @media(prefers-reduced-motion:no-preference){.appointment-card{transition:border-color .18s ease,transform .18s ease}.appointment-card:hover{border-color:#bea36e;transform:translateY(-1px)}}
+
+/* Premium Supabase setup journey: no invented operational data */
+.setup-showcase{max-width:780px;padding:clamp(23px,5vw,39px);background:linear-gradient(145deg,#213425,#14231a);border:1px solid #8c795270;box-shadow:0 20px 55px #0005}
+.setup-showcase h2{font:normal clamp(1.7rem,4vw,2.5rem)/1.22 Georgia,serif;margin:13px 0 17px;color:#efe3ca}
+.setup-showcase h2 em{font-weight:normal;color:#d7b981}
+.setup-showcase>p{max-width:600px;line-height:1.8}
+.setup-steps{border:1px solid #56634e;background:#15251b;border-radius:11px;overflow:hidden;margin:24px 0}
+.setup-step{display:flex;align-items:center;gap:15px;padding:17px 16px;border-bottom:1px solid #3b4d39}
+.setup-step:last-child{border:0}
+.setup-number{font:normal 21px Georgia,serif;color:#d5b77d;min-width:26px}
+.setup-step>div{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
+.setup-step strong{font-size:12px;color:#edddbc;font-weight:600}
+.setup-step small{font-size:11px;line-height:1.6;color:#adc0a9}
+.setup-tag{border:1px solid #698b6e;border-radius:30px;background:#294631;color:#aadcb3;font-size:9px;letter-spacing:.5px;padding:6px 8px;flex:none}
+.setup-tag.pending{border-color:#8b7950;color:#e0c88f;background:#373626}
+.setup-showcase .setup-security{padding:12px 15px;border-left:2px solid #b69a69;background:#252f24;margin:19px 0;color:#c9d5c1}
+.setup-actions{display:flex;gap:10px;flex-wrap:wrap}
+.setup-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border-radius:7px;background:#cfb684;color:#15251a!important;padding:10px 16px;font-weight:650;font-size:12px}
+.setup-link.secondary{background:transparent;border:1px solid #968455;color:#e4d1a5!important}
+@media(max-width:550px){.setup-step{gap:9px;padding:13px 11px}.setup-tag{font-size:8px}.setup-actions{flex-direction:column}.setup-link{width:100%}}
