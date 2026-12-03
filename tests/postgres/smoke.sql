@@ -71,7 +71,7 @@ begin
   perform public.nv_book_service('10000000-0000-0000-0000-000000000001',
   '20000000-0000-0000-0000-000000000001',
   '00000000-0000-0000-0000-000000000004',1::smallint,svc,
-  '2030-01-12 08:00+03'::timestamptz);
+  '2030-01-12 19:15+03'::timestamptz);
   raise exception 'Unblocked outside shift';
  exception when check_violation then null;
  end;
