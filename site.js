@@ -43,6 +43,15 @@ $("serviceGroups").innerHTML=["Saç & Sakal","Bakım","Özel Günler"].map(group
  const normalItems=group==='Özel Günler'?items.filter(s=>!s.featured):items;
  return '<article class="service-group"><h3>'+esc(group)+'</h3>'+normalItems.map(s=>'<div class="service-line">'+icon(s.icon)+'<div class="service-line-main"><strong>'+esc(s.name)+'</strong><p>'+esc(s.description)+' · '+s.duration+' dk</p></div><b class="price">'+money(s.price)+'</b><a class="service-select" href="./booking.html?hizmet='+encodeURIComponent(s.id)+'" aria-label="'+esc(s.name)+' hizmetini seçerek randevu talebi oluştur">Seç <span aria-hidden="true">↗</span></a></div>').join("")+(group==="Özel Günler"?'<div class="featured-grid">'+items.filter(s=>s.featured).map(s=>'<a class="featured-card" href="./booking.html?hizmet='+encodeURIComponent(s.id)+'" aria-label="'+esc(s.name)+' için randevu talebi oluştur"><div class="eyebrow">ÖZEL DENEYİM</div><h4>'+esc(s.name)+'</h4><p>'+esc(s.description)+'</p><b class="price">'+money(s.price)+'</b></a>').join("")+'</div>':"")+'</article>';
 }).join("");
+const savedFavoriteIds=window.NEVISTA_FAVORITES?.read(cfg.services)||[];
+if(savedFavoriteIds.length){
+ const savedServices=cfg.services.filter(x=>savedFavoriteIds.includes(x.id));
+ if(savedServices.length){
+  $("favoriteReturnServices").textContent=savedServices.map(x=>x.name).join(" · ");
+  $("favoriteReturnLink").href="./booking.html?hizmet="+encodeURIComponent(savedFavoriteIds.join(","));
+  $("favoriteReturn").hidden=false;
+ }
+}
 $("mastersGrid").innerHTML=cfg.masters.map(m=>{
  const initial=(m.name||"").trim().charAt(0).toLocaleUpperCase("tr-TR");
  const portrait=m.photo?photo(m.photo,m.name):'<div class="master-monogram" aria-label="'+esc(m.name)+'">'+esc(initial)+'</div>';
