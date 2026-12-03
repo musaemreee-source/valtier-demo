@@ -41,6 +41,7 @@
    .select("id,name,price,duration_minutes,active,version")
    .eq("salon_id",member.salon_id).order("name").limit(250);
   if(fail(res.error,"Hizmet kataloğu okunamadı. 004 migrasyonunu kontrol edin.")){cloudServices=[];return;}
+  if(selectedMember()?.salon_id!==member.salon_id)return;
   cloudServices=res.data||[];
   setOptions($("cloudService"),cloudServices.filter(x=>x.active).map(x=>({
    value:x.id,label:x.name+" · "+amount(x.price)+" · "+x.duration_minutes+" dk"
@@ -91,18 +92,21 @@
   const member=selectedMember(),allowed=canManage(member);
   show("cloudReception",Boolean(allowed));
   if(!allowed)return;
+  const expectedSalon=member.salon_id;
   const [customers,barbers]=await Promise.all([
    client.from("nv_customers").select("id,display_name").eq("salon_id",member.salon_id).order("display_name").limit(500),
    client.rpc("nv_list_active_barbers",{p_salon:member.salon_id})
   ]);
   if(fail(customers.error,"Müşteri kartları okunamadı."))return;
   if(fail(barbers.error,"Usta listesi alınamadı. 003 migrasyonunu kontrol edin."))return;
+  if(selectedMember()?.salon_id!==expectedSalon)return;
   activeBarbers=barbers.data||[];
   setOptions($("cloudCustomer"),(customers.data||[]).map(x=>({value:x.id,label:x.display_name})),"Müşteri seçin");
   const barbersOptions=activeBarbers.map(x=>({value:x.user_id,label:x.display_name}));
   setOptions($("cloudBarber"),barbersOptions,"Usta seçin");
   setOptions($("cloudEditBarber"),barbersOptions,"Usta seçin");
   await loadCatalog();
+  if(selectedMember()?.salon_id!==expectedSalon)return;
   const chairs=Array.from({length:salon.chair_count},(_,i)=>({value:String(i+1),label:"Koltuk "+(i+1)}));
   setOptions($("cloudChair"),chairs,"Koltuk seçin");
   setOptions($("cloudEditChair"),chairs,"Koltuk seçin");
