@@ -53,6 +53,13 @@ Bulut pilotuna giriş yapmış **salon sahibi** için ayrı bir denetim paneli v
 - `cloud-config.js` boşsa sunucuyla iletişim kurulamaz; sistem sağlık raporu uydurulmaz.
 - RPC müşteri/finans kişisel verilerini döndürmez; herhangi bir kayıt oluşturmaz veya değiştirmez.
 
+## Otomatik kalite kontrolleri (GitHub Actions)
+
+- `.github/workflows/nevista-quality.yml` her `main` güncellemesinde ve pull request üzerinde çalışır.
+- `tests/cloud.test.cjs` Node.js'in yerleşik test altyapısıyla İstanbul saatine göre randevu tarih/süre kontrolünü, bozuk takvim tarihlerini, bulut sayfası alanlarını, JavaScript sözdizimini ve kritik SQL koruma kurallarının dosyalarda bulunmasını denetler.
+- `cloud-domain.js` saf tarih dönüştürme modülüdür; yerel demo verilerini veya Supabase sunucusunu değiştirmez.
+- **Önemli:** Bu testler SQL dosyalarını PostgreSQL üzerinde uygulamaz. Gerçek rol/RLS, iki cihaz, çakışma, Realtime ve ödeme testleri hâlâ ayrıca tamamlanmalıdır.
+
 ## Öngörülen işleyiş
 
 1. **İşletme sahibi** personele uygun yetki verir.
